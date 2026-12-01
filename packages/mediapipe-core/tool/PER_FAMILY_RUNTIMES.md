@@ -364,7 +364,11 @@ and 0.4.0 pins them as they are, beside Linux x64 (MB, 10^6 bytes):
 run on the GPU on Linux x64 (Face Landmarker, Image Classifier, Image
 Segmenter and Object Detector) run on it on Linux arm64 too, checked like
 Linux x64's against Google's own GPU output on a hosted runner's renamed
-Mesa renderer; a Raspberry Pi 5's V3D GPU has not been tested. Every other
+Mesa renderer; a Raspberry Pi 5's V3D GPU has not been tested. With
+MediaPipe 1.3.0 none of them offers the GPU on Linux x64 or arm64: Google's
+1.3.0 Linux library runs their GPU inference on LiteRT (Image Segmenter's
+since its December 1, 2026 build), which it builds without OpenGL buffer
+support, so the first GPU inference fails with UNIMPLEMENTED. Every other
 task still runs on the CPU only (`linuxArm64CpuOnly` in
 `task_capabilities.dart`, or Linux x64's reason). Checked on 2026-11-16:
 
@@ -521,6 +525,11 @@ part of official releases.
   or link it in as on Apple: Face Detector's GPU cannot run without it, nor,
   since 1.2.3, Hand Landmarker's, Gesture Recognizer's or Pose Landmarker's
   on Linux and Android.
+- Build the Linux LiteRT with OpenGL buffer support
+  (`LITERT_HAS_OPENGL_SUPPORT`): since 1.3.0 every vision GPU graph asks
+  LiteRT for OpenGL buffers (kGlBuffer) on Linux, Image Segmenter's since the
+  December 1, 2026 build, and fails with UNIMPLEMENTED
+  (`litert_tensor_buffer.h`).
 - OpenGL ES GPU category masks come back as float32 class values, not uint8.
 - On GitHub's virtual Mac, LiteRT cannot create a Metal residency set and
   Face Detector keeps about twice each frame.

@@ -424,7 +424,7 @@ and the mirroring of front cameras.
 | Android | Google's library | Supported GPUs on arm64 devices; CPU only on emulators |
 | iOS | Google's library | Metal, tested on an iPhone 15 Pro (iOS 27) with Google's 1.2.2 library, not on iPads |
 | macOS (Apple Silicon) | Google's library | Not available for now |
-| Linux x64 and arm64 | Google's library | OpenGL ES; EGL and a GPU driver required |
+| Linux x64 and arm64 | Google's library | Not available on MediaPipe 1.3.0 (Google's Linux LiteRT build has no OpenGL buffers) |
 | Windows x64 and arm64 | Google's library | Not available |
 | Web | WebAssembly | WebGL 2, when supported |
 

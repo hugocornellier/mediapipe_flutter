@@ -265,11 +265,11 @@
       },
       "linux": {
         "cpu": "required",
-        "gpu": "required"
+        "gpu": "unsupported: Google's 1.3.0 Linux library builds LiteRT without the OpenGL buffer support this task's GPU inference needs, so it fails (UNIMPLEMENTED)"
       },
       "linux-arm64": {
         "cpu": "required",
-        "gpu": "required"
+        "gpu": "unsupported: Google's 1.3.0 Linux library builds LiteRT without the OpenGL buffer support this task's GPU inference needs, so it fails (UNIMPLEMENTED)"
       },
       "windows": {
         "cpu": "required",

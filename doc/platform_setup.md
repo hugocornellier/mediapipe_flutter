@@ -100,9 +100,11 @@ instead.
   Debian, Ubuntu or Raspberry Pi OS: `sudo apt-get install libegl1 libgles2`
   (Raspberry Pi OS Lite lacks them). Without them, task creation fails with
   that instruction.
-- GPU inference uses OpenGL ES on Linux x64 and arm64 where the vision
-  status table lists it. On arm64, CI checks it with Mesa's software renderer;
-  a Raspberry Pi 5's GPU has not been tested.
+- No vision task offers the GPU on Linux x64 or arm64 with MediaPipe 1.3.0:
+  Google's 1.3.0 Linux library runs their GPU inference on LiteRT, which it
+  builds without OpenGL buffer support, so it fails with UNIMPLEMENTED. The
+  capability queries offer the CPU only there (see the vision status
+  table).
 - Google's Linux arm64 libraries need glibc 2.27 or later: Raspberry Pi OS
   Bullseye or later, Ubuntu 18.04 or later.
 - On Linux arm64, Google's libraries use Arm's LSE atomic and RCPC load

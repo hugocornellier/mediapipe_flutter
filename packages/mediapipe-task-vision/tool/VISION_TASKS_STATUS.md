@@ -40,7 +40,7 @@ have no home in `tool/coverage/matrix.json` yet, so they are kept by hand.
 | Object Detector | WebGL | Metal | GPU | CPU [h] | CPU [m] | CPU |
 | Image Classifier | WebGL | Metal | GPU | CPU [h] | CPU [m] | CPU |
 | Image Embedder | WebGL | Metal | GPU | CPU [h] | CPU [f] | CPU |
-| Image Segmenter | WebGL | Metal | CPU [j] | CPU [h] | GL ES | CPU |
+| Image Segmenter | WebGL | Metal | CPU [j] | CPU [h] | CPU [m] | CPU |
 | Interactive Segmenter (strokes) | WebGL | CPU | CPU | CPU [g] | CPU [g] | ✗ [b] |
 
 Pose and Holistic segmentation masks are returned on every target. Android
@@ -90,11 +90,12 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   ([h]).
 - **Linux and Windows:** `tool/test_desktop.py` compares every task with
   references the pinned wheel generates on the same runner, then builds and
-  runs a Flutter app. Linux GPU (Image Segmenter; Face, Object Detector and
-  Image Classifier until 1.2.3 [m]; Hand, Pose and Gesture until 1.2.3 [k])
-  matches Google's own GPU output on CI runners, x64 and arm64,
-  whose Mesa renderer is renamed past Google's software-GPU check
-  (`tool/prepare_gpu_reference.py --test`); a physical GPU run is pending.
+  runs a Flutter app. No task runs on the Linux GPU on 1.3.0 ([m], [k],
+  [i]). Up to 1.2.3, Linux GPU (Image Segmenter, also on Google's November 30
+  1.3.0 build; Face Landmarker, Object Detector and Image Classifier; Hand,
+  Pose and Gesture up to 1.2.2 [k]) matched Google's own GPU output on CI runners, x64 and arm64, whose Mesa
+  renderer is renamed past Google's software-GPU check
+  (`tool/prepare_gpu_reference.py --test`).
 
 ## Upstream limits
 
@@ -145,12 +146,15 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   than the emulator's CPU, so the package keeps emulators on the CPU; no
   physical phone has run 1.3.0 yet.
 - [m] Since 1.3.0, Google's Linux library runs Face Landmarker, Object
-  Detector and Image Classifier on LiteRT too, and its GPU graphs ask LiteRT
-  for OpenGL buffers (kGlBuffer) that the Linux LiteRT build lacks, so the
-  first GPU detection fails with UNIMPLEMENTED (`inference_runner_litert.cc`,
+  Detector and Image Classifier on LiteRT too, and since its 1.3.0 builds of
+  December 1, 2026 (from build #10, changelist 1033723391) Image Segmenter
+  as well. Their GPU graphs ask LiteRT for OpenGL buffers
+  (kGlBuffer) that the Linux LiteRT build lacks, so the first GPU inference
+  fails with UNIMPLEMENTED (`inference_runner_litert.cc`,
   `litert_tensor_buffer.h`) on x64 and arm64, the way [i] says for Face
-  Detector. Google's 1.2.3 library ran all three on Linux GPUs (Mesa). The
-  package offers the CPU there; Image Segmenter keeps the Linux GPU.
+  Detector. Google's 1.2.3 library ran all four on Linux GPUs (Mesa), and
+  its November 30 1.3.0 build still ran Image Segmenter there. The package
+  offers the CPU on Linux, so no task runs on the Linux GPU on 1.3.0.
 - [j] Google's Android Image Segmenter aborts the app when
   it reads a GPU mask: its C library on a Pixel 3 (Adreno 630), and its Java
   SDK before it on PowerVR GPUs (Galaxy A12, Pixel 10, Pixel 11). No caller
