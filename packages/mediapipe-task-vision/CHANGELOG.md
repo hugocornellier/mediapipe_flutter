@@ -7,6 +7,11 @@
   offer the GPU on a device, and it keeps the form `renderer (vendor)`.
 - The package no longer contains Java or Gradle code. Tasks ran through
   FFI already, and apps need no change.
+- Holistic Landmarker's `minFaceSuppressionThreshold` and
+  `minPoseSuppressionThreshold` now default to 0.3, the default in Google's
+  C header and on its Android, iOS, Web and Python APIs. They defaulted to
+  0.5, which suppressed fewer overlapping detections. Pass 0.5 to keep the
+  old behavior.
 
 ## 0.5.0
 

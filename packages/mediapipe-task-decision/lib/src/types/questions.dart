@@ -7,7 +7,7 @@ library;
 final class BooleanQuestion {
   /// [threshold] is the probability at which the answer becomes true;
   /// [temperature] overrides the model's calibrated softmax temperature
-  /// when set; [normalizePrior] subtracts the model's empty-context prior
+  /// when above 0; [normalizePrior] subtracts the model's empty-context prior
   /// to remove label bias.
   BooleanQuestion(
     this.condition, {
@@ -28,7 +28,8 @@ final class BooleanQuestion {
   /// The answer is true when the probability is at least this.
   final double threshold;
 
-  /// Softmax temperature; null uses the model's calibrated one.
+  /// Softmax temperature; null, 0 or below uses the model's calibrated one,
+  /// as Google's APIs read `temperature <= 0` (their default is 0.0).
   final double? temperature;
 
   /// Whether to subtract the empty-context prior. Google's browser runtime
@@ -89,7 +90,8 @@ final class ChoiceQuestion {
   /// An optional task prompt.
   final String? instructions;
 
-  /// Softmax temperature; null uses the model's calibrated one.
+  /// Softmax temperature; null, 0 or below uses the model's calibrated one,
+  /// as Google's APIs read `temperature <= 0` (their default is 0.0).
   final double? temperature;
 
   /// How the options are scored. Google's browser runtime ignores it.
@@ -136,7 +138,8 @@ final class ScoreQuestion {
   /// An optional task prompt.
   final String? instructions;
 
-  /// Softmax temperature; null uses the model's calibrated one.
+  /// Softmax temperature; null, 0 or below uses the model's calibrated one,
+  /// as Google's APIs read `temperature <= 0` (their default is 0.0).
   final double? temperature;
 
   /// The question as Google's JavaScript API names it.
@@ -158,8 +161,12 @@ void _checkText(String text, String name, {bool empty = false}) {
   }
 }
 
+/// Google's runtimes read a temperature of 0 or below as the model's
+/// calibrated one (decision_maker.h: "0 uses the default temperature"; its
+/// Python and Web APIs: `temperature <= 0` uses it), and default it to 0.0,
+/// so only a temperature that is not a number is refused.
 void _checkTemperature(double? temperature) {
-  if (temperature case final value? when !(value > 0)) {
-    throw ArgumentError.value(value, 'temperature', 'Must be > 0.');
+  if (temperature case final value? when !value.isFinite) {
+    throw ArgumentError.value(value, 'temperature', 'Must be finite.');
   }
 }

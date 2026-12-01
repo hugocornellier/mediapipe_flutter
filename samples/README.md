@@ -60,7 +60,7 @@ The runnable object detection app is in
 
 | Task | Modes | Other samples | Web | Android | iOS | macOS | Linux | Windows |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| decision_maker | [single](decision/decision_maker/single.dart), [batch](decision/decision_maker/batch.dart) |  | no | CPU | CPU | CPU | CPU | CPU |
+| decision_maker | [single](decision/decision_maker/single.dart), [batch](decision/decision_maker/batch.dart) | [prewarm](decision/decision_maker/prewarm.dart) | no | CPU | CPU | CPU | CPU | CPU |
 
 ## core
 
@@ -85,6 +85,7 @@ The runnable object detection app is in
 | [core/model_store/prefetch.dart](core/model_store/prefetch.dart) | [doc/mediapipe_core.md](../doc/mediapipe_core.md) |
 | [core/web_runtime/self_hosted.dart](core/web_runtime/self_hosted.dart) | [doc/mediapipe_core.md](../doc/mediapipe_core.md) |
 | [decision/decision_maker/batch.dart](decision/decision_maker/batch.dart) | [packages/mediapipe-task-decision/README.md](../packages/mediapipe-task-decision/README.md) |
+| [decision/decision_maker/prewarm.dart](decision/decision_maker/prewarm.dart) | [packages/mediapipe-task-decision/README.md](../packages/mediapipe-task-decision/README.md) |
 | [decision/decision_maker/single.dart](decision/decision_maker/single.dart) | [packages/mediapipe-task-decision/README.md](../packages/mediapipe-task-decision/README.md) |
 | [retrieval/semantic_retriever/audio_and_content.dart](retrieval/semantic_retriever/audio_and_content.dart) | [packages/mediapipe-task-retrieval/README.md](../packages/mediapipe-task-retrieval/README.md) |
 | [retrieval/semantic_retriever/image.dart](retrieval/semantic_retriever/image.dart) | [packages/mediapipe-task-retrieval/README.md](../packages/mediapipe-task-retrieval/README.md) |

@@ -46,6 +46,9 @@ final class DecisionMaker
   Future<List<ScoreResult>> evaluateScoreBatch(List<String> texts, ScoreQuestion question, {String? sharedPrefix})
   Future<ScoreResult> evaluateScore(String text, ScoreQuestion question)
   Future<void> dispose()
+  Future<void> prewarmBoolean(BooleanQuestion question)
+  Future<void> prewarmChoice(ChoiceQuestion question)
+  Future<void> prewarmScore(ScoreQuestion question)
   static Future<DecisionMaker> create(DecisionMakerOptions options)
 final class DecisionMakerOptions extends TaskOptions
   Delegate get delegate
