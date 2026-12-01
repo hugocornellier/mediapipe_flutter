@@ -67,7 +67,8 @@ final class DecisionMakerOptions extends TaskOptions
   Uint8List? get modelBytes
   bool get skipHeadCompatibilityCheck
   int get maxNumTokens
-  new DecisionMakerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int maxNumTokens = 0, bool skipHeadCompatibilityCheck = false})
+  int? get cpuNumThreads
+  new DecisionMakerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, int maxNumTokens = 0, bool skipHeadCompatibilityCheck = false})
 abstract final class DecisionModels
   new DecisionModels()
   static DownloadAsset embeddingGemma2Text
