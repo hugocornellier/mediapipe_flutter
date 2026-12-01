@@ -2,7 +2,15 @@
 
 - Upgrade every mediapipe package to 0.5.1 together, so this package now
   requires `mediapipe_core` ^0.5.1. MediaPipe stays at 1.2.3.
-- No change to this package.
+- Adds `DecisionMaker.prewarmBoolean`, `prewarmChoice` and `prewarmScore`,
+  Google's prewarm: natively through `MpDecisionMakerPrewarmChoice` and
+  `MpDecisionMakerPrewarmSchema`, in browsers through Google's
+  `prewarmBoolean`, `prewarmChoice` and `prewarmScore`. With EmbeddingGemma
+  2 the first answer to a prewarmed question comes as fast as later ones.
+- A question's `temperature` may now be 0 or below, which Google's C
+  header, Python and Web APIs read as the model's calibrated temperature
+  (0.0 is their default); it threw before. Only NaN and infinite
+  temperatures still throw.
 
 ## 0.5.0
 

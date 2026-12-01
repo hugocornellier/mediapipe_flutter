@@ -95,20 +95,66 @@ final class NativeDecisionMaker
         return array;
       }
 
+      // A null temperature is sent as 0, which Google's header reads as the
+      // model's calibrated temperature, as it reads any value below 0.
+      final temperature = (question['temperature'] as num?)?.toDouble() ?? 0;
+      void fillBoolean(mp.MpBooleanQuestion q) => q
+        ..condition = string(question['condition']! as String)
+        ..threshold = (question['threshold']! as num).toDouble()
+        ..temperature = temperature
+        ..normalizePrior = question['normalizePrior']! as bool;
+      void fillChoice(mp.MpChoiceQuestion q) {
+        final criteria = (question['criteria']! as Map).cast<String, String>();
+        q
+          ..keys = strings(criteria.keys.toList())
+          ..descriptions = strings(criteria.values.toList())
+          ..count = criteria.length
+          ..temperature = temperature
+          ..instructions = string(question['instructions'] as String?)
+          ..scoringMode = question['scoringMode']! as int
+          ..normalizePrior = question['normalizePrior']! as bool;
+      }
+
+      void fillScore(mp.MpScoreQuestion q) {
+        final rubric = (question['rubric']! as List).cast<String>();
+        q
+          ..rubric = strings(rubric)
+          ..count = rubric.length
+          ..temperature = temperature
+          ..instructions = string(question['instructions'] as String?);
+      }
+
       final method = request['method']! as String;
+      // Google's C API prewarms a choice directly, and a boolean or score as
+      // a one-question schema, as its Android, iOS and Python prewarm(question)
+      // accept every type.
+      switch (method) {
+        case 'prewarmChoice':
+          final q = arena<mp.MpChoiceQuestion>();
+          fillChoice(q.ref);
+          _check((e) => mp.prewarmChoice(_handle, q, e));
+          return null;
+        case 'prewarmBoolean' || 'prewarmScore':
+          final schema = arena<mp.MpSchemaQuestion>();
+          schema.ref.name = string('question');
+          if (method == 'prewarmBoolean') {
+            schema.ref.questionType = mp.kMpQuestionTypeBoolean;
+            fillBoolean(schema.ref.booleanQuestion);
+          } else {
+            schema.ref.questionType = mp.kMpQuestionTypeScore;
+            fillScore(schema.ref.scoreQuestion);
+          }
+          _check((e) => mp.prewarmSchema(_handle, schema, 1, e));
+          return null;
+      }
       final texts = method.endsWith('Batch')
           ? (request['texts']! as List).cast<String>()
           : [request['text']! as String];
       final prefix = string(request['sharedPrefix'] as String?);
-      final temperature = (question['temperature'] as num?)?.toDouble() ?? 0;
       switch (method) {
         case 'boolean' || 'booleanBatch':
           final q = arena<mp.MpBooleanQuestion>();
-          q.ref
-            ..condition = string(question['condition']! as String)
-            ..threshold = (question['threshold']! as num).toDouble()
-            ..temperature = temperature
-            ..normalizePrior = question['normalizePrior']! as bool;
+          fillBoolean(q.ref);
           final results = arena<mp.MpBooleanResult>(texts.length);
           if (method == 'boolean') {
             _check(
@@ -130,17 +176,8 @@ final class NativeDecisionMaker
           );
           return [for (var i = 0; i < texts.length; i++) _boolean(results[i])];
         case 'choice' || 'choiceBatch':
-          final criteria = (question['criteria']! as Map)
-              .cast<String, String>();
           final q = arena<mp.MpChoiceQuestion>();
-          q.ref
-            ..keys = strings(criteria.keys.toList())
-            ..descriptions = strings(criteria.values.toList())
-            ..count = criteria.length
-            ..temperature = temperature
-            ..instructions = string(question['instructions'] as String?)
-            ..scoringMode = question['scoringMode']! as int
-            ..normalizePrior = question['normalizePrior']! as bool;
+          fillChoice(q.ref);
           final results = arena<mp.MpChoiceResult>(texts.length);
           if (method == 'choice') {
             _check(
@@ -170,13 +207,8 @@ final class NativeDecisionMaker
             mp.closeChoiceResultBatch(results, texts.length);
           }
         case 'score' || 'scoreBatch':
-          final rubric = (question['rubric']! as List).cast<String>();
           final q = arena<mp.MpScoreQuestion>();
-          q.ref
-            ..rubric = strings(rubric)
-            ..count = rubric.length
-            ..temperature = temperature
-            ..instructions = string(question['instructions'] as String?);
+          fillScore(q.ref);
           final results = arena<mp.MpScoreResult>(texts.length);
           if (method == 'score') {
             _check(

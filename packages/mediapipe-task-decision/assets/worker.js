@@ -4,7 +4,7 @@ import {installWorkerQueue, loadVerifiedRuntime, withoutNulls} from
 const loadRuntime = baseUrl =>
   loadVerifiedRuntime(new URL('runtime.json', import.meta.url), baseUrl, 'Decision');
 
-// Google's method for each request, with its batch forms.
+// Google's method for each request, with its batch and prewarm forms.
 const methods = {
   boolean: (task, input, question) => task.evaluateBoolean(input.text, question),
   choice: (task, input, question) => task.evaluateChoice(input.text, question),
@@ -15,6 +15,10 @@ const methods = {
     task.evaluateChoiceBatch(input.texts, question, input.sharedPrefix ?? undefined),
   scoreBatch: (task, input, question) =>
     task.evaluateScoreBatch(input.texts, question, input.sharedPrefix ?? undefined),
+  // Google's prewarm calls resolve to nothing; null reaches Dart as JSON.
+  prewarmBoolean: (task, input, question) => task.prewarmBoolean(question).then(() => null),
+  prewarmChoice: (task, input, question) => task.prewarmChoice(question).then(() => null),
+  prewarmScore: (task, input, question) => task.prewarmScore(question).then(() => null),
 };
 
 let task;

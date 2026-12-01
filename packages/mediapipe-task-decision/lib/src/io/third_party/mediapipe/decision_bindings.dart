@@ -51,6 +51,22 @@ final class MpScoreQuestion extends Struct {
   external Pointer<Char> instructions;
 }
 
+// One question of a schema; Google's engine reads only the payload that
+// questionType names.
+final class MpSchemaQuestion extends Struct {
+  external Pointer<Char> name;
+  @Int32()
+  external int questionType;
+  external MpBooleanQuestion booleanQuestion;
+  external MpChoiceQuestion choiceQuestion;
+  external MpScoreQuestion scoreQuestion;
+}
+
+// Google's MpQuestionType.
+const kMpQuestionTypeBoolean = 0;
+const kMpQuestionTypeChoice = 1;
+const kMpQuestionTypeScore = 2;
+
 final class MpBooleanResult extends Struct {
   @Bool()
   external bool value;
@@ -243,6 +259,26 @@ external void closeScoreResult(Pointer<MpScoreResult> result);
   assetId: _asset,
 )
 external void closeScoreResultBatch(Pointer<MpScoreResult> results, int count);
+
+@Native<Int32 Function(Pointer<Void>, Pointer<MpChoiceQuestion>, MpErrorOut)>(
+  symbol: 'MpDecisionMakerPrewarmChoice',
+  assetId: _asset,
+)
+external int prewarmChoice(
+  Pointer<Void> task,
+  Pointer<MpChoiceQuestion> question,
+  MpErrorOut error,
+);
+
+@Native<
+  Int32 Function(Pointer<Void>, Pointer<MpSchemaQuestion>, Int32, MpErrorOut)
+>(symbol: 'MpDecisionMakerPrewarmSchema', assetId: _asset)
+external int prewarmSchema(
+  Pointer<Void> task,
+  Pointer<MpSchemaQuestion> questions,
+  int count,
+  MpErrorOut error,
+);
 
 @Native<Int32 Function(Pointer<Void>, MpErrorOut)>(
   symbol: 'MpDecisionMakerClose',

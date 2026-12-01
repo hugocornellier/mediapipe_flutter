@@ -143,6 +143,25 @@ final class DecisionMaker {
           decodeScoreResult,
         );
 
+  /// Prepares Google's engine for [question] ahead of its first evaluation,
+  /// as Google's `prewarmBoolean` (Web) and `prewarm` (Android, iOS, Python)
+  /// do: a logit model such as Laya pre-fills its prompt's KV cache, and an
+  /// embedding model such as EmbeddingGemma embeds the question's options.
+  /// Call it once at startup for a question evaluated repeatedly; results are
+  /// the same with or without it, only the first evaluation is faster.
+  Future<void> prewarmBoolean(BooleanQuestion question) =>
+      _run({'method': 'prewarmBoolean', 'question': question.toJson()});
+
+  /// [prewarmBoolean] for a choice question, as Google's `prewarmChoice`
+  /// (Web) and `prewarm` (Android, iOS, Python) do.
+  Future<void> prewarmChoice(ChoiceQuestion question) =>
+      _run({'method': 'prewarmChoice', 'question': question.toJson()});
+
+  /// [prewarmBoolean] for a score question, as Google's `prewarmScore` (Web)
+  /// and `prewarm` (Android, iOS, Python) do.
+  Future<void> prewarmScore(ScoreQuestion question) =>
+      _run({'method': 'prewarmScore', 'question': question.toJson()});
+
   /// Finishes accepted work and releases Google's task. Repeated calls return
   /// the same completion; any other call afterwards throws [StateError].
   Future<void> dispose() => _queue.close(_backend.dispose);
