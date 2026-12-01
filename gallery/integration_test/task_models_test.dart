@@ -31,12 +31,13 @@ void main() {
         final bytes = await downloadModel(model);
         final frame = await loadSample('portrait.jpg');
         for (final delegate in delegates) {
-          // MediaPipe 1.3.0's Android GPU delegate compiles the whole model
-          // or refuses it, and the sparse model has ops it does not run
-          // (Pixel 8a Mali and Galaxy S24 Adreno, Test Lab run 46693553868),
-          // so there a refusal for that reason passes too.
+          // MediaPipe 1.3.0's Android and macOS (Metal) GPU delegates
+          // compile the whole model or refuse it, and the sparse model has
+          // ops they do not run (Pixel 8a Mali and Galaxy S24 Adreno, Test
+          // Lab run 46693553868; M4 Max and the macos-15 runner, sandbox run
+          // 46732593388), so there a refusal for that reason passes too.
           final mayRefuse =
-              Platform.isAndroid &&
+              (Platform.isAndroid || Platform.isMacOS) &&
               delegate == Delegate.gpu &&
               model.name.startsWith('BlazeFace Sparse');
           final FaceDetector detector;
