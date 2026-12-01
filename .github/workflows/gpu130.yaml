@@ -13,6 +13,8 @@ jobs:
   linux:
     name: Linux ${{ matrix.plat }} (Mesa llvmpipe, vulkan=${{ matrix.vulkan }})
     runs-on: ${{ matrix.os }}
+    # Linux results are in runs 46588235511 and 46595446692; pushes now rerun Android only.
+    if: github.event_name == 'workflow_dispatch'
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -92,6 +94,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Download the system image
         run: |
           image='system-images;android-${{ matrix.api }};google_apis;x86_64'
