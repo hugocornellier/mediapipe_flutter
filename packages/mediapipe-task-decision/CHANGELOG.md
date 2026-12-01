@@ -22,6 +22,9 @@
   header, Python and Web APIs read as the model's calibrated temperature
   (0.0 is their default); it threw before. Only NaN and infinite
   temperatures still throw.
+- `DecisionMakerOptions` takes `cpuNumThreads`, MediaPipe 1.3.0's
+  `cpu_num_threads`. By default the count stays with Google's runtime, as
+  before.
 
 ## 0.5.0
 

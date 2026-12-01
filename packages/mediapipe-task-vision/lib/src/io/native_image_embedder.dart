@@ -2,6 +2,7 @@ import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
+import 'package:mediapipe_core/platform_interface.dart' show CpuThreadProfile;
 
 import '../third_party/mediapipe/vision_bindings.dart' as mp;
 import '../runner/native_interface.dart';
@@ -22,6 +23,7 @@ final class NativeImageEmbedder
         native.ref.base_options,
         options,
         officialGpu: true,
+        threads: CpuThreadProfile.small,
       );
       native.ref.running_mode = nativeRunningMode(options.runningMode);
       native.ref.embedder_options

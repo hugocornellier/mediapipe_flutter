@@ -1,3 +1,9 @@
+## Unreleased
+
+- `UniversalEmbedderOptions` takes `cpuNumThreads`, MediaPipe 1.3.0's
+  `cpu_num_threads`. By default the count stays with Google's runtime, as
+  before.
+
 ## 0.5.0
 
 - Upgrade every mediapipe package to 0.5.0 together, so this package now

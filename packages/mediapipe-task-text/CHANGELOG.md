@@ -1,3 +1,11 @@
+## Unreleased
+
+- Every task's options take `cpuNumThreads`. By default Text Embedder runs
+  on half the processors, at most 4 threads, and Text Classifier on at
+  most 2. Language Detector,
+  Text Proofreader and Text Summarizer leave the count to Google's
+  runtime. Pass `cpuNumThreads: 0` to keep one thread.
+
 ## 0.5.0
 
 - Upgrade every mediapipe package to 0.5.0 together, so this package now

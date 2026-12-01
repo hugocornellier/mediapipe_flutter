@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/native_structs.dart'
-    show checkNativeStatus, fillBaseOptions, nativeString;
+    show checkNativeStatus, fillBaseOptions, nativeCpuNumThreads, nativeString;
 import 'package:mediapipe_core/platform_interface.dart';
 import 'package:mediapipe_core/task_worker.dart';
 
@@ -67,6 +67,7 @@ final class NativeDecisionMaker
         arena,
         modelPath: options.modelPath,
         modelBytes: options.modelBytes,
+        cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.runtime),
       );
       // 0 keeps the model's budget, as Google's header defines it.
       native.ref.maxNumTokens = options.maxNumTokens;
