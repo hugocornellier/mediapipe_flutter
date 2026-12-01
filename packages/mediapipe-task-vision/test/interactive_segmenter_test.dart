@@ -338,8 +338,18 @@ void main() {
         'MpStrokeC': sizeOf<mp.MpStroke>(),
         'MpStrokesC': sizeOf<mp.MpStrokes>(),
       };
+      // The 1.2.3 wheel's sizes, except where Google's 1.3.0 headers grew
+      // the base options by 64 bytes (clang: no 1.3.0 wheel is on PyPI yet).
+      // The 1.2.3 fields keep their offsets.
+      const since130 = {
+        'MpBaseOptionsC': 144,
+        'InteractiveSegmenterOptionsC': 144,
+      };
       for (final entry in sizes.entries) {
-        expect(entry.value, reference['abi'][entry.key]['size']);
+        expect(
+          entry.value,
+          since130[entry.key] ?? reference['abi'][entry.key]['size'],
+        );
       }
       using((arena) {
         final base = arena<mp.MpBaseOptions>();

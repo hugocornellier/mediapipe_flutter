@@ -68,6 +68,41 @@ final class MpBaseOptions extends Struct {
   /// The folder holding the NPU dispatch library, or null for none.
   /// Added in MediaPipe 1.2.3.
   external Pointer<Char> npuDispatchLibraryDir;
+
+  /// The CPU threads for `MP_DELEGATE_CPU`, or 0 or less for the runtime
+  /// default. Added in MediaPipe 1.3.0, as are the fields after it, which
+  /// grew the struct from 80 to 144 bytes.
+  @Int()
+  external int cpuNumThreads;
+
+  /// Whether `MP_DELEGATE_CPU` uses XNNPACK.
+  @Bool()
+  external bool cpuUseXnnpack;
+
+  /// A precompiled GPU kernel cache for `MP_DELEGATE_GPU`, or null.
+  external Pointer<Char> gpuCachedKernelPath;
+
+  /// The folder a serialized GPU model is loaded from and saved to, or null.
+  external Pointer<Char> gpuSerializedModelDir;
+
+  /// The token naming the model for GPU serialization, or null.
+  external Pointer<Char> gpuModelToken;
+
+  /// The `MpGpuBackend` for `MP_DELEGATE_GPU`: 0 is the default, 1 OpenGL,
+  /// 2 OpenCL, 3 WebGPU.
+  @Int32()
+  external int gpuBackend;
+
+  /// Google Play services' LiteRT runtime, or 0 for the bundled one.
+  @UintPtr()
+  external int litertRuntimeHandle;
+
+  /// The system LiteRT runtime's GPU accelerator, or 0.
+  @UintPtr()
+  external int litertGpuAcceleratorHandle;
+
+  /// The system LiteRT runtime's logging and telemetry context, or null.
+  external Pointer<Void> litertRuntimeContext;
 }
 
 /// `MpClassifierOptions`: the classifiers' result filtering.

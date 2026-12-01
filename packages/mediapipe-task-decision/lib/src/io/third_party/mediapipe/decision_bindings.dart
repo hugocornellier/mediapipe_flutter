@@ -21,6 +21,20 @@ final class MpBooleanQuestion extends Struct {
   external double temperature;
   @Bool()
   external bool normalizePrior;
+
+  // Added in MediaPipe 1.3.0: examples for an embedding classifier, or a
+  // fitted head. Zero leaves the 1.2.3 behaviour.
+  external Pointer<Pointer<Char>> positiveExamples;
+  @Int32()
+  external int positiveExamplesCount;
+  external Pointer<Pointer<Char>> negativeExamples;
+  @Int32()
+  external int negativeExamplesCount;
+  @Int32()
+  external int inputPrompt;
+  external Pointer<Uint8> fittedHead;
+  @Int32()
+  external int fittedHeadLength;
 }
 
 final class MpChoiceQuestion extends Struct {
@@ -40,6 +54,18 @@ final class MpChoiceQuestion extends Struct {
   external Pointer<Int32> imageBytesLengths;
   external Pointer<Pointer<Float>> audioSamples;
   external Pointer<Int32> audioSamplesLengths;
+
+  // Added in MediaPipe 1.3.0: per-choice examples, or a fitted head. Zero
+  // leaves the 1.2.3 behaviour.
+  external Pointer<Pointer<Pointer<Char>>> examples;
+  external Pointer<Int32> exampleCounts;
+  @Int32()
+  external int inputPrompt;
+  @Bool()
+  external bool omitBalancedClassWeights;
+  external Pointer<Uint8> fittedHead;
+  @Int32()
+  external int fittedHeadLength;
 }
 
 final class MpScoreQuestion extends Struct {
@@ -85,6 +111,10 @@ final class MpDecisionMakerOptions extends Struct {
   external MpBaseOptions baseOptions;
   @Int32()
   external int maxNumTokens;
+
+  /// Skips the fitted head's canary check on load. Added in MediaPipe 1.3.0.
+  @Bool()
+  external bool skipHeadCompatibilityCheck;
 }
 
 /// Google's error string, which the caller frees with [errorFree].
