@@ -9,7 +9,9 @@
 # Service or die outright.
 #
 # The emulator's SwiftShader GL accepts a GPU task, then TFLite's GL delegate
-# fails on the first frame, so GPU stays a phone check. `flutter test`
+# fails on the first frame, so GPU stays a phone check here;
+# test_android_gpu.sh runs Google's GPU path on a `-gpu guest` emulator for
+# Hand, Gesture, Pose and Face Detector. `flutter test`
 # installs the app itself, so camera permission is granted while it runs;
 # otherwise the live demo waits behind the permission prompt and gets no
 # frames. Firebase Test Lab grants it the same way before launch.

@@ -1,3 +1,28 @@
+## Unreleased
+
+- Moves to MediaPipe 1.3.0, whose Decision Maker learns from examples
+  natively: `BooleanQuestion` takes `positiveExamples` and
+  `negativeExamples`, `ChoiceQuestion` takes `examples` per key and
+  `balanceClassWeights`, and both take `inputPrompt` and a `fittedHead`,
+  as Google's `BooleanQuestion` and `ChoiceQuestion` do in Python and on
+  the web. `DecisionMaker.exportFittedHeadBoolean` and
+  `exportFittedHeadChoice` return the head fitted from the examples, so a
+  later question loads it instead of fitting again, and
+  `DecisionMakerOptions.skipHeadCompatibilityCheck` loads a head exported
+  from another model. These need an embedding model such as EmbeddingGemma
+  2; Laya refuses them with a `TaskException`.
+- `prewarmBoolean` now calls Google's `MpDecisionMakerPrewarmBoolean`
+  natively, which also fits a question's examples.
+- Adds `DecisionMaker.prewarmBoolean`, `prewarmChoice` and `prewarmScore`,
+  Google's prewarm: natively through `MpDecisionMakerPrewarmChoice` and
+  `MpDecisionMakerPrewarmSchema`, in browsers through Google's
+  `prewarmBoolean`, `prewarmChoice` and `prewarmScore`. With EmbeddingGemma
+  2 the first answer to a prewarmed question comes as fast as later ones.
+- A question's `temperature` may now be 0 or below, which Google's C
+  header, Python and Web APIs read as the model's calibrated temperature
+  (0.0 is their default); it threw before. Only NaN and infinite
+  temperatures still throw.
+
 ## 0.5.0
 
 - Upgrade every mediapipe package to 0.5.0 together, so this package now

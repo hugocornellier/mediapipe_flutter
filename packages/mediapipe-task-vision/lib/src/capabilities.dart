@@ -14,57 +14,48 @@ const _simulatorGpuGap =
     'use the CPU delegate on the simulator. iPhones and iPads run the GPU.';
 
 /// Why an Android emulator offers the CPU only: it renders OpenGL ES in
-/// software (SwiftShader), where Google's GPU inference fails, through its
-/// Android SDK as through its C library. Phones keep the GPU.
+/// software (SwiftShader). With its default renderer
+/// (`-gpu swiftshader_indirect`, OpenGL ES 3.0) Google's GPU inference fails,
+/// through its Android SDK as through its C library. With `-gpu guest`
+/// (OpenGL ES 3.1 through ANGLE on SwiftShader's Vulkan) Google's 1.3.0
+/// library runs Hand Landmarker, Gesture Recognizer, Pose Landmarker and Face
+/// Detector, with the right results, but 3 to 50 times slower than on the
+/// CPU (API 35 x86_64 emulator, December 1, 2026). So an emulator on
+/// SwiftShader keeps the CPU for every task, with either renderer, rather
+/// than send its users to a software GPU; the gallery's
+/// sdk_android_gpu_test.dart checks Google's GPU path on the `guest` emulator
+/// directly. Phones keep the GPU.
 String? _emulatorGpuGap(TaskPlatform platform) =>
     platform.operatingSystem == 'android' &&
         (platform.gpu?.toLowerCase().contains('swiftshader') ?? false)
     ? 'This Android emulator renders OpenGL ES in software (SwiftShader), '
-          "where Google's GPU inference fails; use the CPU delegate. Phones "
-          'run the GPU.'
+          "where Google's GPU inference fails or runs many times slower than "
+          'the CPU; use the CPU delegate. Phones run the GPU.'
     : null;
 
-/// Why Face Detector offers no GPU on Linux and Android: since 1.1.0 its GPU
-/// inference runs on LiteRT, which loads its GPU backend from a plugin
-/// (`libLiteRtGpuAccelerator.so` and its OpenCL, Vulkan and WebGPU
-/// variants) that Google's Linux and Android libraries look for but do not
-/// ship. Apple's builds carry Metal, and the other tasks' GPU paths do not
-/// use LiteRT.
-const _faceDetectorGpuGap =
-    "Google's Linux and Android libraries do not ship the LiteRT GPU plugin "
-    "that Face Detector's GPU needs (libLiteRtGpuAccelerator.so); use the "
-    'CPU delegate. Face Landmarker runs on the GPU there.';
-
-/// Why Hand Landmarker, Gesture Recognizer and Pose Landmarker offer no GPU
-/// on Linux and Android: since 1.2.3 their hand detector and pose landmarks
-/// model run on LiteRT too, which needs the GPU plugin Face Detector lacks
-/// ([_faceDetectorGpuGap]). Google's 1.2.2 library ran them on the classic
-/// TFLite GPU delegate on Linux and on a Pixel 8a; with 1.2.3 their GPU
-/// graphs fail to open on both, and Google's own 1.2.3 Python package fails
-/// on the GPU on Linux too.
-const _landmarkDetectorGpuGap =
-    "Since 1.2.3, Google's Linux and Android libraries run part of this "
-    "task's graph on LiteRT, whose GPU plugin (libLiteRtGpuAccelerator.so) "
-    'they do not ship; use the CPU delegate. Face Landmarker runs on the GPU '
+/// Why Face Detector, Face Landmarker, Hand Landmarker, Gesture Recognizer,
+/// Pose Landmarker, Object Detector and Image Classifier offer no GPU on
+/// Linux: their GPU inference runs on LiteRT (Face Detector's since 1.1.0,
+/// the hand detector's and pose landmarks model's since 1.2.3, Face
+/// Landmarker's, Object Detector's and Image Classifier's since 1.3.0). Up to 1.2.3, Google's Linux and Android libraries looked for
+/// LiteRT's GPU plugin (`libLiteRtGpuAccelerator.so`) and did not ship it.
+/// Since 1.3.0 both link LiteRT's GPU accelerator in: Android runs the four
+/// tasks on the GPU, but Google's Linux library builds LiteRT without OpenGL
+/// buffer support (`LITERT_HAS_OPENGL_SUPPORT` is 0 off Android) while its
+/// GPU graph still asks LiteRT for OpenGL buffers, so the first inference
+/// fails with UNIMPLEMENTED (`litert_tensor_buffer.h`), on x64 and arm64.
+/// Image Segmenter's GPU path does not use LiteRT and still runs there.
+const _linuxLiteRtGpuGap =
+    "Google's 1.3.0 Linux library builds LiteRT without OpenGL buffer "
+    "support, which this task's GPU inference needs, so it fails "
+    '(UNIMPLEMENTED); use the CPU delegate. Image Segmenter runs on the GPU '
     'there.';
 
-/// Why macOS offers the CPU only: on Metal, Google's library since 1.1.1
-/// differs from Google's own 1.1.0 wheel for every task, by up to a
-/// different top class, and its 1.1.1 nightly wheel matches the library
-/// where compared; Google is checking whether the change is intended. The
-/// CPU matches the 1.1.0 wheel exactly.
-/// The tasks keep `macosGpu`, which names the ones that return once Google
-/// confirms the new output.
 /// 32-bit Android (armeabi-v7a) runs the vision tasks on the CPU; this
 /// package has not validated Google's GPU path there.
 const _arm32GpuGap =
     "The GPU on 32-bit Android (armeabi-v7a) is not validated; the vision "
     'tasks run there on the CPU.';
-
-const _macosGpuGap =
-    "Since 1.1.1, Google's macOS library gives different results on Metal "
-    "from Google's own 1.1.0 package, and Google is checking whether that is "
-    'intended; use the CPU delegate, which matches that package exactly.';
 
 /// Query official FaceLandmarker platform support without creating a task.
 Future<TaskCapabilities> queryFaceLandmarkerCapabilities() async =>
@@ -72,62 +63,59 @@ Future<TaskCapabilities> queryFaceLandmarkerCapabilities() async =>
 
 /// Face Landmarker: CPU on Google's vision library on Android, iOS, macOS,
 /// Linux and Windows, and the registered web adapter; GPU everywhere but
-/// Windows, macOS ([_macosGpuGap]) and the iOS Simulator.
+/// Windows, Linux ([_linuxLiteRtGpuGap]) and the iOS Simulator.
 TaskCapabilities faceLandmarkerCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
       platform,
       'FaceLandmarker',
       webAdapter: faceLandmarkerBackendFactory != null,
-      linuxGpu: true,
       macosGpu: true,
+      desktopGpuGap: _linuxLiteRtGpuGap,
     );
 
 /// Query Face Detector support on this process platform without a model.
 Future<TaskCapabilities> queryFaceDetectorCapabilities() async =>
     faceDetectorCapabilitiesForPlatform(await currentTaskPlatform());
 
-/// Face Detector runs where Face Landmarker does, except on the Linux and
-/// Android GPU ([_faceDetectorGpuGap]).
+/// Face Detector runs where Face Landmarker does, except on the Linux GPU
+/// ([_linuxLiteRtGpuGap]).
 TaskCapabilities faceDetectorCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
       platform,
       'FaceDetector',
       webAdapter: faceDetectorBackendFactory != null,
       macosGpu: true,
-      desktopGpuGap: _faceDetectorGpuGap,
-      androidGpuGap: _faceDetectorGpuGap,
+      desktopGpuGap: _linuxLiteRtGpuGap,
     );
 
 /// Query Hand Landmarker support on this process platform without a model.
 Future<TaskCapabilities> queryHandLandmarkerCapabilities() async =>
     handLandmarkerCapabilitiesForPlatform(await currentTaskPlatform());
 
-/// Hand Landmarker runs where Face Landmarker does, except on the Linux and
-/// Android GPU ([_landmarkDetectorGpuGap]).
+/// Hand Landmarker runs where Face Landmarker does, except on the Linux GPU
+/// ([_linuxLiteRtGpuGap]).
 TaskCapabilities handLandmarkerCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
       platform,
       'HandLandmarker',
       webAdapter: handLandmarkerBackendFactory != null,
       macosGpu: true,
-      desktopGpuGap: _landmarkDetectorGpuGap,
-      androidGpuGap: _landmarkDetectorGpuGap,
+      desktopGpuGap: _linuxLiteRtGpuGap,
     );
 
 /// Query Pose Landmarker support on this process platform without a model.
 Future<TaskCapabilities> queryPoseLandmarkerCapabilities() async =>
     poseLandmarkerCapabilitiesForPlatform(await currentTaskPlatform());
 
-/// Pose Landmarker runs where Face Landmarker does, except on the Linux and
-/// Android GPU ([_landmarkDetectorGpuGap]).
+/// Pose Landmarker runs where Face Landmarker does, except on the Linux GPU
+/// ([_linuxLiteRtGpuGap]).
 TaskCapabilities poseLandmarkerCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
       platform,
       'PoseLandmarker',
       webAdapter: poseLandmarkerBackendFactory != null,
       macosGpu: true,
-      desktopGpuGap: _landmarkDetectorGpuGap,
-      androidGpuGap: _landmarkDetectorGpuGap,
+      desktopGpuGap: _linuxLiteRtGpuGap,
     );
 
 /// Query Gesture Recognizer support on this process platform without a model.
@@ -135,7 +123,7 @@ Future<TaskCapabilities> queryGestureRecognizerCapabilities() async =>
     gestureRecognizerCapabilitiesForPlatform(await currentTaskPlatform());
 
 /// Gesture Recognizer runs where Face Landmarker does, except on the Linux
-/// and Android GPU ([_landmarkDetectorGpuGap]).
+/// GPU ([_linuxLiteRtGpuGap]).
 TaskCapabilities gestureRecognizerCapabilitiesForPlatform(
   TaskPlatform platform,
 ) => _visionTaskCapabilities(
@@ -143,8 +131,7 @@ TaskCapabilities gestureRecognizerCapabilitiesForPlatform(
   'GestureRecognizer',
   webAdapter: gestureRecognizerBackendFactory != null,
   macosGpu: true,
-  desktopGpuGap: _landmarkDetectorGpuGap,
-  androidGpuGap: _landmarkDetectorGpuGap,
+  desktopGpuGap: _linuxLiteRtGpuGap,
 );
 
 /// Query Holistic Landmarker support on this process platform without a model.
@@ -174,8 +161,11 @@ TaskCapabilities holisticLandmarkerCapabilitiesForPlatform(
 /// CPU on Google's vision library (Android, iOS, macOS arm64, Linux x64 and
 /// arm64, and Windows x64 and arm64) and the registered web adapter; GPU on
 /// iOS, Android and the web, and with [linuxGpu] on Linux x64 and arm64
-/// (OpenGL ES, needing EGL and a GPU driver). [macosGpu] marks the tasks that
-/// run on Metal, which macOS withdraws for now ([_macosGpuGap]). An
+/// (OpenGL ES, needing EGL and a GPU driver), and with [macosGpu] on macOS
+/// arm64 (Metal), where CI compares it with Google's own GPU output on the
+/// same machine. Withdrawn while Google's 1.1.1 to 1.2.3 libraries gave
+/// wrong Metal results (no hands, a different top class), it returns on
+/// 1.3.0, which converts the image to RGBA before the GPU upload. An
 /// [androidGpuGap] withdraws the Android GPU and is the reason an Android
 /// device reports, except on an emulator, which loses the GPU for every task
 /// ([_emulatorGpuGap]); an [iosGpuGap] withdraws an iPhone's GPU the same
@@ -214,6 +204,7 @@ TaskCapabilities _visionTaskCapabilities(
       Delegate.gpu: {
         if (linuxGpu) 'linux/x64': null,
         if (linuxGpu) 'linux/arm64': null,
+        if (macosGpu) 'macos/arm64': '14.0',
         if (!platform.simulator && iosGpuGap == null) 'ios/arm64': '15.0',
         if (androidGap == null) 'android/arm64': null,
         if (webAdapter) 'web/unknown': null,
@@ -229,11 +220,8 @@ TaskCapabilities _visionTaskCapabilities(
           (platform.operatingSystem == 'android' ? androidGap : null) ??
           (platform.simulator ? _simulatorGpuGap : null) ??
           (platform.operatingSystem == 'ios' ? iosGpuGap : null) ??
-          (platform.operatingSystem == 'macos' && macosGpu
-              ? _macosGpuGap
-              : null) ??
           [
-            '$name GPU requires ${_either([if (linuxGpu) 'Linux x64 or arm64', if (iosGpuGap == null) 'iOS', if (androidGpuGap == null) 'Android', 'the web adapter'])}.',
+            '$name GPU requires ${_either([if (linuxGpu) 'Linux x64 or arm64', if (macosGpu) 'macOS arm64', if (iosGpuGap == null) 'iOS', if (androidGpuGap == null) 'Android', 'the web adapter'])}.',
             ?desktopGpuGap,
           ].join(' '),
     },
@@ -261,7 +249,8 @@ const _androidSegmenterGpuGap =
     'alike, which no caller can catch; use the CPU delegate.';
 
 /// Image Segmenter, declared as [imageClassifierCapabilitiesForPlatform],
-/// except on Android, where only the CPU is offered
+/// except on Linux, where its GPU runs without LiteRT and stays offered, and
+/// on Android, where only the CPU is offered
 /// ([_androidSegmenterGpuGap]).
 TaskCapabilities imageSegmenterCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
@@ -277,15 +266,16 @@ TaskCapabilities imageSegmenterCapabilitiesForPlatform(TaskPlatform platform) =>
 Future<TaskCapabilities> queryImageClassifierCapabilities() async =>
     imageClassifierCapabilitiesForPlatform(await currentTaskPlatform());
 
-/// Image Classifier runs where Face Landmarker does.
+/// Image Classifier runs where Face Landmarker does, so not on the Linux
+/// GPU ([_linuxLiteRtGpuGap]).
 TaskCapabilities imageClassifierCapabilitiesForPlatform(
   TaskPlatform platform,
 ) => _visionTaskCapabilities(
   platform,
   'ImageClassifier',
   webAdapter: imageClassifierBackendFactory != null,
-  linuxGpu: true,
   macosGpu: true,
+  desktopGpuGap: _linuxLiteRtGpuGap,
 );
 
 /// Query Image Embedder support on this process platform without a model.
@@ -354,12 +344,13 @@ TaskCapabilities interactiveSegmenterCapabilitiesForPlatform(
 Future<TaskCapabilities> queryObjectDetectorCapabilities() async =>
     objectDetectorCapabilitiesForPlatform(await currentTaskPlatform());
 
-/// Object Detector runs where Face Landmarker does.
+/// Object Detector runs where Face Landmarker does, so not on the Linux GPU
+/// ([_linuxLiteRtGpuGap]).
 TaskCapabilities objectDetectorCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
       platform,
       'ObjectDetector',
       webAdapter: objectDetectorBackendFactory != null,
-      linuxGpu: true,
       macosGpu: true,
+      desktopGpuGap: _linuxLiteRtGpuGap,
     );

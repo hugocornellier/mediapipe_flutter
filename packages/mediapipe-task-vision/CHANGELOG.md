@@ -1,3 +1,47 @@
+## Unreleased
+
+- Holistic Landmarker's `minFaceSuppressionThreshold` and
+  `minPoseSuppressionThreshold` now default to 0.3, the default in Google's
+  C header and on its Android, iOS, Web and Python APIs. They defaulted to
+  0.5, which suppressed fewer overlapping detections. Pass 0.5 to keep the
+  old behavior.
+- On Android phones (arm64), Hand Landmarker, Gesture Recognizer, Pose
+  Landmarker and Face Detector run on the GPU again. Google's 1.3.0 Android
+  library links LiteRT's GPU accelerator in, which their GPU graphs need and
+  which 1.2.3 looked for as a plugin it did not ship. Android emulators keep
+  the CPU for every task: their OpenGL ES is SwiftShader, where Google's GPU
+  inference fails (`-gpu swiftshader_indirect`) or runs 3 to 50 times
+  slower than the CPU (`-gpu guest`). 32-bit Android stays on the CPU.
+- On Apple Silicon Macs, nine vision tasks offer the Metal GPU again: Face
+  Detector, Face Landmarker, Hand Landmarker, Gesture Recognizer, Pose
+  Landmarker, Image Classifier, Image Embedder, Object Detector and Image
+  Segmenter. Google's library from 1.1.1 to 1.2.3 gave wrong Metal results
+  (Hand Landmarker found no hands, Image Classifier the wrong class); 1.3.0
+  converts its input to RGBA before the GPU upload and matches Google's own
+  Metal output within Metal's rounding. The tests compare with Google's wheel
+  on the same Mac, or with the checked-in M4 Metal references, within bounds
+  measured on an M4 Max and on GitHub's macOS 15 runners
+  (`test/fixtures/macos_metal/tolerances.json`). Holistic Landmarker and
+  Interactive Segmenter keep the CPU.
+- On Linux, the same four tasks stay on the CPU with a new reason: Google's
+  1.3.0 Linux library builds LiteRT without the OpenGL buffer support their
+  GPU inference needs, so it fails with UNIMPLEMENTED.
+- On Linux, Face Landmarker, Object Detector and Image Classifier now offer
+  the CPU only, as on Windows: Google's 1.3.0 Linux library runs them on
+  LiteRT too, and their GPU graphs ask it for OpenGL buffers (kGlBuffer) the
+  Linux build lacks, so the first GPU detection fails with UNIMPLEMENTED.
+  Code that checks `supportedDelegates` runs them on the CPU there. Image
+  Segmenter keeps the Linux GPU.
+- Interactive Segmenter's tests compare with Google's 1.3.0 masks, dumped
+  from its C library on each host CPU (macOS arm64, Linux x64, Linux arm64)
+  with per-host tolerances measured on GitHub's runners, since 1.3.0's
+  XNNPACK kernels differ between AVX2 and AVX512 CPUs
+  (`test/fixtures/interactive_segmentation/mediapipe-1.3.0/goldens.json`).
+- `gallery/tool/test_android_gpu.sh` checks the four tasks on an API 35
+  emulator's GPU (`-gpu guest`) and CPU against Google's own C API output on
+  the same emulator, and that output against the checked-in references in
+  `test/fixtures/android_gpu/` (`tool/android_gpu_reference/`).
+
 ## 0.5.0
 
 - Upgrade every mediapipe package to 0.5.0 together, so this package now
