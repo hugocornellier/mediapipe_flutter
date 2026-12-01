@@ -447,6 +447,10 @@ Future<_Task> _create(
         task.dispose,
       );
     case 'holistic':
+      // A threshold the reference leaves out took the reference wheel's
+      // Python default, 0.5 for every one in 1.1.0rc20260925, so both
+      // suppression thresholds are given here rather than left at this
+      // package's defaults (0.3, Google's header and 1.2.3 wheel).
       final task = await HolisticLandmarker.create(
         HolisticLandmarkerOptions(
           modelPath: modelPath,
@@ -456,6 +460,9 @@ Future<_Task> _create(
           outputFaceBlendshapes: options['output_face_blendshapes'] as bool,
           outputPoseSegmentationMask:
               options['output_segmentation_mask'] as bool,
+          minFaceSuppressionThreshold:
+              (options['min_face_suppression_threshold'] as num?)?.toDouble() ??
+              0.5,
           minHandLandmarksConfidence:
               (options['min_hand_landmarks_confidence'] as num?)?.toDouble() ??
               0.5,
@@ -464,7 +471,7 @@ Future<_Task> _create(
               0.5,
           minPoseSuppressionThreshold:
               (options['min_pose_suppression_threshold'] as num?)?.toDouble() ??
-              0.3,
+              0.5,
           minPosePresenceConfidence:
               (options['min_pose_landmarks_confidence'] as num?)?.toDouble() ??
               0.5,
