@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mediapipe_gallery/catalog.dart';
@@ -29,9 +31,24 @@ void main() {
         final bytes = await downloadModel(model);
         final frame = await loadSample('portrait.jpg');
         for (final delegate in delegates) {
-          final detector = await FaceDetector.create(
-            FaceDetectorOptions(modelBytes: bytes, delegate: delegate),
-          );
+          // MediaPipe 1.3.0's Android GPU delegate compiles the whole model
+          // or refuses it, and the sparse model has ops it does not run
+          // (Pixel 8a Mali and Galaxy S24 Adreno, Test Lab run 46693553868),
+          // so there a refusal for that reason passes too.
+          final mayRefuse =
+              Platform.isAndroid &&
+              delegate == Delegate.gpu &&
+              model.name.startsWith('BlazeFace Sparse');
+          final FaceDetector detector;
+          try {
+            detector = await FaceDetector.create(
+              FaceDetectorOptions(modelBytes: bytes, delegate: delegate),
+            );
+          } on TaskException catch (e) {
+            if (!mayRefuse) rethrow;
+            expect('$e', contains('not supported by the GPU delegate'));
+            continue;
+          }
           try {
             final result = await detector.detect(frame.image);
             expect(result.detections, hasLength(1), reason: '$delegate');
