@@ -19,8 +19,13 @@
   the CPU only, as on Windows: Google's 1.3.0 Linux library runs them on
   LiteRT too, and their GPU graphs ask it for OpenGL buffers (kGlBuffer) the
   Linux build lacks, so the first GPU detection fails with UNIMPLEMENTED.
-  Code that checks `supportedDelegates` runs them on the CPU there. Image
-  Segmenter keeps the Linux GPU.
+  Code that checks `supportedDelegates` runs them on the CPU there.
+- On Linux, Image Segmenter now offers the CPU only too, so no vision task
+  offers the GPU on Linux with MediaPipe 1.3.0. Google's 1.3.0 builds of
+  December 1, 2026 (from build #10, changelist 1033723391), which replaced
+  its November 30 build in place, run Image Segmenter's GPU inference on
+  LiteRT as well, and it fails the same way (UNIMPLEMENTED,
+  `litert_tensor_buffer.h`) on x64 and arm64.
 - Interactive Segmenter's tests compare with Google's 1.3.0 masks, dumped
   from its C library on each host CPU (macOS arm64, Linux x64, Linux arm64)
   with per-host tolerances measured on GitHub's runners, since 1.3.0's

@@ -34,22 +34,23 @@ String? _emulatorGpuGap(TaskPlatform platform) =>
     : null;
 
 /// Why Face Detector, Face Landmarker, Hand Landmarker, Gesture Recognizer,
-/// Pose Landmarker, Object Detector and Image Classifier offer no GPU on
-/// Linux: their GPU inference runs on LiteRT (Face Detector's since 1.1.0,
-/// the hand detector's and pose landmarks model's since 1.2.3, Face
-/// Landmarker's, Object Detector's and Image Classifier's since 1.3.0). Up to 1.2.3, Google's Linux and Android libraries looked for
+/// Pose Landmarker, Object Detector, Image Classifier and Image Segmenter
+/// offer no GPU on Linux: their GPU inference runs on LiteRT (Face
+/// Detector's since 1.1.0, the hand detector's and pose landmarks model's
+/// since 1.2.3, Face Landmarker's, Object Detector's and Image Classifier's
+/// since 1.3.0, and Image Segmenter's since Google's 1.3.0 build of December
+/// 1, 2026). Up to 1.2.3, Google's Linux and Android libraries looked for
 /// LiteRT's GPU plugin (`libLiteRtGpuAccelerator.so`) and did not ship it.
 /// Since 1.3.0 both link LiteRT's GPU accelerator in: Android runs the four
 /// tasks on the GPU, but Google's Linux library builds LiteRT without OpenGL
 /// buffer support (`LITERT_HAS_OPENGL_SUPPORT` is 0 off Android) while its
 /// GPU graph still asks LiteRT for OpenGL buffers, so the first inference
 /// fails with UNIMPLEMENTED (`litert_tensor_buffer.h`), on x64 and arm64.
-/// Image Segmenter's GPU path does not use LiteRT and still runs there.
+/// No vision task runs on the Linux GPU on 1.3.0.
 const _linuxLiteRtGpuGap =
     "Google's 1.3.0 Linux library builds LiteRT without OpenGL buffer "
     "support, which this task's GPU inference needs, so it fails "
-    '(UNIMPLEMENTED); use the CPU delegate. Image Segmenter runs on the GPU '
-    'there.';
+    '(UNIMPLEMENTED); use the CPU delegate.';
 
 /// Why macOS offers the CPU only: on Metal, Google's library since 1.1.1
 /// differs from Google's own 1.1.0 wheel for every task, by up to a
@@ -173,8 +174,8 @@ TaskCapabilities holisticLandmarkerCapabilitiesForPlatform(
 
 /// CPU on Google's vision library (Android, iOS, macOS arm64, Linux x64 and
 /// arm64, and Windows x64 and arm64) and the registered web adapter; GPU on
-/// iOS, Android and the web, and with [linuxGpu] on Linux x64 and arm64
-/// (OpenGL ES, needing EGL and a GPU driver). [macosGpu] marks the tasks that
+/// iOS, Android and the web. Linux offers no GPU on 1.3.0
+/// ([_linuxLiteRtGpuGap]). [macosGpu] marks the tasks that
 /// run on Metal, which macOS withdraws for now ([_macosGpuGap]). An
 /// [androidGpuGap] withdraws the Android GPU and is the reason an Android
 /// device reports, except on an emulator, which loses the GPU for every task
@@ -186,7 +187,6 @@ TaskCapabilities _visionTaskCapabilities(
   TaskPlatform platform,
   String name, {
   required bool webAdapter,
-  bool linuxGpu = false,
   bool macosGpu = false,
   String? desktopGpuGap,
   String? androidGpuGap,
@@ -212,8 +212,6 @@ TaskCapabilities _visionTaskCapabilities(
         if (webAdapter) 'web/unknown': null,
       },
       Delegate.gpu: {
-        if (linuxGpu) 'linux/x64': null,
-        if (linuxGpu) 'linux/arm64': null,
         if (!platform.simulator && iosGpuGap == null) 'ios/arm64': '15.0',
         if (androidGap == null) 'android/arm64': null,
         if (webAdapter) 'web/unknown': null,
@@ -233,7 +231,7 @@ TaskCapabilities _visionTaskCapabilities(
               ? _macosGpuGap
               : null) ??
           [
-            '$name GPU requires ${_either([if (linuxGpu) 'Linux x64 or arm64', if (iosGpuGap == null) 'iOS', if (androidGpuGap == null) 'Android', 'the web adapter'])}.',
+            '$name GPU requires ${_either([if (iosGpuGap == null) 'iOS', if (androidGpuGap == null) 'Android', 'the web adapter'])}.',
             ?desktopGpuGap,
           ].join(' '),
     },
@@ -260,17 +258,17 @@ const _androidSegmenterGpuGap =
     'mask on PowerVR and Adreno 630 GPUs, in its Java SDK and its C library '
     'alike, which no caller can catch; use the CPU delegate.';
 
-/// Image Segmenter, declared as [imageClassifierCapabilitiesForPlatform],
-/// except on Linux, where its GPU runs without LiteRT and stays offered, and
-/// on Android, where only the CPU is offered
-/// ([_androidSegmenterGpuGap]).
+/// Image Segmenter, declared as [imageClassifierCapabilitiesForPlatform] (so
+/// not on the Linux GPU, [_linuxLiteRtGpuGap], since Google's 1.3.0 build of
+/// December 1, 2026 runs its GPU inference on LiteRT too), except on
+/// Android, where only the CPU is offered ([_androidSegmenterGpuGap]).
 TaskCapabilities imageSegmenterCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
       platform,
       'ImageSegmenter',
       webAdapter: imageSegmenterBackendFactory != null,
-      linuxGpu: true,
       macosGpu: true,
+      desktopGpuGap: _linuxLiteRtGpuGap,
       androidGpuGap: _androidSegmenterGpuGap,
     );
 

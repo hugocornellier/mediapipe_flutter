@@ -129,9 +129,10 @@ Web SDK.
 
 CPU works everywhere a family is listed, except that browsers run Decision
 and Retrieval on WebGPU alone, which needs a hardware adapter. GPU (Metal,
-OpenGL ES, WebGL, WebGPU or Android GPU) depends on the task; Macs run the
-vision tasks on the CPU for now, until Google confirms its Metal results since
-1.1.1. On iPhones, Metal is offered for nine vision tasks and Audio
+WebGL, WebGPU or Android GPU) depends on the task; Macs run the vision tasks
+on the CPU for now, until Google confirms its Metal results since 1.1.1, and
+Linux runs every task on the CPU with MediaPipe 1.3.0, whose Linux LiteRT
+build lacks the OpenGL buffers its GPU inference needs. On iPhones, Metal is offered for nine vision tasks and Audio
 Transcriber, tested on an iPhone 15 Pro (iOS 27) with Google's 1.2.2 library;
 iPads were not tested. Every cell is tested in CI on hosted runners, the
 Android emulator, the iOS Simulator and Chromium, Firefox and WebKit. The [vision status table](https://github.com/google/flutter-mediapipe/blob/main/packages/mediapipe-task-vision/tool/VISION_TASKS_STATUS.md)
