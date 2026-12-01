@@ -15,7 +15,7 @@
 // MediaPipe Tasks C API: decision domain.
 //
 // Generated file. DO NOT EDIT.
-// Source revision: 1032976888
+// Source revision: 1033874472
 //
 
 #ifndef MEDIAPIPE_TASKS_C_DECISION_H_

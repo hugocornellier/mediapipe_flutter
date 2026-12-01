@@ -15,7 +15,7 @@
 // MediaPipe Tasks C API: text domain.
 //
 // Generated file. DO NOT EDIT.
-// Source revision: 1032976888
+// Source revision: 1033874472
 //
 
 #ifndef MEDIAPIPE_TASKS_C_TEXT_H_
