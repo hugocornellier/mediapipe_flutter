@@ -6,20 +6,34 @@ on:
 permissions:
   contents: read
 jobs:
+  plan:
+    # A commit message line "plats=a,b" limits the platforms (reruns of one
+    # platform without repeating the others); default is all four.
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          os_of = {"linux-x64": "ubuntu-24.04", "linux-arm64": "ubuntu-24.04-arm",
+                   "windows-x64": "windows-2022", "windows-arm64": "windows-11-arm"}
+          m = re.search(r"^plats=([\w,-]+)", os.environ.get("MSG", ""), re.M)
+          plats = m.group(1).split(",") if m else list(os_of)
+          inc = [{"plat": p, "os": os_of[p], "shard": s} for p in plats for s in (1, 2, 3)]
+          print("matrix=" + json.dumps({"include": inc}))
+          PY
   bench:
+    needs: plan
     name: ${{ matrix.plat }} shard ${{ matrix.shard }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
     strategy:
       fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, windows-11-arm]
-        include:
-          - {os: ubuntu-24.04, plat: linux-x64}
-          - {os: ubuntu-24.04-arm, plat: linux-arm64}
-          - {os: windows-2022, plat: windows-x64}
-          - {os: windows-11-arm, plat: windows-arm64}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     defaults:
       run:
         shell: bash

@@ -23,6 +23,8 @@
 #include <vector>
 
 #ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 static void* open_lib(const char* p) {
   return (void*)LoadLibraryExA(p, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
