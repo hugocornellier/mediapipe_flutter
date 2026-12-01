@@ -1,5 +1,20 @@
-## Unreleased
+## 0.6.0
 
+- Upgrade every mediapipe package to 0.6.0 together. Each family's hook
+  now bundles Google's MediaPipe 1.3.0 libraries (its build #11 of
+  December 1, 2026: build_date 20261201, changelist 1033874472, which
+  replaced its earlier 1.3.0 builds at the same URL), pinned by SHA-256 as
+  before, on Android, iOS, macOS, Linux and Windows. Browsers keep Google's
+  1.2.3 web runtime, the newest on npm.
+- Breaking for the C API: 1.3.0's `MpBaseOptions` grows from 80 to 144
+  bytes (CPU, GPU and LiteRT delegate fields), live-stream callbacks take
+  `user_data` and `error_msg`, and options with a callback gain
+  `result_callback_user_data`. The bindings follow Google's 1.3.0 headers,
+  and the Dart API is unchanged.
+- Since every task's options moved, the build now accepts family releases
+  from 0.6.0 only: with this core, a hosted `mediapipe_vision` (or any
+  other family) older than 0.6.0 stops the build with a message to upgrade
+  it. Upgrade all mediapipe packages to 0.6.0 together.
 - `TaskOptions` takes `cpuNumThreads`, MediaPipe 1.3.0's `cpu_num_threads`:
   the CPU threads Google's runtime runs a task's model on. Null, the
   default, picks the task's measured default: half the processors, at

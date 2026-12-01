@@ -1,5 +1,10 @@
-## Unreleased
+## 0.6.0
 
+- Upgrade every mediapipe package to 0.6.0 together, so this package now
+  requires `mediapipe_core` ^0.6.0, which pins Google's MediaPipe 1.3.0
+  libraries (Google's build #11 of December 1, 2026). MediaPipe moves from
+  1.2.3 to 1.3.0 on Android, iOS, macOS, Linux and Windows; browsers keep
+  Google's 1.2.3 web runtime, the newest on npm.
 - Every task's options take `cpuNumThreads`. By default Text Embedder runs
   on half the processors, at most 4 threads, and Text Classifier on at
   most 2. Language Detector,
