@@ -1,5 +1,15 @@
-## Unreleased
+## 0.6.0
 
+- Upgrade every mediapipe package to 0.6.0 together, so this package now
+  requires `mediapipe_core` ^0.6.0, which pins Google's MediaPipe 1.3.0
+  libraries (Google's build #11 of December 1, 2026). MediaPipe moves from
+  1.2.3 to 1.3.0 on Android, iOS, macOS, Linux and Windows; browsers keep
+  Google's 1.2.3 web runtime, the newest on npm.
+- On Android the GPU's name is now read through FFI, from EGL and OpenGL
+  ES, instead of through a Java plugin. The name still decides which tasks
+  offer the GPU on a device, and it keeps the form `renderer (vendor)`.
+- The package no longer contains Java or Gradle code. Tasks ran through
+  FFI already, and apps need no change.
 - Holistic Landmarker's `minFaceSuppressionThreshold` and
   `minPoseSuppressionThreshold` now default to 0.3, the default in Google's
   C header and on its Android, iOS, Web and Python APIs. They defaulted to
@@ -12,34 +22,25 @@
   the CPU for every task: their OpenGL ES is SwiftShader, where Google's GPU
   inference fails (`-gpu swiftshader_indirect`) or runs 3 to 50 times
   slower than the CPU (`-gpu guest`). 32-bit Android stays on the CPU.
-- On Linux, the same four tasks stay on the CPU with a new reason: Google's
-  1.3.0 Linux library builds LiteRT without the OpenGL buffer support their
-  GPU inference needs, so it fails with UNIMPLEMENTED.
-- On Linux, Face Landmarker, Object Detector and Image Classifier now offer
-  the CPU only, as on Windows: Google's 1.3.0 Linux library runs them on
-  LiteRT too, and their GPU graphs ask it for OpenGL buffers (kGlBuffer) the
-  Linux build lacks, so the first GPU detection fails with UNIMPLEMENTED.
-  Code that checks `supportedDelegates` runs them on the CPU there.
-- On Linux, Image Segmenter now offers the CPU only too, so no vision task
-  offers the GPU on Linux with MediaPipe 1.3.0. Google's 1.3.0 builds of
-  December 1, 2026 (from build #10, changelist 1033723391), which replaced
-  its November 30 build in place, run Image Segmenter's GPU inference on
-  LiteRT as well, and it fails the same way (UNIMPLEMENTED,
-  `litert_tensor_buffer.h`) on x64 and arm64.
+- `gallery/tool/test_android_gpu.sh` checks the four tasks on an API 35
+  emulator's GPU (`-gpu guest`) and CPU against Google's own C API output on
+  the same emulator, and that output against the checked-in references in
+  `test/fixtures/android_gpu/` (`tool/android_gpu_reference/`).
+- On Linux, every vision task offers the CPU only with MediaPipe 1.3.0, as
+  on Windows. Google's 1.3.0 Linux library runs their GPU inference on
+  LiteRT, which it builds without OpenGL buffer support (kGlBuffer), so the
+  first GPU inference fails with UNIMPLEMENTED (`litert_tensor_buffer.h`)
+  on x64 and arm64. Hand Landmarker, Gesture Recognizer, Pose Landmarker and
+  Face Detector already ran on the CPU there and now give this reason; Face
+  Landmarker, Object Detector, Image Classifier and Image Segmenter lose the
+  Linux GPU they had with 1.2.3 (Image Segmenter's GPU inference moved onto
+  LiteRT in Google's December 1, 2026 builds). Code that checks
+  `supportedDelegates` runs them on the CPU there.
 - Interactive Segmenter's tests compare with Google's 1.3.0 masks, dumped
   from its C library on each host CPU (macOS arm64, Linux x64, Linux arm64)
   with per-host tolerances measured on GitHub's runners, since 1.3.0's
   XNNPACK kernels differ between AVX2 and AVX512 CPUs
   (`test/fixtures/interactive_segmentation/mediapipe-1.3.0/goldens.json`).
-- `gallery/tool/test_android_gpu.sh` checks the four tasks on an API 35
-  emulator's GPU (`-gpu guest`) and CPU against Google's own C API output on
-  the same emulator, and that output against the checked-in references in
-  `test/fixtures/android_gpu/` (`tool/android_gpu_reference/`).
-- On Android the GPU's name is now read through FFI, from EGL and OpenGL
-  ES, instead of through a Java plugin. The name still decides which tasks
-  offer the GPU on a device, and it keeps the form `renderer (vendor)`.
-- The package no longer contains Java or Gradle code. Tasks ran through
-  FFI already, and apps need no change.
 - Every task's options take `cpuNumThreads`. By default Face Landmarker,
   Gesture Recognizer, Hand, Pose and Holistic Landmarker, Object Detector
   and Image Classifier run on half the processors, at most 4 threads, and
