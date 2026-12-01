@@ -1,0 +1,51 @@
+# Throwaway probe: same as gpu130.yaml, but with a CPU OpenCL driver (PoCL)
+# installed, so LiteRT's ML Drift ClGl GPU accelerator can pick OpenCL instead
+# of OpenGL on Linux. Not a test.
+name: gpu130 OpenCL probe
+on:
+  push:
+    branches: [ci/gpu130-ocl]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    name: Linux ${{ matrix.plat }} (Mesa llvmpipe + PoCL OpenCL)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, plat: linux_x86_64}
+          - {os: ubuntu-24.04-arm, plat: linux_arm64}
+    env:
+      EGL_PLATFORM: surfaceless
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Mesa EGL, OpenGL ES and PoCL OpenCL
+        run: |
+          pkgs="libegl-mesa0 libgl1-mesa-dri libgles2 mesa-utils pocl-opencl-icd ocl-icd-libopencl1 ocl-icd-opencl-dev clinfo"
+          for i in 1 2 3; do sudo apt-get update -q && sudo apt-get install -y -q $pkgs && break; sleep 15; done
+          (eglinfo -B 2>/dev/null || true) | grep -iE "renderer|version" | head -4
+          clinfo -l || true
+          ls -l /usr/lib/*-linux-gnu/libOpenCL.so* || true
+      - name: Fetch 1.3.0 library and models
+        run: bash harness/fetch.sh "$RUNNER_TEMP/g" ${{ matrix.plat }}
+      - name: Build the harness
+        run: |
+          gcc -O1 -Wall -Iharness/include harness/gpu130.c -L"$RUNNER_TEMP/g/lib" \
+            -lmediapipe_tasks_vision -Wl,-rpath,"$RUNNER_TEMP/g/lib" -ldl -o "$RUNNER_TEMP/gpu130"
+      - name: Run the GPU modes (no plugin)
+        run: |
+          mkdir -p "$RUNNER_TEMP/noplugin"
+          sh harness/modes.sh "$RUNNER_TEMP/gpu130" "$RUNNER_TEMP/g/models" "$PWD/fixtures" \
+            "$RUNNER_TEMP/noplugin" "$RUNNER_TEMP/logs" "${{ matrix.plat }}-pocl" | tee "$RUNNER_TEMP/logs-summary.txt"
+          echo "## rows"; grep '^ROW' "$RUNNER_TEMP/logs-summary.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpu130-ocl-${{ matrix.plat }}
+          path: |
+            ${{ runner.temp }}/logs
+            ${{ runner.temp }}/logs-summary.txt
