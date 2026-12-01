@@ -44,13 +44,12 @@ void main() {
       ).supportedDelegates,
       {Delegate.cpu},
     );
-    // macOS 14 and iOS 15 or later, where Google's vision library runs; macOS
-    // on the CPU only for now.
+    // macOS 14 and iOS 15 or later, where Google's vision library runs.
     expect(
       handLandmarkerCapabilitiesForPlatform(
         platform('macos', 'arm64', '14.0'),
       ).supportedDelegates,
-      {Delegate.cpu},
+      both,
     );
     expect(
       handLandmarkerCapabilitiesForPlatform(
@@ -108,10 +107,10 @@ void main() {
     );
   });
 
-  test('macOS offers the CPU only, with the reason', () {
-    // Google's library since 1.1.1 gives different Metal results from its
-    // 1.1.0 wheel, so every task that ran on Metal reports the withdrawal;
-    // Holistic and MagicTouch keep their own, older reasons.
+  test('macOS offers Metal again on 1.3.0, but not Holistic or MagicTouch', () {
+    // Google's 1.1.1 to 1.2.3 libraries gave wrong Metal results; 1.3.0
+    // matches Google's own GPU output again, so every task that ran on Metal
+    // offers it. Holistic and MagicTouch keep their own reasons.
     const mac = TaskPlatform(
       operatingSystem: 'macos',
       architecture: 'arm64',
@@ -128,18 +127,17 @@ void main() {
       imageSegmenterCapabilitiesForPlatform,
       objectDetectorCapabilitiesForPlatform,
     ]) {
-      final result = claim(mac);
-      expect(result.supportedDelegates, {Delegate.cpu});
-      expect(
-        result.unavailableReasons[Delegate.gpu],
-        contains('different results on Metal'),
-      );
+      expect(claim(mac).supportedDelegates, {Delegate.cpu, Delegate.gpu});
     }
     expect(
       holisticLandmarkerCapabilitiesForPlatform(
         mac,
       ).unavailableReasons[Delegate.gpu],
       contains('face blendshapes model'),
+    );
+    expect(
+      interactiveSegmenterCapabilitiesForPlatform(mac).supportedDelegates,
+      {Delegate.cpu},
     );
     expect(objectDetectorCapabilitiesForPlatform(mac).runtimeVersion, '1.2.3');
   });
@@ -292,7 +290,7 @@ void main() {
       architecture: 'arm64',
       version: '15.0',
     );
-    // macOS offers no GPU for now.
+    // macOS runs every task but Holistic on Metal.
     for (final (claim, onLinux) in [
       // Google's 1.3.0 Linux library builds LiteRT without the OpenGL
       // buffers their hand detector and pose landmarks model need.
@@ -313,7 +311,10 @@ void main() {
     ]) {
       expect(claim(linux).supportedDelegates.contains(Delegate.gpu), onLinux);
       expect(claim(windows).supportedDelegates, isNot(contains(Delegate.gpu)));
-      expect(claim(macos).supportedDelegates, {Delegate.cpu});
+      expect(
+        claim(macos).supportedDelegates.contains(Delegate.gpu),
+        claim != holisticLandmarkerCapabilitiesForPlatform,
+      );
     }
     expect(
       holisticLandmarkerCapabilitiesForPlatform(

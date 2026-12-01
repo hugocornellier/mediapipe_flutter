@@ -51,23 +51,11 @@ const _linuxLiteRtGpuGap =
     '(UNIMPLEMENTED); use the CPU delegate. Image Segmenter runs on the GPU '
     'there.';
 
-/// Why macOS offers the CPU only: on Metal, Google's library since 1.1.1
-/// differs from Google's own 1.1.0 wheel for every task, by up to a
-/// different top class, and its 1.1.1 nightly wheel matches the library
-/// where compared; Google is checking whether the change is intended. The
-/// CPU matches the 1.1.0 wheel exactly.
-/// The tasks keep `macosGpu`, which names the ones that return once Google
-/// confirms the new output.
 /// 32-bit Android (armeabi-v7a) runs the vision tasks on the CPU; this
 /// package has not validated Google's GPU path there.
 const _arm32GpuGap =
     "The GPU on 32-bit Android (armeabi-v7a) is not validated; the vision "
     'tasks run there on the CPU.';
-
-const _macosGpuGap =
-    "Since 1.1.1, Google's macOS library gives different results on Metal "
-    "from Google's own 1.1.0 package, and Google is checking whether that is "
-    'intended; use the CPU delegate, which matches that package exactly.';
 
 /// Query official FaceLandmarker platform support without creating a task.
 Future<TaskCapabilities> queryFaceLandmarkerCapabilities() async =>
@@ -75,8 +63,7 @@ Future<TaskCapabilities> queryFaceLandmarkerCapabilities() async =>
 
 /// Face Landmarker: CPU on Google's vision library on Android, iOS, macOS,
 /// Linux and Windows, and the registered web adapter; GPU everywhere but
-/// Windows, Linux ([_linuxLiteRtGpuGap]), macOS ([_macosGpuGap]) and the iOS
-/// Simulator.
+/// Windows, Linux ([_linuxLiteRtGpuGap]) and the iOS Simulator.
 TaskCapabilities faceLandmarkerCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
       platform,
@@ -174,8 +161,11 @@ TaskCapabilities holisticLandmarkerCapabilitiesForPlatform(
 /// CPU on Google's vision library (Android, iOS, macOS arm64, Linux x64 and
 /// arm64, and Windows x64 and arm64) and the registered web adapter; GPU on
 /// iOS, Android and the web, and with [linuxGpu] on Linux x64 and arm64
-/// (OpenGL ES, needing EGL and a GPU driver). [macosGpu] marks the tasks that
-/// run on Metal, which macOS withdraws for now ([_macosGpuGap]). An
+/// (OpenGL ES, needing EGL and a GPU driver), and with [macosGpu] on macOS
+/// arm64 (Metal), where CI compares it with Google's own GPU output on the
+/// same machine. Withdrawn while Google's 1.1.1 to 1.2.3 libraries gave
+/// wrong Metal results (no hands, a different top class), it returns on
+/// 1.3.0, which converts the image to RGBA before the GPU upload. An
 /// [androidGpuGap] withdraws the Android GPU and is the reason an Android
 /// device reports, except on an emulator, which loses the GPU for every task
 /// ([_emulatorGpuGap]); an [iosGpuGap] withdraws an iPhone's GPU the same
@@ -214,6 +204,7 @@ TaskCapabilities _visionTaskCapabilities(
       Delegate.gpu: {
         if (linuxGpu) 'linux/x64': null,
         if (linuxGpu) 'linux/arm64': null,
+        if (macosGpu) 'macos/arm64': '14.0',
         if (!platform.simulator && iosGpuGap == null) 'ios/arm64': '15.0',
         if (androidGap == null) 'android/arm64': null,
         if (webAdapter) 'web/unknown': null,
@@ -229,11 +220,8 @@ TaskCapabilities _visionTaskCapabilities(
           (platform.operatingSystem == 'android' ? androidGap : null) ??
           (platform.simulator ? _simulatorGpuGap : null) ??
           (platform.operatingSystem == 'ios' ? iosGpuGap : null) ??
-          (platform.operatingSystem == 'macos' && macosGpu
-              ? _macosGpuGap
-              : null) ??
           [
-            '$name GPU requires ${_either([if (linuxGpu) 'Linux x64 or arm64', if (iosGpuGap == null) 'iOS', if (androidGpuGap == null) 'Android', 'the web adapter'])}.',
+            '$name GPU requires ${_either([if (linuxGpu) 'Linux x64 or arm64', if (macosGpu) 'macOS arm64', if (iosGpuGap == null) 'iOS', if (androidGpuGap == null) 'Android', 'the web adapter'])}.',
             ?desktopGpuGap,
           ].join(' '),
     },

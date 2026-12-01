@@ -31,16 +31,16 @@ have no home in `tool/coverage/matrix.json` yet, so they are kept by hand.
 
 | Task | Web | iOS | Android | macOS | Linux | Windows |
 | --- | --- | --- | --- | --- | --- | --- |
-| Face Detector | WebGL | Metal | GPU [l] | CPU [h] | CPU [i] | CPU |
-| Face Landmarker | WebGL | Metal | GPU | CPU [h] | CPU [m] | CPU |
-| Hand Landmarker | WebGL | Metal | GPU [l] | CPU [h] | CPU [k] | CPU |
-| Pose Landmarker | WebGL | Metal | GPU [l] | CPU [h] | CPU [k] | CPU |
-| Gesture Recognizer | WebGL | Metal | GPU [l] | CPU [h] | CPU [k] | CPU |
+| Face Detector | WebGL | Metal | GPU [l] | Metal [h] | CPU [i] | CPU |
+| Face Landmarker | WebGL | Metal | GPU | Metal [h] | CPU [m] | CPU |
+| Hand Landmarker | WebGL | Metal | GPU [l] | Metal [h] | CPU [k] | CPU |
+| Pose Landmarker | WebGL | Metal | GPU [l] | Metal [h] | CPU [k] | CPU |
+| Gesture Recognizer | WebGL | Metal | GPU [l] | Metal [h] | CPU [k] | CPU |
 | Holistic Landmarker | WebGL | CPU [e] | CPU [e] | CPU [e] | CPU [e] | CPU |
-| Object Detector | WebGL | Metal | GPU | CPU [h] | CPU [m] | CPU |
-| Image Classifier | WebGL | Metal | GPU | CPU [h] | CPU [m] | CPU |
-| Image Embedder | WebGL | Metal | GPU | CPU [h] | CPU [f] | CPU |
-| Image Segmenter | WebGL | Metal | CPU [j] | CPU [h] | GL ES | CPU |
+| Object Detector | WebGL | Metal | GPU | Metal [h] | CPU [m] | CPU |
+| Image Classifier | WebGL | Metal | GPU | Metal [h] | CPU [m] | CPU |
+| Image Embedder | WebGL | Metal | GPU | Metal [h] | CPU [f] | CPU |
+| Image Segmenter | WebGL | Metal | CPU [j] | Metal [h] | GL ES | CPU |
 | Interactive Segmenter (strokes) | WebGL | CPU | CPU | CPU [g] | CPU [g] | ✗ [b] |
 
 Pose and Holistic segmentation masks are returned on every target. Android
@@ -83,11 +83,10 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   tasks (portrait.jpg's top class scores 0.80 on GPU, 0.31 on CPU, on every GPU
   tried), so GPU results are compared with the wheel's GPU output.
 - **macOS:** the package tests compare every task with references from
-  Google's 1.1.0 wheel on the same Mac, on the CPU. On Metal, Google's
-  October 5 build matched the wheel exactly for Face, Hand, Pose (landmarks),
-  Gesture, Object Detector, Image Classifier, Image Embedder and Image
-  Segmenter (IMAGE mode); the 1.1.1 build does not, so Metal is withdrawn
-  ([h]).
+  Google's 1.1.0 wheel on the same Mac, on the CPU (exactly) and on Metal
+  (within measured bounds [h]), on an M4 Max and on GitHub's macOS 15
+  runners (`tool/test_macos_references.py`, and the checked-in M4 Metal
+  references in the package suites).
 - **Linux and Windows:** `tool/test_desktop.py` compares every task with
   references the pinned wheel generates on the same runner, then builds and
   runs a Flutter app. Linux GPU (Image Segmenter; Face, Object Detector and
@@ -111,11 +110,13 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
 - [f] Google's Linux runtime aborts the Image Embedder on OpenGL ES.
 - [g] The stroke segmenter's GPU path fails on macOS and
   aborts on Linux.
-- [h] Google's macOS library since 1.1.1 gives different Metal results
-  from its 1.1.0 wheel for every task, by up to a different top class. Its
-  1.1.1 nightly wheel matches the library in the Image Classifier and Image
-  Embedder cases compared, so the change is in 1.1.1; the package offers the
-  CPU only on macOS until Google says whether it is intended.
+- [h] Google's 1.1.1 to 1.2.3 macOS libraries gave wrong Metal results
+  (no hands, a different top class), so the package offered the CPU only on
+  macOS for those. 1.3.0 converts the image to RGBA before the GPU upload, and
+  its Metal output is within Metal rounding of the 1.1.0 wheel's: as far from
+  the CPU as the wheel's own Metal output is. The bounds, each the measured
+  maximum rounded up, are recorded with their runs in
+  `test/fixtures/macos_metal/tolerances.json`.
 - [i] Face Detector's GPU runs on LiteRT. Up to 1.2.3, Google's Linux and
   Android libraries shipped without the LiteRT GPU plugin it needs. Google's
   1.3.0 libraries link LiteRT's GPU accelerator in, but the Linux one builds
