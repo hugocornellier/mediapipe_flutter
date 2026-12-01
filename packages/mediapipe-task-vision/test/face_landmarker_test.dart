@@ -28,7 +28,9 @@ void main() {
     group(
       delegate.name,
       () => _testDelegate(delegate),
-      skip: delegate == Delegate.gpu && !gpuFaceTestsEnabled
+      skip: delegate == Delegate.gpu && Platform.isLinux
+          ? linuxLiteRtGpuSkip
+          : delegate == Delegate.gpu && !gpuFaceTestsEnabled
           ? gpuFaceTestsSkipReason
           : false,
     );
@@ -56,7 +58,9 @@ void main() {
         ),
       );
     },
-    skip: Platform.environment['MEDIAPIPE_EXPECT_GPU_REFUSAL'] == null
+    skip: Platform.isLinux
+        ? linuxLiteRtGpuSkip
+        : Platform.environment['MEDIAPIPE_EXPECT_GPU_REFUSAL'] == null
         ? 'Set MEDIAPIPE_EXPECT_GPU_REFUSAL on a host that refuses the GPU.'
         : false,
   );

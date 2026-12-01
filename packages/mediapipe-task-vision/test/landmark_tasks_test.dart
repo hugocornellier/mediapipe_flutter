@@ -227,9 +227,10 @@ void main() {
     }
   }, skip: _gpuSkip);
   test("Linux refuses Hand, Gesture and Pose GPU with its reason", () async {
-    // Since 1.2.3 Google's Linux library runs their hand detector and pose
-    // landmarks model on LiteRT without the GPU plugin LiteRT needs, so the
-    // package withdraws the GPU and refuses it before Google's graph exists.
+    // Google's Linux library runs their hand detector and pose landmarks
+    // model on LiteRT, which its 1.3.0 build makes without OpenGL buffer
+    // support, so the package withdraws the GPU and refuses it before
+    // Google's graph exists.
     for (final (capabilities, create) in [
       (
         await queryHandLandmarkerCapabilities(),
@@ -262,7 +263,7 @@ void main() {
       expect(capabilities.supportedDelegates, {Delegate.cpu});
       expect(
         capabilities.unavailableReasons[Delegate.gpu],
-        contains('libLiteRtGpuAccelerator.so'),
+        contains('OpenGL buffer'),
       );
       await expectLater(create(), throwsA(isA<RuntimeUnavailableException>()));
     }
@@ -447,6 +448,10 @@ Future<_Task> _create(
         task.dispose,
       );
     case 'holistic':
+      // A threshold the reference leaves out took the reference wheel's
+      // Python default, 0.5 for every one in 1.1.0rc20260925, so both
+      // suppression thresholds are given here rather than left at this
+      // package's defaults (0.3, Google's header and 1.2.3 wheel).
       final task = await HolisticLandmarker.create(
         HolisticLandmarkerOptions(
           modelPath: modelPath,
@@ -456,6 +461,9 @@ Future<_Task> _create(
           outputFaceBlendshapes: options['output_face_blendshapes'] as bool,
           outputPoseSegmentationMask:
               options['output_segmentation_mask'] as bool,
+          minFaceSuppressionThreshold:
+              (options['min_face_suppression_threshold'] as num?)?.toDouble() ??
+              0.5,
           minHandLandmarksConfidence:
               (options['min_hand_landmarks_confidence'] as num?)?.toDouble() ??
               0.5,

@@ -50,12 +50,11 @@ void main() {
         await tester.pumpWidget(const GalleryApp());
         final tileTitle = await scrollToGalleryTile(tester, subject.tile);
         expect(tileTitle, findsOneWidget);
-        // Linux (x64 and arm64) offers GPU for face, and the page opens on
-        // it; this test selects CPU. Hand has no Linux GPU since Google's
-        // 1.2.3 library, and Windows has no GPU path.
-        final gpuOffered = Platform.isLinux && subject.task == 'face'
-            ? findsOneWidget
-            : findsNothing;
+        // No desktop offers the GPU for face or hand on 1.3.0: Google's Linux
+        // library builds LiteRT without OpenGL buffer support (kGlBuffer),
+        // Hand has no Linux GPU since Google's 1.2.3 library, and Windows has
+        // no GPU path. The test still selects the CPU explicitly.
+        const gpuOffered = findsNothing;
         final tile = find.byKey(ValueKey('gallery-card-${subject.tile}'));
         expect(
           find.descendant(of: tile, matching: find.text('GPU')),

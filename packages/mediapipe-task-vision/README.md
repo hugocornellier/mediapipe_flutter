@@ -34,7 +34,7 @@ from your app's root:
 flutter pub add mediapipe_vision
 ```
 
-This adds `mediapipe_vision: ^0.5.0` to your app's `pubspec.yaml`. `mediapipe_core`
+This adds `mediapipe_vision: ^0.6.0` to your app's `pubspec.yaml`. `mediapipe_core`
 comes with it, and `mediapipe_vision.dart` exports its types, so you do not add or
 import core yourself.
 
@@ -810,14 +810,17 @@ before offering a GPU toggle.
 | iOS | Official library | Metal for supported tasks |
 | Android | Official library | Supported GPUs on arm64 devices; CPU only on emulators |
 | macOS Apple Silicon | Official library | Not available for now: Google's Metal results since 1.1.1 are unconfirmed |
-| Linux x64 and arm64 | Official library | OpenGL ES for supported tasks; EGL and a GPU driver required |
+| Linux x64 and arm64 | Official library | Not available on MediaPipe 1.3.0 |
 | Windows x64 and arm64 | Official library | Not available |
 
-On Android and Linux, Hand Landmarker, Gesture Recognizer and Pose Landmarker
-(like Face Detector) run on the CPU only with Google's 1.2.3 library, because
-their GPU path needs a LiteRT GPU plugin that Google's library does not ship.
-Their capability queries offer the CPU only, and asking for the GPU throws
-`RuntimeUnavailableException` before the task is created.
+On Linux, every vision task runs on the CPU only with Google's 1.3.0
+library: it runs their GPU inference on LiteRT (Image Segmenter's since its
+December 1, 2026 build), which it builds without the OpenGL buffer support
+that GPU path needs. The capability queries offer the CPU only there, and
+asking for the GPU throws `RuntimeUnavailableException` before the task is
+created. On Android phones (arm64), Hand Landmarker, Gesture Recognizer, Pose
+Landmarker and Face Detector run on the GPU again, which Google's 1.3.0
+library links in.
 
 GPU on iPhone is offered and was tested on an iPhone 15 Pro (iOS 27) with
 Google's 1.2.3 library; iPads were not tested. That holds for every task with
