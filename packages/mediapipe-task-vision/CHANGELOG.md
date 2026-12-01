@@ -35,6 +35,13 @@
   offer the GPU on a device, and it keeps the form `renderer (vendor)`.
 - The package no longer contains Java or Gradle code. Tasks ran through
   FFI already, and apps need no change.
+- Every task's options take `cpuNumThreads`. By default Face Landmarker,
+  Gesture Recognizer, Hand, Pose and Holistic Landmarker, Object Detector
+  and Image Classifier run on half the processors, at most 4 threads, and
+  Face Detector and Image Embedder on at most 2. On GitHub's 4-core
+  runners most tasks run 20 to 46% faster than on one thread, with outputs
+  identical to one thread's. Image Segmenter and Interactive Segmenter leave the count to
+  Google's runtime. Pass `cpuNumThreads: 0` to keep one thread.
 
 ## 0.5.0
 

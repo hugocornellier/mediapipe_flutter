@@ -1,3 +1,10 @@
+## Unreleased
+
+- Every task's options take `cpuNumThreads`. By default Audio Classifier
+  runs on half the processors, at most 2 threads; Audio Transcriber and
+  Text to Speech leave the count to Google's runtime. Pass
+  `cpuNumThreads: 0` to keep one thread.
+
 ## 0.5.0
 
 - Upgrade every mediapipe package to 0.5.0 together, so this package now

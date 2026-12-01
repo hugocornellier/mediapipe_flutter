@@ -14,6 +14,7 @@ final class DecisionMakerOptions extends TaskOptions {
     super.modelPath,
     super.modelBytes,
     super.delegate,
+    super.cpuNumThreads,
     this.maxNumTokens = 0,
     this.skipHeadCompatibilityCheck = false,
   }) : super(family: 'mediapipe_decision', registry: DecisionModels.byName) {
