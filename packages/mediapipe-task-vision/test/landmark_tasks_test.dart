@@ -464,7 +464,7 @@ Future<_Task> _create(
               0.5,
           minPoseSuppressionThreshold:
               (options['min_pose_suppression_threshold'] as num?)?.toDouble() ??
-              0.5,
+              0.3,
           minPosePresenceConfidence:
               (options['min_pose_landmarks_confidence'] as num?)?.toDouble() ??
               0.5,

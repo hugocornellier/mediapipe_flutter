@@ -194,7 +194,7 @@ final class HolisticLandmarkerOptions extends VisionTaskOptions
   double get minPoseDetectionConfidence
   double get minPosePresenceConfidence
   double get minPoseSuppressionThreshold
-  new HolisticLandmarkerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, double minFaceDetectionConfidence = 0.5, double minFaceSuppressionThreshold = 0.5, double minFacePresenceConfidence = 0.5, double minHandLandmarksConfidence = 0.5, double minPoseDetectionConfidence = 0.5, double minPoseSuppressionThreshold = 0.5, double minPosePresenceConfidence = 0.5, bool outputFaceBlendshapes = false, bool outputPoseSegmentationMask = false})
+  new HolisticLandmarkerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, double minFaceDetectionConfidence = 0.5, double minFaceSuppressionThreshold = 0.3, double minFacePresenceConfidence = 0.5, double minHandLandmarksConfidence = 0.5, double minPoseDetectionConfidence = 0.5, double minPoseSuppressionThreshold = 0.3, double minPosePresenceConfidence = 0.5, bool outputFaceBlendshapes = false, bool outputPoseSegmentationMask = false})
 final class HolisticLandmarkerResult extends VisionResult
   ConfidenceMask? get poseSegmentationMask
   List<Landmark> get leftHandWorldLandmarks
