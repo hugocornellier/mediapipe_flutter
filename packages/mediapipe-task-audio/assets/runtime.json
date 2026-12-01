@@ -1,7 +1,7 @@
 {
   "package": "@mediapipe/tasks-audio",
-  "version": "1.2.3",
-  "integrity": "GAJ/6BcnX8RDCwJgug76vBBKr3qEu1PbfRB8rB1bemHhEbUu8ikNMLJU84ZAnnBuA/1iaJwRE7I3wjeJuHRPSQ==",
+  "version": "1.3.0-rc.20261122",
+  "integrity": "Crpx1oB0yUhNAJ06Sm0v8fEqYf6rLsn81Lrzd/M3iH+mDgSk+nPpmEyUjTknRCzZ9ql977lCi3sgbV6OUqnpig==",
   "files": [
     "audio_bundle.mjs",
     "wasm/audio_wasm_internal.js",
@@ -10,10 +10,10 @@
     "wasm/audio_wasm_module_internal.wasm"
   ],
   "sha384": {
-    "audio_bundle.mjs": "HT+Pr3v+vM4n9FQ3nkv3DGM4hYAOeC7zVpSfK8Yknli5Ho9s4oobmXtthHRCj15b",
-    "wasm/audio_wasm_internal.js": "o/OKlFNZ3JniJbI2ECrx6T1rJteTvWwOUaDFNX6Ot9mqj3DGEDNLmZ3eMkk2EhVm",
-    "wasm/audio_wasm_internal.wasm": "c6OgQHO5+W0jCwNZMWDZi4LIayuxest2Se/D6/AYZnPzIOUuY/ux8trR+v1PvOVt",
-    "wasm/audio_wasm_module_internal.js": "c/HxE0Qx+OuuU1+f3WdjRvNJ3mZRsBvGDm/8yhjakGzY6jWkBSrSd6KH9iXTAHSO",
-    "wasm/audio_wasm_module_internal.wasm": "Jt3LNsh4BcgR820wh2XQ5VE+4poFJz9cUkyw3CkFn7XlHZsBHm1ha0HOZ5Ufn14R"
+    "audio_bundle.mjs": "VXD61FT0iGkxFnFkSsTPHC0xtmLB2lLDahwCBv0gfw5JZoUtHhTOU47lqi1rwdNr",
+    "wasm/audio_wasm_internal.js": "w9mBGlCscxZTzJF6IHRH4TmzMLWPUbU3VRQxGGKNy2D5MLKTAYkG0R8ff5ISO95W",
+    "wasm/audio_wasm_internal.wasm": "FnjNBePsGtugBhklZ/Te5/sDsdhpVIGygX3mVFTkCaYl7iRrox+EWX+3S3+IOrbH",
+    "wasm/audio_wasm_module_internal.js": "G6SbLLddQy82GaqekopMtDqFEF8mB2wt7fc10THzeyOIUxDPIM1evDp+mUmoiFcA",
+    "wasm/audio_wasm_module_internal.wasm": "Qx3oNP0xE3LN4ul656kTf6+tpOOoAdYNAhxE7NLAY+p3WQtaM+LHllxol0MvBXYt"
   }
 }
