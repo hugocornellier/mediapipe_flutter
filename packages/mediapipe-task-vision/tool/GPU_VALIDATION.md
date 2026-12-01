@@ -6,7 +6,12 @@ arm64 on an Apple M4 Max. GitHub's hosted macOS runner has a different graphics
 environment. Comparing Google's wheel and the package on the same runner
 separates host differences from wrapper regressions.
 
-The model graphs remain unchanged. No tolerances are relaxed.
+The model graphs remain unchanged. On Metal the package's output moves from
+Google's by Metal's rounding, so each comparison group whose measured
+difference exceeds the suite's default tolerance has a bound in
+`test/fixtures/macos_metal/tolerances.json`: the largest difference measured
+on an M4 Max and on GitHub's macOS 15 runners, rounded up, with the runs it
+came from. No other tolerance is relaxed.
 The CPU suites always use their checked-in references. Local GPU tests also use
 the checked-in physical-Mac outputs unless an explicit reference directory is set.
 
@@ -46,8 +51,8 @@ counts, ordering, metadata and all existing numeric comparisons remain checked.
 ## CI coverage
 
 The `native-tasks` job in `.github/workflows/main.yaml` generates an
-independent reference on its own runner before running every package suite,
-the face suites included. `official-runtime-validation` does the same for every
+independent reference on its own runner for every vision task with a Metal
+path before running every package suite. `official-runtime-validation` does the same for every
 other served vision task, through `test_macos_references.py`. Both upload
 reference JSON, the receipt and logs even when comparison fails.
 

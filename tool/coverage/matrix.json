@@ -23,7 +23,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -57,7 +57,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -91,7 +91,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -125,7 +125,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -193,7 +193,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -227,7 +227,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -261,7 +261,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -329,7 +329,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -363,7 +363,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",

@@ -809,7 +809,7 @@ before offering a GPU toggle.
 | Web | WASM | WebGL 2 in a worker, when supported |
 | iOS | Official library | Metal for supported tasks |
 | Android | Official library | Supported GPUs on arm64 devices; CPU only on emulators |
-| macOS Apple Silicon | Official library | Not available for now: Google's Metal results since 1.1.1 are unconfirmed |
+| macOS Apple Silicon | Official library | Metal for supported tasks (not Holistic Landmarker or Interactive Segmenter) |
 | Linux x64 and arm64 | Official library | OpenGL ES for supported tasks; EGL and a GPU driver required |
 | Windows x64 and arm64 | Official library | Not available |
 

@@ -12,6 +12,17 @@
   the CPU for every task: their OpenGL ES is SwiftShader, where Google's GPU
   inference fails (`-gpu swiftshader_indirect`) or runs 3 to 50 times
   slower than the CPU (`-gpu guest`). 32-bit Android stays on the CPU.
+- On Apple Silicon Macs, nine vision tasks offer the Metal GPU again: Face
+  Detector, Face Landmarker, Hand Landmarker, Gesture Recognizer, Pose
+  Landmarker, Image Classifier, Image Embedder, Object Detector and Image
+  Segmenter. Google's library from 1.1.1 to 1.2.3 gave wrong Metal results
+  (Hand Landmarker found no hands, Image Classifier the wrong class); 1.3.0
+  converts its input to RGBA before the GPU upload and matches Google's own
+  Metal output within Metal's rounding. The tests compare with Google's wheel
+  on the same Mac, or with the checked-in M4 Metal references, within bounds
+  measured on an M4 Max and on GitHub's macOS 15 runners
+  (`test/fixtures/macos_metal/tolerances.json`). Holistic Landmarker and
+  Interactive Segmenter keep the CPU.
 - On Linux, the same four tasks stay on the CPU with a new reason: Google's
   1.3.0 Linux library builds LiteRT without the OpenGL buffer support their
   GPU inference needs, so it fails with UNIMPLEMENTED.

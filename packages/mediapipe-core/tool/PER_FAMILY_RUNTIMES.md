@@ -55,8 +55,9 @@ app ships only the families it depends on, with no setting:
   `packages/mediapipe-core/lib/src/native_assets/reference_wheels.dart`,
   which the Dart tests and `tool/official_wheels.py` share. Google has since
   published the final 1.1.0 wheel (October 6) and a 1.1.1 nightly (October
-  13); the pin moves, and every fixture is regenerated, once Google says
-  whether 1.1.1's Metal output is intended.
+  13); the pin moves with the next regeneration of every fixture. Since
+  1.3.0 the libraries' Metal output is within measured bounds of the wheel's
+  (see [Validated](#validated)).
 - **Text ABI.** The Proofreader and Summarizer options gained a trailing
   `int min_log_severity` in 1.1.0; the Dart structs have it, set to Google's
   default of 4.
@@ -98,16 +99,16 @@ candidate wheel), downloading the libraries from the release:
   every vision task on the CPU pass, as do the text tasks beside the face
   tasks in a debug and a release app. Every CPU output matches the wheel
   exactly, in the package suites and in `tool/test_macos_references.py`.
-- **Metal, withdrawn.** Google's 1.1.1 Metal output differs from the
-  wheel's for every vision task, on the M4 Max (67 checks of
-  `tool/test_macos_references.py`) and on GitHub's runners (68), where the
-  October 5 build matched it exactly; the release candidate and the final
-  1.1.0 wheel give identical GPU output. Google's first 1.1.1 wheel
-  (`mediapipe-nightly` 1.1.1rc20261013, October 13) gives the October 9
-  build's output exactly in the 36 Image Classifier and Image Embedder cases
-  compared, on Metal and on the CPU, so the change is in 1.1.1 itself. The
-  vision package offers the CPU only on macOS until Google says whether the
-  new output is intended.
+- **Metal, offered again on 1.3.0.** Google's 1.1.1 to 1.2.3 libraries gave
+  Metal output different from the wheel's for every vision task, by up to no
+  hands and a different top class, so the vision package offered the CPU only
+  on macOS for those. Google's 1.3.0 library converts the image to RGBA before
+  the GPU upload, and its Metal output is within Metal rounding of the 1.1.0
+  wheel's on the M4 Max and on GitHub's macOS 15 runners: as far from the CPU
+  as the wheel's own Metal output is. Nine vision tasks offer Metal again
+  (not Holistic or Interactive Segmenter); the bounds, each the measured
+  maximum rounded up, are in `mediapipe_vision`'s
+  `test/fixtures/macos_metal/tolerances.json`.
 - **Android arm64 emulator** (API 31, CPU): the gallery's `sdk_all_test`
   (32 checks) and its still image test pass. Its logcat still shows the
   usage-logging client's `Failed to get JNIEnv` error.
@@ -313,9 +314,9 @@ The October 9 build (its `BUILD_INFO` is in `packages/mediapipe-core/native`):
 - **Headers and notices.** Each family ships its C headers, now vendored in
   `packages/mediapipe-core/native/include`, with Google's LICENSE, NOTICE
   and BUILD_INFO.
-- **GPU output.** On macOS, Metal output differs from the 1.1.0 wheel's for
-  every vision task, so the vision package withdraws the macOS GPU: see
-  [Validated](#validated).
+- **GPU output.** On macOS, Metal output from 1.1.1 to 1.2.3 differed from
+  the 1.1.0 wheel's for every vision task; 1.3.0 is within Metal rounding of
+  it again: see [Validated](#validated).
 - Still no Windows decision library. Linux arm64, Windows arm64 and Android
   x86 libraries come too; no task claims them, so the release does not post
   them.
@@ -501,7 +502,6 @@ part of official releases.
 - A privacy manifest for each iOS library, or the reasons for the
   required-reason APIs they call (`stat`, `fstat`, `NSUserDefaults`, and
   `statfs` in retrieval), for apps to declare.
-- Whether 1.1.1's Metal output is intended.
 - The Android uploader needs a JVM again from the nightly of October 21 on, so
   an app that loads the library through FFI uploads nothing unless it runs the
   library's `JNI_OnLoad`, which core now does. Is that intended, and would
