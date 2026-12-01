@@ -1,0 +1,70 @@
+{
+ "blaze_face_short_range.tflite": [
+  "https://huggingface.co/litert-community/MediaPipe-FaceDetector-BlazeFace-Short-Range/resolve/1ab2d0325e858c9aa0bbf89e85a759ec7e394f25/blaze_face_short_range.tflite",
+  "b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f"
+ ],
+ "face_landmarker.task": [
+  "https://huggingface.co/litert-community/MediaPipe-FaceLandmarker/resolve/cfb66f449dc5cb9f8dada3d52174d4cdae1c9ef1/face_landmarker.task",
+  "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+ ],
+ "efficientdet_lite0_float32.tflite": [
+  "https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0/resolve/2c3b3e2fc45b9fddf8ef8ad03a63ca874458add6/efficientdet_lite0_float32.tflite",
+  "40338edf5ec70d43e318b0a716a84d4564cd1802759a7a07170c7e43796dbf58"
+ ],
+ "efficientnet_lite0_float32.tflite": [
+  "https://huggingface.co/litert-community/MediaPipe-ImageClassifier-EfficientNet-Lite0/resolve/a41ac2f251fb8f9e1f0d8cc12eea427d1c379cbc/efficientnet_lite0_float32.tflite",
+  "6c7ab0a6e5dcbf38a8c33b960996a55a3b4300b36a018c4545801de3a3c8bde0"
+ ],
+ "mobilenet_v3_small.tflite": [
+  "https://huggingface.co/litert-community/MediaPipe-ImageEmbedder-MobileNet-V3-Small/resolve/45a8f4237a3175e9d580be1e267b10681f323813/mobilenet_v3_small.tflite",
+  "bbbb4c51a55a53905af1daec995ca1aae355046f8839bb8c9f5ce9271394bc40"
+ ],
+ "deeplab_v3.tflite": [
+  "https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-DeepLab-V3/resolve/739202fd92e4a822ba439afe91bdf69254227d94/deeplab_v3.tflite",
+  "ff36e24d40547fe9e645e2f4e8745d1876d6e38b332d39a82f0bf0f5d1d561b3"
+ ],
+ "interactive_segmentation.task": [
+  "https://huggingface.co/litert-community/MediaPipe-InteractiveSegmenter-MagicTouch/resolve/61de3ef0dcf18e1ad21636bb206439dff5cf516d/interactive_segmentation.task",
+  "38431bc66b883404e8397f74c3579404315b9b52b04a46c6346fe906a7309b03"
+ ],
+ "hand_landmarker.task": [
+  "https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full/resolve/74806d5014cdd5bd6ce94a80a0e4e93ae4cf2f9b/hand_landmarker.task",
+  "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+ ],
+ "gesture_recognizer.task": [
+  "https://huggingface.co/litert-community/MediaPipe-GestureRecognizer/resolve/cdc67a52ca3c423d75bb32c5e636a94a2163cf73/gesture_recognizer.task",
+  "97952348cf6a6a4915c2ea1496b4b37ebabc50cbbf80571435643c455f2b0482"
+ ],
+ "pose_landmarker_lite.task": [
+  "https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite/resolve/105f65fd3484e46a25fe517a3722932d4392083c/pose_landmarker_lite.task",
+  "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a"
+ ],
+ "holistic_landmarker.task": [
+  "https://huggingface.co/litert-community/MediaPipe-HolisticLandmarker/resolve/4f2fac960e1bbb53343073a56ff524a1cfcc177e/holistic_landmarker.task",
+  "e2dab61191e2dcd0a15f943d8e3ed1dce13c82dfa597b9dd39f562975a50c3f8"
+ ],
+ "bert_classifier.tflite": [
+  "https://huggingface.co/litert-community/MediaPipe-TextClassifier-MobileBERT/resolve/ed51b3985b8cfe3b16e0c70d0c706a0f04bc15d4/bert_classifier.tflite",
+  "9b45012ab143d88d61e10ea501d6c8763f7202b86fa987711519d89bfa2a88b1"
+ ],
+ "universal_sentence_encoder.tflite": [
+  "https://huggingface.co/litert-community/MediaPipe-TextEmbedder-Universal-Sentence-Encoder/resolve/832fd94a3ddabfb9ed79abee611e95040c3c756a/universal_sentence_encoder.tflite",
+  "89ad3c74175dd8caa398cc22b657296d94302d20c525c12b58b29420f7249749"
+ ],
+ "language_detector.tflite": [
+  "https://huggingface.co/litert-community/MediaPipe-LanguageDetector/resolve/58112979e05eaf888cfd26e5924a4b9743bfd99f/language_detector.tflite",
+  "7db4f23dfe1ad8966b050b419a865da451143fd43eb6b606a256aadeeb1e5417"
+ ],
+ "yamnet.tflite": [
+  "https://huggingface.co/litert-community/MediaPipe-AudioClassifier-YAMNet/resolve/fcd63e19bd0a7a0d3d8c9c070af1898f7dd29675/yamnet.tflite",
+  "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf"
+ ],
+ "laya_s256.task": [
+  "https://huggingface.co/litert-community/MediaPipe-DecisionMaker-Laya/resolve/415ff3eb5db8a0f75e6bfb1693e5f3153ad7adce/laya_s256.task",
+  "8cb730b89ef99cb5c98cdbc7936de79deab77623ce25dc0031eec9e25c64c24e"
+ ],
+ "magic_touch.tflite": [
+  "https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite",
+  "e24338a717c1b7ad8d159666677ef400babb7f33b8ad60c4d96db4ecf694cd25"
+ ]
+}

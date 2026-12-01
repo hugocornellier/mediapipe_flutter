@@ -1,0 +1,18 @@
+# task family model input gpu_ok
+image_classifier vision efficientnet_lite0_float32.tflite cats_and_dogs.jpg 1
+image_embedder vision mobilenet_v3_small.tflite cats_and_dogs.jpg 1
+object_detector vision efficientdet_lite0_float32.tflite cats_and_dogs.jpg 1
+face_detector vision blaze_face_short_range.tflite face-landmarks-ex1.jpeg 1
+face_landmarker vision face_landmarker.task face-landmarks-ex1.jpeg 1
+hand_landmarker vision hand_landmarker.task thumb_up.jpg 1
+gesture_recognizer vision gesture_recognizer.task thumb_up.jpg 1
+pose_landmarker vision pose_landmarker_lite.task pose.jpg 1
+holistic_landmarker vision holistic_landmarker.task pose.jpg 1
+image_segmenter vision deeplab_v3.tflite cats_and_dogs.jpg 1
+interactive_segmenter vision interactive_segmentation.task cats_and_dogs.jpg 1
+interactive_segmenter_legacy vision magic_touch.tflite cats_and_dogs.jpg 0
+text_classifier text bert_classifier.tflite - 0
+text_embedder text universal_sentence_encoder.tflite - 0
+language_detector text language_detector.tflite - 0
+audio_classifier audio yamnet.tflite speech_16000_hz_mono.wav 0
+decision_maker decision laya_s256.task - 0

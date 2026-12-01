@@ -1,0 +1,228 @@
+{
+ "123": {
+  "url": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.2.3/mediapipe_tasks_c_1.2.3.zip",
+  "libs": {
+   "linux-x64": {
+    "vision": {
+     "path": "vision/linux_x86_64/libmediapipe_tasks_vision.so",
+     "sha256": "e86556f45ee840bc0041bb1948059288dde36ef87a41b8f474735ea011c6c216",
+     "bytes": 34864320
+    },
+    "text": {
+     "path": "text/linux_x86_64/libmediapipe_tasks_text.so",
+     "sha256": "1e2e2929b8c8cdb4828a41093a3e7997522e44193dae24096007d4545ead78fd",
+     "bytes": 41813600
+    },
+    "audio": {
+     "path": "audio/linux_x86_64/libmediapipe_tasks_audio.so",
+     "sha256": "c735a9d2e3062450ed54dabe5acf6fbdf427e93bc5b4f6c9219ab50cfb0b7222",
+     "bytes": 42208240
+    },
+    "retrieval": {
+     "path": "retrieval/linux_x86_64/libmediapipe_tasks_retrieval.so",
+     "sha256": "c9169204fd423ec71aa18de4aadf69cf9dd59fef03d641d02cc84d9cf973679f",
+     "bytes": 32969280
+    },
+    "decision": {
+     "path": "decision/linux_x86_64/libmediapipe_tasks_decision.so",
+     "sha256": "025438d2c7c542c8b4676da407ca3b37cc2cc56b86cd185de08ecb188ce39c25",
+     "bytes": 36645552
+    }
+   },
+   "linux-arm64": {
+    "vision": {
+     "path": "vision/linux_arm64/libmediapipe_tasks_vision.so",
+     "sha256": "4505468c775bc2893d8771c9a390d4f5df083c441ea1f8395723af90a4eb6867",
+     "bytes": 31708696
+    },
+    "text": {
+     "path": "text/linux_arm64/libmediapipe_tasks_text.so",
+     "sha256": "02b882119ec2056cf6306c12b39bdc7f0836b663f1cca57c8744dd33ec6abf62",
+     "bytes": 38294504
+    },
+    "audio": {
+     "path": "audio/linux_arm64/libmediapipe_tasks_audio.so",
+     "sha256": "cf1003e330fbcb84b49ef273c43483c49b5636993471d56ab8c1c85dcedab723",
+     "bytes": 38648016
+    },
+    "retrieval": {
+     "path": "retrieval/linux_arm64/libmediapipe_tasks_retrieval.so",
+     "sha256": "361723a30a6bdebe2d83781e0dce970823cd1855fec84b2a09ca8bee828832c7",
+     "bytes": 29783152
+    },
+    "decision": {
+     "path": "decision/linux_arm64/libmediapipe_tasks_decision.so",
+     "sha256": "441ad6eddf7dac732fb2bbb610d50e2dc3f8865bc15c5747e9a088a888b34ef7",
+     "bytes": 33152464
+    }
+   },
+   "windows-x64": {
+    "vision": {
+     "path": "vision/windows_x86_64/mediapipe_tasks_vision.dll",
+     "sha256": "30b54929f350e31ee2afcac5cbea250ff7004eac9b489006b9702f4f06b6256a",
+     "bytes": 29751296
+    },
+    "text": {
+     "path": "text/windows_x86_64/mediapipe_tasks_text.dll",
+     "sha256": "8c6157d9a76b3c57ef6af872789fbcc1baf9586eab86340d318ba8ec9a64859f",
+     "bytes": 29845504
+    },
+    "audio": {
+     "path": "audio/windows_x86_64/mediapipe_tasks_audio.dll",
+     "sha256": "c88bede1400a75a8c2cff91f3a4d7247f969bcf376be14a5373c204c0aca7518",
+     "bytes": 47985152
+    },
+    "retrieval": {
+     "path": "retrieval/windows_x86_64/mediapipe_tasks_retrieval.dll",
+     "sha256": "8e9f054fcc11421243915ae3e54984f0d0e4322c6f9ddf0a418a3cacfa039016",
+     "bytes": 27446272
+    },
+    "decision": {
+     "path": "decision/windows_x86_64/mediapipe_tasks_decision.dll",
+     "sha256": "09ec664895ee83cf96aaf1aa875ded66370f452d516da8666886c6094d9db665",
+     "bytes": 40359424
+    }
+   },
+   "windows-arm64": {
+    "vision": {
+     "path": "vision/windows_arm64/mediapipe_tasks_vision.dll",
+     "sha256": "9810ae678ffccacdddd0d927c3acc3ecd4b0d8ada12c3d0560f7f283d60bbff1",
+     "bytes": 22880256
+    },
+    "text": {
+     "path": "text/windows_arm64/mediapipe_tasks_text.dll",
+     "sha256": "1d64900a7d5ade42200926c6162c3fc8813745c2f5a8256305947966ab712d62",
+     "bytes": 23695872
+    },
+    "audio": {
+     "path": "audio/windows_arm64/mediapipe_tasks_audio.dll",
+     "sha256": "b3fa2e8732784149807facb9d61e12cac59ed379faad252bed680778a38fd5fc",
+     "bytes": 38501376
+    },
+    "retrieval": {
+     "path": "retrieval/windows_arm64/mediapipe_tasks_retrieval.dll",
+     "sha256": "4ccfc7f6398f336dc32f5e5094bd0c8d2f30c9fb56dea0525fc7730ee519e34a",
+     "bytes": 21011456
+    },
+    "decision": {
+     "path": "decision/windows_arm64/mediapipe_tasks_decision.dll",
+     "sha256": "e8a7135a8b63c5c6f1618dc777e6ee23843d82f868d283365e1a66ccf1710d46",
+     "bytes": 32097792
+    }
+   }
+  }
+ },
+ "130": {
+  "url": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/mediapipe_tasks_c_1.3.0.zip",
+  "libs": {
+   "linux-x64": {
+    "vision": {
+     "path": "vision/linux_x86_64/libmediapipe_tasks_vision.so",
+     "sha256": "967560c506a28acd20446f19037ffed9609159108b83f9a1c53d32812ce05a7e",
+     "bytes": 41043552
+    },
+    "text": {
+     "path": "text/linux_x86_64/libmediapipe_tasks_text.so",
+     "sha256": "b092e42d45b003713056e778f53e452097919444b66e785cf4121637c18f1054",
+     "bytes": 42815248
+    },
+    "audio": {
+     "path": "audio/linux_x86_64/libmediapipe_tasks_audio.so",
+     "sha256": "689d62ec910e6ff72a580e482b3b93a109dd4fc68cf1c4175c8dca904542aceb",
+     "bytes": 44289520
+    },
+    "retrieval": {
+     "path": "retrieval/linux_x86_64/libmediapipe_tasks_retrieval.so",
+     "sha256": "be29d720c68db6ed6f781c1d651b2b2ef5823a42f309aabad2bb7ba3c66903df",
+     "bytes": 33473424
+    },
+    "decision": {
+     "path": "decision/linux_x86_64/libmediapipe_tasks_decision.so",
+     "sha256": "7365542c83ee23f13d84655f48af920a431284a8e68538953f7be8348493a5a6",
+     "bytes": 37917744
+    }
+   },
+   "linux-arm64": {
+    "vision": {
+     "path": "vision/linux_arm64/libmediapipe_tasks_vision.so",
+     "sha256": "4bcf4ce1f1385e0cd2908b2bed8b805c57166908a9b13e3228fb656cf6bee893",
+     "bytes": 36967432
+    },
+    "text": {
+     "path": "text/linux_arm64/libmediapipe_tasks_text.so",
+     "sha256": "cb50f4dc3c73bc1def059e873d041519d2df84f2e803789015ca5d8bf47aef67",
+     "bytes": 39043824
+    },
+    "audio": {
+     "path": "audio/linux_arm64/libmediapipe_tasks_audio.so",
+     "sha256": "38247a70d1c5b2b1bff8c62acd68138c4f429496cce223ba4da3111383594992",
+     "bytes": 40394296
+    },
+    "retrieval": {
+     "path": "retrieval/linux_arm64/libmediapipe_tasks_retrieval.so",
+     "sha256": "5b1153c94028754593bb250ba3be39fe6370bf8a626a6026ddf4b36d5d5c4c10",
+     "bytes": 30056608
+    },
+    "decision": {
+     "path": "decision/linux_arm64/libmediapipe_tasks_decision.so",
+     "sha256": "be988befea52c942acf3d9c35f3397034af470ddddb56ee33afc7e769ac0b8b1",
+     "bytes": 34195408
+    }
+   },
+   "windows-x64": {
+    "vision": {
+     "path": "vision/windows_x86_64/mediapipe_tasks_vision.dll",
+     "sha256": "edaa8f66264e4602b5dd384942f00b55efdf1c0410f43eef7eb132edfafde03b",
+     "bytes": 29902848
+    },
+    "text": {
+     "path": "text/windows_x86_64/mediapipe_tasks_text.dll",
+     "sha256": "ebe967ed9a4dd0a1934d90d8908c48bd61e52ed1cd69eb84b2f528dd75964e23",
+     "bytes": 31097856
+    },
+    "audio": {
+     "path": "audio/windows_x86_64/mediapipe_tasks_audio.dll",
+     "sha256": "a771f7508e2427e8e9e65bbe6185098effc1b8d49a7359a8767577eb619a8ffc",
+     "bytes": 53260288
+    },
+    "retrieval": {
+     "path": "retrieval/windows_x86_64/mediapipe_tasks_retrieval.dll",
+     "sha256": "693bb091206cf55cd4bc62da393a572f89aeec8cbce8c52d563a4cda5614522b",
+     "bytes": 27891200
+    },
+    "decision": {
+     "path": "decision/windows_x86_64/mediapipe_tasks_decision.dll",
+     "sha256": "15df9ea94a88e5c8a4fb7c50360f6f3734c74f7b8d0c59bfe9264b0c22123579",
+     "bytes": 43658240
+    }
+   },
+   "windows-arm64": {
+    "vision": {
+     "path": "vision/windows_arm64/mediapipe_tasks_vision.dll",
+     "sha256": "29893e0957666fec978521d9fd8f80be837dde8f78160bfefc1955fa4233dc5e",
+     "bytes": 23045632
+    },
+    "text": {
+     "path": "text/windows_arm64/mediapipe_tasks_text.dll",
+     "sha256": "4be427dcae68579bdedf770628a6cbe61faa75ce94720ebcbc2a3b877db44e64",
+     "bytes": 24754688
+    },
+    "audio": {
+     "path": "audio/windows_arm64/mediapipe_tasks_audio.dll",
+     "sha256": "96ac52bd409224eb455e78cbdf1d09b0147df0c277722b77d7a643c9a67aa7b1",
+     "bytes": 42670592
+    },
+    "retrieval": {
+     "path": "retrieval/windows_arm64/mediapipe_tasks_retrieval.dll",
+     "sha256": "191e1e2d55623ebe17376eb18df9a4e480a792869a6b4388ce7492cd2d1fcb56",
+     "bytes": 21418496
+    },
+    "decision": {
+     "path": "decision/windows_arm64/mediapipe_tasks_decision.dll",
+     "sha256": "3db1357f628aec97b6c5e0c36b101a409f8f8a789a28ee8559a8fb459b511f91",
+     "bytes": 34714112
+    }
+   }
+  }
+ }
+}
