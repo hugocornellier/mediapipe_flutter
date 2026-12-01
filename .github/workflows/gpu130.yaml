@@ -1,0 +1,109 @@
+# Throwaway probe: does MediaPipe 1.3.0 run Hand Landmarker, Gesture
+# Recognizer, Pose Landmarker and Face Detector on the GPU on Linux and the
+# Android emulator, and what do gpu_backend and litert_gpu_accelerator_handle
+# change? Not a test: every mode prints one ROW line per task.
+name: gpu130 probe
+on:
+  push:
+    branches: [ci/gpu130-harness]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    name: Linux ${{ matrix.plat }} (Mesa llvmpipe, vulkan=${{ matrix.vulkan }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, plat: linux_x86_64, vulkan: 'no'}
+          - {os: ubuntu-24.04, plat: linux_x86_64, vulkan: 'yes'}
+          - {os: ubuntu-24.04-arm, plat: linux_arm64, vulkan: 'no'}
+          - {os: ubuntu-24.04-arm, plat: linux_arm64, vulkan: 'yes'}
+    env:
+      EGL_PLATFORM: surfaceless
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Mesa EGL and OpenGL ES (and Vulkan when asked)
+        run: |
+          pkgs="libegl-mesa0 libgl1-mesa-dri libgles2 mesa-utils"
+          [ "${{ matrix.vulkan }}" = yes ] && pkgs="$pkgs mesa-vulkan-drivers libvulkan1 vulkan-tools"
+          for i in 1 2 3; do sudo apt-get update -q && sudo apt-get install -y -q $pkgs && break; sleep 15; done
+          (eglinfo -B 2>/dev/null || true) | grep -iE "renderer|version" | head -8
+          (vulkaninfo --summary 2>/dev/null || true) | grep -iE "deviceName|driverName" | head -4
+      - name: Fetch 1.3.0 library, models and LiteRT 2.4.1 GPU plugin
+        run: bash harness/fetch.sh "$RUNNER_TEMP/g" ${{ matrix.plat }}
+      - name: Build the harness
+        run: |
+          gcc -O1 -Wall -Iharness/include harness/gpu130.c -L"$RUNNER_TEMP/g/lib" \
+            -lmediapipe_tasks_vision -Wl,-rpath,"$RUNNER_TEMP/g/lib" -ldl -o "$RUNNER_TEMP/gpu130"
+          readelf -d "$RUNNER_TEMP/g/lib/libmediapipe_tasks_vision.so" | grep -E "NEEDED|RPATH|RUNPATH"
+      - name: Run every mode
+        run: |
+          sh harness/modes.sh "$RUNNER_TEMP/gpu130" "$RUNNER_TEMP/g/models" "$PWD/fixtures" \
+            "$RUNNER_TEMP/g/plugin" "$RUNNER_TEMP/logs" "${{ matrix.plat }}-vk${{ matrix.vulkan }}" | tee "$RUNNER_TEMP/logs-summary.txt"
+          echo "## rows"; grep '^ROW' "$RUNNER_TEMP/logs-summary.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpu130-${{ matrix.plat }}-vk${{ matrix.vulkan }}
+          path: |
+            ${{ runner.temp }}/logs
+            ${{ runner.temp }}/logs-summary.txt
+
+  android:
+    name: Android emulator x86_64 API ${{ matrix.api }} (${{ matrix.gpu }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 35, gpu: swiftshader_indirect}
+          - {api: 35, gpu: guest}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch 1.3.0 library, models and litert-gpu 2.4.1
+        run: bash harness/fetch.sh "$RUNNER_TEMP/g" android_x86_64
+      - name: Build the harness with the NDK
+        run: |
+          ndk=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}
+          tc=$ndk/toolchains/llvm/prebuilt/linux-x86_64
+          "$tc/bin/x86_64-linux-android28-clang" -O1 -Wall -Iharness/include harness/gpu130.c \
+            -L"$RUNNER_TEMP/g/lib" -lmediapipe_tasks_vision -o "$RUNNER_TEMP/g/gpu130"
+          "$tc/bin/llvm-readelf" -d "$RUNNER_TEMP/g/lib/libmediapipe_tasks_vision.so" | grep NEEDED
+          if "$tc/bin/llvm-readelf" -d "$RUNNER_TEMP/g/lib/libmediapipe_tasks_vision.so" | grep -q libc++_shared; then
+            cp "$tc/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so" "$RUNNER_TEMP/g/lib/"
+          fi
+          "$tc/bin/llvm-readelf" -d "$RUNNER_TEMP/g/plugin/"*.so | grep NEEDED | sort -u
+          mkdir -p "$RUNNER_TEMP/g/fixtures" "$RUNNER_TEMP/g/harness"
+          cp fixtures/* "$RUNNER_TEMP/g/fixtures/"; cp harness/*.sh "$RUNNER_TEMP/g/harness/"
+          rm -rf "$RUNNER_TEMP/g/aar" "$RUNNER_TEMP/g/"*.aar
+          du -sh "$RUNNER_TEMP/g"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download the system image
+        run: |
+          image='system-images;android-${{ matrix.api }};google_apis;x86_64'
+          for attempt in 1 2 3 4; do sdkmanager --install "$image" && exit 0; sleep 20; done
+          exit 1
+      - name: Run every mode on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          script: bash harness/android_run.sh "$RUNNER_TEMP/g" "$RUNNER_TEMP/android-logs" "android${{ matrix.api }}-${{ matrix.gpu }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpu130-android${{ matrix.api }}-${{ matrix.gpu }}
+          path: ${{ runner.temp }}/android-logs
