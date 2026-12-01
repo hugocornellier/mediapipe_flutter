@@ -34,6 +34,14 @@ jobs:
           python -c "import os,platform;print(platform.platform(),platform.machine(),os.cpu_count())"
           if command -v lscpu >/dev/null; then lscpu | head -20; fi
           if command -v powershell >/dev/null; then powershell -NoProfile -Command "Get-CimInstance Win32_Processor | Select Name,NumberOfCores,NumberOfLogicalProcessors | Format-List"; fi
+      - name: Linux GL runtime (libEGL, libGLESv2; same as the repo's ffi profile)
+        if: startsWith(matrix.plat, 'linux')
+        run: |
+          for i in 1 2 3 4; do
+            if sudo timeout --kill-after=10 180 apt-get update -q && sudo timeout --kill-after=10 240 apt-get install -y -q --no-install-recommends libegl1 libgles2; then exit 0; fi
+            echo "apt attempt $i failed"; sleep 15
+          done
+          exit 1
       - name: Fetch pinned libraries and models
         run: python -I tool/perf130/fetch.py ${{ matrix.plat }} "$RUNNER_TEMP/p"
       - name: Build
@@ -53,6 +61,7 @@ jobs:
           python -I tool/perf130/run.py --bindir "$P/bin" --lib123 "$P/lib123" --lib130 "$P/lib130" \
             --models "$P/models" --data tool/perf130/data --out smoke.csv --reps 0 --platform ${{ matrix.plat }}
           cat smoke.csv
+          if grep -q ',warmup,0,' smoke.csv; then echo "smoke failures"; exit 1; fi
       - name: Benchmark
         run: |
           P="$RUNNER_TEMP/p"
