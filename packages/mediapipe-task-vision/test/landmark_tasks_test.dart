@@ -227,9 +227,10 @@ void main() {
     }
   }, skip: _gpuSkip);
   test("Linux refuses Hand, Gesture and Pose GPU with its reason", () async {
-    // Since 1.2.3 Google's Linux library runs their hand detector and pose
-    // landmarks model on LiteRT without the GPU plugin LiteRT needs, so the
-    // package withdraws the GPU and refuses it before Google's graph exists.
+    // Google's Linux library runs their hand detector and pose landmarks
+    // model on LiteRT, which its 1.3.0 build makes without OpenGL buffer
+    // support, so the package withdraws the GPU and refuses it before
+    // Google's graph exists.
     for (final (capabilities, create) in [
       (
         await queryHandLandmarkerCapabilities(),
@@ -262,7 +263,7 @@ void main() {
       expect(capabilities.supportedDelegates, {Delegate.cpu});
       expect(
         capabilities.unavailableReasons[Delegate.gpu],
-        contains('libLiteRtGpuAccelerator.so'),
+        contains('OpenGL buffer'),
       );
       await expectLater(create(), throwsA(isA<RuntimeUnavailableException>()));
     }

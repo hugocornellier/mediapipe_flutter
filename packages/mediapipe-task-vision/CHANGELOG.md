@@ -1,3 +1,20 @@
+## Unreleased
+
+- On Android phones (arm64), Hand Landmarker, Gesture Recognizer, Pose
+  Landmarker and Face Detector run on the GPU again. Google's 1.3.0 Android
+  library links LiteRT's GPU accelerator in, which their GPU graphs need and
+  which 1.2.3 looked for as a plugin it did not ship. Android emulators keep
+  the CPU for every task: their OpenGL ES is SwiftShader, where Google's GPU
+  inference fails (`-gpu swiftshader_indirect`) or runs 3 to 50 times
+  slower than the CPU (`-gpu guest`). 32-bit Android stays on the CPU.
+- On Linux, the same four tasks stay on the CPU with a new reason: Google's
+  1.3.0 Linux library builds LiteRT without the OpenGL buffer support their
+  GPU inference needs, so it fails with UNIMPLEMENTED.
+- `gallery/tool/test_android_gpu.sh` checks the four tasks on an API 35
+  emulator's GPU (`-gpu guest`) and CPU against Google's own C API output on
+  the same emulator, and that output against the checked-in references in
+  `test/fixtures/android_gpu/` (`tool/android_gpu_reference/`).
+
 ## 0.5.0
 
 - Upgrade every mediapipe package to 0.5.0 together, so this package now
