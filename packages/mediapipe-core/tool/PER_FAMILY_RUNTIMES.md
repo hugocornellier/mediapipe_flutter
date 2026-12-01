@@ -1,9 +1,9 @@
 # Per-family runtimes
 
 Status on 2026-10-19: every family, on Android, iOS, macOS, Linux and
-Windows, pins Google's MediaPipe 1.2.3 release build of November 11, 2026
+Windows, pins Google's MediaPipe 1.3.0 release build of December 1, 2026
 (see [Google's builds](#googles-builds)), which Google publishes at
-`https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.2.3/mediapipe_tasks_c_1.2.3.zip`.
+`https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/mediapipe_tasks_c_1.3.0.zip`.
 The hooks read each pinned file from that archive with HTTP range requests,
 its only source, and CI and Firebase Test Lab run them (see
 [Validated](#validated) and [Before the release](#before-the-release)). Paths
@@ -40,13 +40,17 @@ app ships only the families it depends on, with no setting:
   text and audio tasks on the CPU, and the large models stay on 64-bit), and
   every task calls the C API through FFI, as on iOS and the desktop. The Java
   plugins, core's `TaskHost` library, Google's AARs and their Gradle setup are
-  gone, with the `official_android_sdk` setting; the vision plugin only names
-  the GPU. The libraries need Android 9: a `minSdk` below 28 fails the build
+  gone, with the `official_android_sdk` setting. Vision's Java plugin, which
+  only named the GPU, went in 0.6.0: the name is read through FFI too. The
+  libraries need Android 9: a `minSdk` below 28 fails the build
   with the fix. Model paths reach the C API absolute (`nativeModelPath`),
   since Google's Android resolver reads a relative path as an APK asset.
 - **Emulator GPU.** An Android emulator renders OpenGL ES in software
-  (SwiftShader), where Google's GPU inference fails, so the vision
-  capabilities offer it the CPU only; phones keep the GPU.
+  (SwiftShader), where Google's GPU inference fails (`swiftshader_indirect`,
+  OpenGL ES 3.0) or, with `-gpu guest` (OpenGL ES 3.1), runs 3 to 50 times
+  slower than the CPU, so the vision capabilities offer it the CPU only;
+  phones keep the GPU. The gallery's `sdk_android_gpu_test.dart` runs
+  Google's GPU path on a `guest` emulator directly.
 - **References.** Every checked-in reference comes from Google's 1.1.0
   release candidate wheel (`mediapipe-nightly` 1.1.0rc20260925), pinned in
   `packages/mediapipe-core/lib/src/native_assets/reference_wheels.dart`,
@@ -207,7 +211,7 @@ the history (`git show 4b4ab7a:debloat-plan.md`). Still open:
   requires them by those names. The Android 9 job can join it once it has
   passed on `main`.
 - **Publish.** 0.1.0 of the six packages, as `CONTRIBUTING.md` ("Versions
-  and the first release") describes. The pubspecs are publishable as checked
+  and releases") describes. The pubspecs are publishable as checked
   in (no `publish_to: none`, families on `mediapipe_core: ^0.1.0` with a
   checked-in `pubspec_overrides.yaml` for the checkout); `publish_check.py`
   and `test_bundled_models.py` run first, then `mediapipe_core` publishes and
@@ -360,7 +364,11 @@ and 0.4.0 pins them as they are, beside Linux x64 (MB, 10^6 bytes):
 run on the GPU on Linux x64 (Face Landmarker, Image Classifier, Image
 Segmenter and Object Detector) run on it on Linux arm64 too, checked like
 Linux x64's against Google's own GPU output on a hosted runner's renamed
-Mesa renderer; a Raspberry Pi 5's V3D GPU has not been tested. Every other
+Mesa renderer; a Raspberry Pi 5's V3D GPU has not been tested. With
+MediaPipe 1.3.0 none of them offers the GPU on Linux x64 or arm64: Google's
+1.3.0 Linux library runs their GPU inference on LiteRT (Image Segmenter's
+since its December 1, 2026 build), which it builds without OpenGL buffer
+support, so the first GPU inference fails with UNIMPLEMENTED. Every other
 task still runs on the CPU only (`linuxArm64CpuOnly` in
 `task_capabilities.dart`, or Linux x64's reason). Checked on 2026-11-16:
 
@@ -517,6 +525,11 @@ part of official releases.
   or link it in as on Apple: Face Detector's GPU cannot run without it, nor,
   since 1.2.3, Hand Landmarker's, Gesture Recognizer's or Pose Landmarker's
   on Linux and Android.
+- Build the Linux LiteRT with OpenGL buffer support
+  (`LITERT_HAS_OPENGL_SUPPORT`): since 1.3.0 every vision GPU graph asks
+  LiteRT for OpenGL buffers (kGlBuffer) on Linux, Image Segmenter's since the
+  December 1, 2026 build, and fails with UNIMPLEMENTED
+  (`litert_tensor_buffer.h`).
 - OpenGL ES GPU category masks come back as float32 class values, not uint8.
 - On GitHub's virtual Mac, LiteRT cannot create a Metal residency set and
   Face Detector keeps about twice each frame.

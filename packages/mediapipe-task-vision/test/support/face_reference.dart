@@ -42,6 +42,17 @@ bool get gpuFaceTestsEnabled =>
     Platform.isLinux &&
     Platform.environment['MEDIAPIPE_GPU_REFERENCE_DIR'] != null;
 
+/// Why Face Landmarker, Object Detector, Image Classifier and Image Segmenter
+/// skip their GPU suites on Linux: Google's 1.3.0 Linux library runs them on
+/// LiteRT (Image Segmenter since its December 1, 2026 build), whose Linux
+/// build has no OpenGL buffers (kGlBuffer), so the first GPU inference fails
+/// with UNIMPLEMENTED and the package withdraws that GPU. Its capability
+/// tests check the refusal instead.
+const linuxLiteRtGpuSkip =
+    "Google's 1.3.0 Linux library builds LiteRT without the OpenGL buffer "
+    '(kGlBuffer) support this GPU inference needs, so the package offers the '
+    'CPU only on Linux.';
+
 /// Why the GPU face suites are skipped on this host.
 String get gpuFaceTestsSkipReason => Platform.isMacOS
     ? macosGpuWithdrawn

@@ -29,14 +29,14 @@ void main() {
     expect(FaceDetectorOptions(modelPath: _model).delegate, Delegate.cpu);
   });
   test("Linux refuses Face Detector's GPU with its reason", () async {
-    // Google's Linux library lacks the LiteRT GPU plugin that Face
-    // Detector's GPU inference needs, so the package withdraws the GPU and
-    // refuses it before Google's graph exists.
+    // Google's 1.3.0 Linux library builds LiteRT without the OpenGL buffer
+    // support Face Detector's GPU inference needs, so the package withdraws
+    // the GPU and refuses it before Google's graph exists.
     final capabilities = await queryFaceDetectorCapabilities();
     expect(capabilities.supportedDelegates, {Delegate.cpu});
     expect(
       capabilities.unavailableReasons[Delegate.gpu],
-      contains('LiteRT GPU plugin'),
+      contains('OpenGL buffer'),
     );
     await expectLater(
       FaceDetector.create(
