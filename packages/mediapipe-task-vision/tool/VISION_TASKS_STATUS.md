@@ -31,14 +31,14 @@ have no home in `tool/coverage/matrix.json` yet, so they are kept by hand.
 
 | Task | Web | iOS | Android | macOS | Linux | Windows |
 | --- | --- | --- | --- | --- | --- | --- |
-| Face Detector | WebGL | Metal | CPU [i] | CPU [h] | CPU [i] | CPU |
-| Face Landmarker | WebGL | Metal | GPU | CPU [h] | GL ES | CPU |
-| Hand Landmarker | WebGL | Metal | CPU [k] | CPU [h] | CPU [k] | CPU |
-| Pose Landmarker | WebGL | Metal | CPU [k] | CPU [h] | CPU [k] | CPU |
-| Gesture Recognizer | WebGL | Metal | CPU [k] | CPU [h] | CPU [k] | CPU |
+| Face Detector | WebGL | Metal | GPU [l] | CPU [h] | CPU [i] | CPU |
+| Face Landmarker | WebGL | Metal | GPU | CPU [h] | CPU [m] | CPU |
+| Hand Landmarker | WebGL | Metal | GPU [l] | CPU [h] | CPU [k] | CPU |
+| Pose Landmarker | WebGL | Metal | GPU [l] | CPU [h] | CPU [k] | CPU |
+| Gesture Recognizer | WebGL | Metal | GPU [l] | CPU [h] | CPU [k] | CPU |
 | Holistic Landmarker | WebGL | CPU [e] | CPU [e] | CPU [e] | CPU [e] | CPU |
-| Object Detector | WebGL | Metal | GPU | CPU [h] | GL ES | CPU |
-| Image Classifier | WebGL | Metal | GPU | CPU [h] | GL ES | CPU |
+| Object Detector | WebGL | Metal | GPU | CPU [h] | CPU [m] | CPU |
+| Image Classifier | WebGL | Metal | GPU | CPU [h] | CPU [m] | CPU |
 | Image Embedder | WebGL | Metal | GPU | CPU [h] | CPU [f] | CPU |
 | Image Segmenter | WebGL | Metal | CPU [j] | CPU [h] | GL ES | CPU |
 | Interactive Segmenter (strokes) | WebGL | CPU | CPU | CPU [g] | CPU [g] | ✗ [b] |
@@ -70,8 +70,9 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   the same integration tests, rotation and the padded pose mask included, and
   on Firebase Test Lab's Pixel 8a, Galaxy S24 and Galaxy A12 with the GPU
   required (`../../mediapipe-core/tool/PER_FAMILY_RUNTIMES.md`). With 1.2.3,
-  the Pixel 8a fails to open Hand, Gesture and Pose's GPU graphs, so those
-  three run on the CPU there [k]. Earlier,
+  the Pixel 8a failed to open Hand, Gesture and Pose's GPU graphs [k]; 1.3.0
+  runs them and Face Detector on its linked-in LiteRT GPU accelerator [l].
+  Earlier,
   on Google's Java SDK (tasks-vision 1.0.0), every task matched on the CI
   emulator and in Firebase Test Lab (`integration_test/sdk_all_test.dart`, 27
   tests, CPU then GPU): Google's CPU references on a Pixel 8a (Mali), a Galaxy
@@ -89,9 +90,9 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   ([h]).
 - **Linux and Windows:** `tool/test_desktop.py` compares every task with
   references the pinned wheel generates on the same runner, then builds and
-  runs a Flutter app. Linux GPU (Face, Object Detector, Image Classifier and
-  Image Segmenter; Hand, Pose and Gesture until 1.2.3 [k]) matches Google's own
-  GPU output on CI runners, x64 and arm64,
+  runs a Flutter app. Linux GPU (Image Segmenter; Face, Object Detector and
+  Image Classifier until 1.2.3 [m]; Hand, Pose and Gesture until 1.2.3 [k])
+  matches Google's own GPU output on CI runners, x64 and arm64,
   whose Mesa renderer is renamed past Google's software-GPU check
   (`tool/prepare_gpu_reference.py --test`); a physical GPU run is pending.
 
@@ -115,8 +116,13 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   1.1.1 nightly wheel matches the library in the Image Classifier and Image
   Embedder cases compared, so the change is in 1.1.1; the package offers the
   CPU only on macOS until Google says whether it is intended.
-- [i] Google's Linux and Android libraries ship without the LiteRT
-  plugin Face Detector's GPU graph needs, so the package offers the CPU there.
+- [i] Face Detector's GPU runs on LiteRT. Up to 1.2.3, Google's Linux and
+  Android libraries shipped without the LiteRT GPU plugin it needs. Google's
+  1.3.0 libraries link LiteRT's GPU accelerator in, but the Linux one builds
+  LiteRT without OpenGL buffer support (`LITERT_HAS_OPENGL_SUPPORT` is 0 off
+  Android), so the first GPU inference fails with UNIMPLEMENTED
+  (`litert_tensor_buffer.h`) on x64 and arm64, and the package offers the
+  CPU on Linux. Android runs it [l].
 - [k] Since 1.2.3, Google's Linux and Android libraries run part of the
   Hand, Gesture and Pose graphs (the hand detector and the pose landmarks
   model) on LiteRT too, still without the plugin [i] names, so their GPU
@@ -125,7 +131,26 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   offers the CPU there. Google's own 1.2.3 Python wheel also fails on the GPU
   on a Linux runner. Google's 1.2.2 library ran all three on the classic
   TFLite GPU delegate, on Linux (Mesa) and on that phone's GPU, and its 1.1.0
-  wheel ran them on OpenGL ES.
+  wheel ran them on OpenGL ES. Google's 1.3.0 Linux library fails them the
+  way [i] says for Face Detector; Android runs them [l].
+- [l] Google's 1.3.0 Android library links LiteRT's GPU accelerator in
+  ("Statically linked GPU accelerator registered"), so Hand, Gesture, Pose
+  and Face Detector run on the GPU of arm64 phones again.
+  `gallery/tool/test_android_gpu.sh` proves the path on an API 35 x86_64
+  emulator started with `-gpu guest` (OpenGL ES 3.1 on SwiftShader; GitHub
+  Actions, December 1, 2026): `gallery/integration_test/sdk_android_gpu_test.dart` matches
+  Google's own C API output on that emulator, CPU and GPU, within 1e-4, and
+  the C API output matches the checked-in references in
+  `test/fixtures/android_gpu/`. That software GPU is 3 to 50 times slower
+  than the emulator's CPU, so the package keeps emulators on the CPU; no
+  physical phone has run 1.3.0 yet.
+- [m] Since 1.3.0, Google's Linux library runs Face Landmarker, Object
+  Detector and Image Classifier on LiteRT too, and its GPU graphs ask LiteRT
+  for OpenGL buffers (kGlBuffer) that the Linux LiteRT build lacks, so the
+  first GPU detection fails with UNIMPLEMENTED (`inference_runner_litert.cc`,
+  `litert_tensor_buffer.h`) on x64 and arm64, the way [i] says for Face
+  Detector. Google's 1.2.3 library ran all three on Linux GPUs (Mesa). The
+  package offers the CPU there; Image Segmenter keeps the Linux GPU.
 - [j] Google's Android Image Segmenter aborts the app when
   it reads a GPU mask: its C library on a Pixel 3 (Adreno 630), and its Java
   SDK before it on PowerVR GPUs (Galaxy A12, Pixel 10, Pixel 11). No caller

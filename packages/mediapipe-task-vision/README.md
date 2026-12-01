@@ -813,11 +813,12 @@ before offering a GPU toggle.
 | Linux x64 and arm64 | Official library | OpenGL ES for supported tasks; EGL and a GPU driver required |
 | Windows x64 and arm64 | Official library | Not available |
 
-On Android and Linux, Hand Landmarker, Gesture Recognizer and Pose Landmarker
-(like Face Detector) run on the CPU only with Google's 1.2.3 library, because
-their GPU path needs a LiteRT GPU plugin that Google's library does not ship.
-Their capability queries offer the CPU only, and asking for the GPU throws
-`RuntimeUnavailableException` before the task is created.
+On Linux, Hand Landmarker, Gesture Recognizer, Pose Landmarker and Face
+Detector run on the CPU only with Google's 1.3.0 library, because it builds
+LiteRT without the OpenGL buffer support their GPU path needs. Their
+capability queries offer the CPU only there, and asking for the GPU throws
+`RuntimeUnavailableException` before the task is created. On Android phones
+(arm64) they run on the GPU again, which Google's 1.3.0 library links in.
 
 GPU on iPhone is offered and was tested on an iPhone 15 Pro (iOS 27) with
 Google's 1.2.3 library; iPads were not tested. That holds for every task with

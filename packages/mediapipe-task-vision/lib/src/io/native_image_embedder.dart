@@ -16,7 +16,7 @@ final class NativeImageEmbedder
   NativeImageEmbedder(ImageEmbedderOptions options)
     : _gpu = options.delegate == Delegate.gpu {
     using((arena) {
-      final native = arena<mp.ImageEmbedderOptions>();
+      final native = arena<mp.MpImageEmbedderOptions>();
       setVisionBaseOptions(
         arena,
         native.ref.base_options,

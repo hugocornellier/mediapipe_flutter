@@ -230,11 +230,11 @@ final class HolisticLandmarkerOptions extends VisionTaskOptions {
     super.runningMode,
     super.delegate,
     this.minFaceDetectionConfidence = 0.5,
-    this.minFaceSuppressionThreshold = 0.5,
+    this.minFaceSuppressionThreshold = 0.3,
     this.minFacePresenceConfidence = 0.5,
     this.minHandLandmarksConfidence = 0.5,
     this.minPoseDetectionConfidence = 0.5,
-    this.minPoseSuppressionThreshold = 0.5,
+    this.minPoseSuppressionThreshold = 0.3,
     this.minPosePresenceConfidence = 0.5,
     this.outputFaceBlendshapes = false,
     this.outputPoseSegmentationMask = false,
@@ -255,7 +255,8 @@ final class HolisticLandmarkerOptions extends VisionTaskOptions {
   /// Minimum face detection confidence.
   final double minFaceDetectionConfidence;
 
-  /// Face non-maximum suppression threshold.
+  /// Face non-maximum suppression threshold; 0.3 by default, as in Google's
+  /// header and its other platforms.
   final double minFaceSuppressionThreshold;
 
   /// Minimum face landmark presence confidence.
@@ -267,7 +268,8 @@ final class HolisticLandmarkerOptions extends VisionTaskOptions {
   /// Minimum pose detection confidence.
   final double minPoseDetectionConfidence;
 
-  /// Pose non-maximum suppression threshold.
+  /// Pose non-maximum suppression threshold; 0.3 by default, as in Google's
+  /// header and its other platforms.
   final double minPoseSuppressionThreshold;
 
   /// Minimum pose landmark presence confidence.

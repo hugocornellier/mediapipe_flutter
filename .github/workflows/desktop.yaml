@@ -237,6 +237,14 @@ jobs:
         run: >-
           python3 -B packages/mediapipe-task-vision/tool/prepare_gpu_reference.py --test
           --object-detector --image-tasks --segmenter-tasks
+      # Face Landmarker, Object Detector and Image Classifier run no Linux GPU
+      # since 1.3.0: Google's Linux library runs them on LiteRT, which asks
+      # for OpenGL buffers (kGlBuffer) its Linux build lacks, so the first GPU
+      # detection fails with UNIMPLEMENTED and the package offers the CPU
+      # there. Their Dart GPU suites skip themselves on Linux with that
+      # reason, the refusal check and the gallery's live GPU camera (which
+      # follows a face) are not run, and only Image Segmenter's GPU is
+      # recorded.
       - name: Record linux GPU task coverage (linux-gpu)
         if: always()
         uses: ./.github/actions/record-coverage
@@ -244,38 +252,8 @@ jobs:
           suite: linux-gpu
           platform: linux
           delegate: gpu
-          tasks: face_landmarker,image_classifier,image_segmenter,object_detector
+          tasks: image_segmenter
           outcome: ${{ steps.linux_gpu.outcome }}
-      - name: Without the rename, the refused GPU is reported and not replaced
-        working-directory: build/gpu-face-tests
-        env:
-          MEDIAPIPE_EXPECT_GPU_REFUSAL: '1'
-          EGL_PLATFORM: surfaceless
-        run: dart test test/face_landmarker_test.dart --name 'a refused GPU is reported' --reporter expanded
-      # Face only: Hand Landmarker offers the CPU only on Linux since 1.2.3.
-      - name: Prepare the Linux gallery with the face task
-        run: |
-          dart run tool/gallery_builder/bin/prepare_gallery.dart --target linux/x64 --tasks face_landmarker
-          cd gallery && flutter pub get
-      # The gallery runs under Xvfb with EGL's default platform, as on a
-      # desktop: Flutter renders with OpenGL while MediaPipe's GPU task runs
-      # in the same process.
-      - name: Gallery GPU inside the running Flutter app (renamed renderer)
-        working-directory: gallery
-        env:
-          force_gl_renderer: Mesa software rasterizer, renamed for a MediaPipe CI test
-        run: |
-          xvfb-run -a -s "-screen 0 1600x1000x24" flutter test -d linux \
-            integration_test/desktop_gpu_camera_test.dart \
-            --dart-define=GALLERY_LIVE_TASK=face \
-            --dart-define=GALLERY_GPU_EXPECT=works --reporter expanded
-      - name: Gallery falls back to CPU visibly when the GPU is refused
-        working-directory: gallery
-        run: |
-          xvfb-run -a -s "-screen 0 1600x1000x24" flutter test -d linux \
-            integration_test/desktop_gpu_camera_test.dart \
-            --dart-define=GALLERY_LIVE_TASK=face \
-            --dart-define=GALLERY_GPU_EXPECT=refused --reporter expanded
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -286,7 +264,7 @@ jobs:
           if-no-files-found: error
 
   # The linux-gpu job on Linux arm64, where Google's aarch64 library runs the
-  # same four tasks on OpenGL ES. llvmpipe stands in for a Raspberry Pi 5's
+  # same tasks on OpenGL ES (Image Segmenter's GPU since 1.3.0). llvmpipe stands in for a Raspberry Pi 5's
   # V3D, which no hosted runner has. nightly-compare.yaml runs Linux arm64 in
   # neither set.
   linux-arm64-gpu:
@@ -322,6 +300,14 @@ jobs:
         run: >-
           python3 -B packages/mediapipe-task-vision/tool/prepare_gpu_reference.py --test
           --object-detector --image-tasks --segmenter-tasks
+      # Face Landmarker, Object Detector and Image Classifier run no Linux GPU
+      # since 1.3.0: Google's Linux library runs them on LiteRT, which asks
+      # for OpenGL buffers (kGlBuffer) its Linux build lacks, so the first GPU
+      # detection fails with UNIMPLEMENTED and the package offers the CPU
+      # there. Their Dart GPU suites skip themselves on Linux with that
+      # reason, the refusal check and the gallery's live GPU camera (which
+      # follows a face) are not run, and only Image Segmenter's GPU is
+      # recorded.
       - name: Record linux-arm64 GPU task coverage (linux-arm64-gpu)
         if: always()
         uses: ./.github/actions/record-coverage
@@ -329,34 +315,8 @@ jobs:
           suite: linux-arm64-gpu
           platform: linux-arm64
           delegate: gpu
-          tasks: face_landmarker,image_classifier,image_segmenter,object_detector
+          tasks: image_segmenter
           outcome: ${{ steps.linux_arm64_gpu.outcome }}
-      - name: Without the rename, the refused GPU is reported and not replaced
-        working-directory: build/gpu-face-tests
-        env:
-          MEDIAPIPE_EXPECT_GPU_REFUSAL: '1'
-          EGL_PLATFORM: surfaceless
-        run: dart test test/face_landmarker_test.dart --name 'a refused GPU is reported' --reporter expanded
-      - name: Prepare the Linux arm64 gallery with the face task
-        run: |
-          dart run tool/gallery_builder/bin/prepare_gallery.dart --target linux/arm64 --tasks face_landmarker
-          cd gallery && flutter pub get
-      - name: Gallery GPU inside the running Flutter app (renamed renderer)
-        working-directory: gallery
-        env:
-          force_gl_renderer: Mesa software rasterizer, renamed for a MediaPipe CI test
-        run: |
-          xvfb-run -a -s "-screen 0 1600x1000x24" flutter test -d linux \
-            integration_test/desktop_gpu_camera_test.dart \
-            --dart-define=GALLERY_LIVE_TASK=face \
-            --dart-define=GALLERY_GPU_EXPECT=works --reporter expanded
-      - name: Gallery falls back to CPU visibly when the GPU is refused
-        working-directory: gallery
-        run: |
-          xvfb-run -a -s "-screen 0 1600x1000x24" flutter test -d linux \
-            integration_test/desktop_gpu_camera_test.dart \
-            --dart-define=GALLERY_LIVE_TASK=face \
-            --dart-define=GALLERY_GPU_EXPECT=refused --reporter expanded
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

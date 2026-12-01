@@ -1,9 +1,9 @@
 # Per-family runtimes
 
 Status on 2026-10-19: every family, on Android, iOS, macOS, Linux and
-Windows, pins Google's MediaPipe 1.2.3 release build of November 11, 2026
+Windows, pins Google's MediaPipe 1.3.0 release build of November 30, 2026
 (see [Google's builds](#googles-builds)), which Google publishes at
-`https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.2.3/mediapipe_tasks_c_1.2.3.zip`.
+`https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/mediapipe_tasks_c_1.3.0.zip`.
 The hooks read each pinned file from that archive with HTTP range requests,
 its only source, and CI and Firebase Test Lab run them (see
 [Validated](#validated) and [Before the release](#before-the-release)). Paths
@@ -45,8 +45,11 @@ app ships only the families it depends on, with no setting:
   with the fix. Model paths reach the C API absolute (`nativeModelPath`),
   since Google's Android resolver reads a relative path as an APK asset.
 - **Emulator GPU.** An Android emulator renders OpenGL ES in software
-  (SwiftShader), where Google's GPU inference fails, so the vision
-  capabilities offer it the CPU only; phones keep the GPU.
+  (SwiftShader), where Google's GPU inference fails (`swiftshader_indirect`,
+  OpenGL ES 3.0) or, with `-gpu guest` (OpenGL ES 3.1), runs 3 to 50 times
+  slower than the CPU, so the vision capabilities offer it the CPU only;
+  phones keep the GPU. The gallery's `sdk_android_gpu_test.dart` runs
+  Google's GPU path on a `guest` emulator directly.
 - **References.** Every checked-in reference comes from Google's 1.1.0
   release candidate wheel (`mediapipe-nightly` 1.1.0rc20260925), pinned in
   `packages/mediapipe-core/lib/src/native_assets/reference_wheels.dart`,
