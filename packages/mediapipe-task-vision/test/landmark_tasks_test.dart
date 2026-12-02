@@ -36,14 +36,14 @@ final _selectedTasks =
 // output for the cases that reference holds: on Linux, same-host ones
 // (MEDIAPIPE_GPU_REFERENCE_DIR, from tool/prepare_gpu_reference.py
 // --landmark-tasks or --hand), while the package offers the Linux GPU, which
-// it withdraws since 1.2.3 (the refusal test below). macOS runs none
-// ([macosGpuWithdrawn]); its checked-in physical-Mac hand references stay for
-// when the GPU returns.
+// it withdraws since 1.2.3 (the refusal test below). macOS compares Hand with
+// its checked-in physical-Mac references, or with same-host ones, which
+// tool/test_macos_references.py also generates for Gesture and Pose.
 final _linuxGpuGap = handLandmarkerCapabilitiesForPlatform(
   const TaskPlatform(operatingSystem: 'linux', architecture: 'x64'),
 ).unavailableReasons[Delegate.gpu];
 final _gpuSkip = Platform.isMacOS
-    ? macosGpuWithdrawn
+    ? null
     : Platform.isLinux && _linuxGpuGap != null
     ? _linuxGpuGap
     : Platform.isLinux &&
@@ -186,6 +186,7 @@ void main() {
               expected['result'],
               expected['task'] as String,
               gpu: true,
+              input: expected['input'] as String,
             );
           } finally {
             await close();
@@ -227,9 +228,10 @@ void main() {
     }
   }, skip: _gpuSkip);
   test("Linux refuses Hand, Gesture and Pose GPU with its reason", () async {
-    // Since 1.2.3 Google's Linux library runs their hand detector and pose
-    // landmarks model on LiteRT without the GPU plugin LiteRT needs, so the
-    // package withdraws the GPU and refuses it before Google's graph exists.
+    // Google's Linux library runs their hand detector and pose landmarks
+    // model on LiteRT, which its 1.3.0 build makes without OpenGL buffer
+    // support, so the package withdraws the GPU and refuses it before
+    // Google's graph exists.
     for (final (capabilities, create) in [
       (
         await queryHandLandmarkerCapabilities(),
@@ -262,7 +264,7 @@ void main() {
       expect(capabilities.supportedDelegates, {Delegate.cpu});
       expect(
         capabilities.unavailableReasons[Delegate.gpu],
-        contains('libLiteRtGpuAccelerator.so'),
+        contains('OpenGL buffer'),
       );
       await expectLater(create(), throwsA(isA<RuntimeUnavailableException>()));
     }
@@ -447,6 +449,10 @@ Future<_Task> _create(
         task.dispose,
       );
     case 'holistic':
+      // A threshold the reference leaves out took the reference wheel's
+      // Python default, 0.5 for every one in 1.1.0rc20260925, so both
+      // suppression thresholds are given here rather than left at this
+      // package's defaults (0.3, Google's header and 1.2.3 wheel).
       final task = await HolisticLandmarker.create(
         HolisticLandmarkerOptions(
           modelPath: modelPath,
@@ -456,6 +462,9 @@ Future<_Task> _create(
           outputFaceBlendshapes: options['output_face_blendshapes'] as bool,
           outputPoseSegmentationMask:
               options['output_segmentation_mask'] as bool,
+          minFaceSuppressionThreshold:
+              (options['min_face_suppression_threshold'] as num?)?.toDouble() ??
+              0.5,
           minHandLandmarksConfidence:
               (options['min_hand_landmarks_confidence'] as num?)?.toDouble() ??
               0.5,
@@ -595,18 +604,33 @@ void _compare(
   String task, {
   String path = 'result',
   bool gpu = false,
+  String? input,
 }) {
   if (expected is Map) {
     expect(actual, isA<Map>(), reason: path);
     expect((actual as Map).keys, unorderedEquals(expected.keys), reason: path);
     for (final key in expected.keys) {
-      _compare(actual[key], expected[key], task, path: '$path.$key', gpu: gpu);
+      _compare(
+        actual[key],
+        expected[key],
+        task,
+        path: '$path.$key',
+        gpu: gpu,
+        input: input,
+      );
     }
   } else if (expected is List) {
     expect(actual, isA<List>(), reason: path);
     expect(actual, hasLength(expected.length), reason: path);
     for (var i = 0; i < expected.length; i++) {
-      _compare(actual[i], expected[i], task, path: '$path[$i]', gpu: gpu);
+      _compare(
+        actual[i],
+        expected[i],
+        task,
+        path: '$path[$i]',
+        gpu: gpu,
+        input: input,
+      );
     }
   } else if (expected is double) {
     final group = path.contains('world_landmarks')
@@ -624,7 +648,18 @@ void _compare(
     );
     expect(
       actual,
-      closeTo(expected, gpu ? _gpuTolerances[group]! : 0.00001),
+      closeTo(
+        expected,
+        gpu
+            ? gpuTolerance(
+                task,
+                'gpu',
+                group,
+                _gpuTolerances[group]!,
+                input: input,
+              )
+            : 0.00001,
+      ),
       reason: path,
     );
   } else {
