@@ -28,7 +28,9 @@ void main() {
     group(
       delegate.name,
       () => _testDelegate(delegate),
-      skip: delegate == Delegate.gpu && !gpuFaceTestsEnabled
+      skip: delegate == Delegate.gpu && Platform.isLinux
+          ? linuxLiteRtGpuSkip
+          : delegate == Delegate.gpu && !gpuFaceTestsEnabled
           ? gpuFaceTestsSkipReason
           : false,
     );
@@ -56,7 +58,9 @@ void main() {
         ),
       );
     },
-    skip: Platform.environment['MEDIAPIPE_EXPECT_GPU_REFUSAL'] == null
+    skip: Platform.isLinux
+        ? linuxLiteRtGpuSkip
+        : Platform.environment['MEDIAPIPE_EXPECT_GPU_REFUSAL'] == null
         ? 'Set MEDIAPIPE_EXPECT_GPU_REFUSAL on a host that refuses the GPU.'
         : false,
   );
@@ -442,7 +446,13 @@ void _compare(
       measured,
       official,
     );
-    expect(measured, closeTo(official, tolerance), reason: '$name.$at');
+    final bound = gpuTolerance(
+      'face_landmarker',
+      delegate.name,
+      group,
+      tolerance,
+    );
+    expect(measured, closeTo(official, bound), reason: '$name.$at');
   }
 
   expect(actual.imageWidth, expected['width']);

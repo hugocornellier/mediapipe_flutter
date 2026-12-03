@@ -20,7 +20,9 @@ void main() {
       skip: delegate == Delegate.cpu
           ? cpuReferenceSkipReason
           : delegate == Delegate.gpu && Platform.isMacOS
-          ? macosGpuWithdrawn
+          ? null
+          : delegate == Delegate.gpu && Platform.isLinux
+          ? linuxLiteRtGpuSkip
           : delegate == Delegate.gpu &&
                 !(Platform.isLinux &&
                     Platform.environment['MEDIAPIPE_GPU_REFERENCE_DIR'] != null)
@@ -114,7 +116,10 @@ void _testDelegate(Delegate delegate) {
       ),
     );
   });
-  tearDownAll(() async => detector.dispose());
+  tearDownAll(() async {
+    await detector.dispose();
+    reportReferenceDeltas('object_detector');
+  });
 
   test('task exposes the selected delegate', () {
     expect(detector.delegate, delegate);
@@ -140,7 +145,7 @@ void _testDelegate(Delegate delegate) {
     final results = await Future.wait(requests);
     await closing;
     for (final result in results) {
-      _expectMatches(result, expected);
+      _expectMatches(result, expected, delegate);
       expect(() => result.detections.clear(), throwsUnsupportedError);
       expect(
         () => result.detections.first.categories.clear(),
@@ -157,6 +162,7 @@ void _testDelegate(Delegate delegate) {
     _expectMatches(
       await detector.detect(fixtureImage(cases.first)),
       cases.first,
+      delegate,
     );
   });
 
@@ -188,7 +194,7 @@ void _testDelegate(Delegate delegate) {
         fixtureImage(expected),
         rotationDegrees: expected['rotation_degrees'] as int,
       );
-      _expectMatches(result, expected);
+      _expectMatches(result, expected, delegate);
     });
   }
 
@@ -212,7 +218,7 @@ void _testDelegate(Delegate delegate) {
           rotationDegrees: expected['rotation_degrees'] as int,
         );
         expect(result.timestampMilliseconds, expected['timestamp_ms']);
-        _expectMatches(result, expected);
+        _expectMatches(result, expected, delegate);
       }
     } finally {
       await video.dispose();
@@ -233,7 +239,32 @@ void _testDelegate(Delegate delegate) {
 void _expectMatches(
   ObjectDetectorResult result,
   Map<String, dynamic> expected,
+  Delegate delegate,
 ) {
+  void close(
+    num measured,
+    num official,
+    num tolerance,
+    String group,
+    String at,
+  ) {
+    recordReferenceDelta(
+      'object_detector',
+      delegate.name,
+      group,
+      at,
+      measured,
+      official,
+    );
+    final bound = gpuTolerance(
+      'object_detector',
+      delegate.name,
+      group,
+      tolerance,
+    );
+    expect(measured, closeTo(official, bound), reason: at);
+  }
+
   expect(result.imageWidth, expected['width']);
   expect(result.imageHeight, expected['height']);
   final detections = (expected['detections'] as List)
@@ -244,10 +275,36 @@ void _expectMatches(
     final box = detections[i]['bounding_box'] as Map<String, dynamic>;
     // MediaPipe's C API reports edges; the Python API reports an origin
     // and a size. Compare the same rectangle in both spellings.
-    expect(object.boundingBox.left, closeTo(box['origin_x'] as num, 1));
-    expect(object.boundingBox.top, closeTo(box['origin_y'] as num, 1));
-    expect(object.boundingBox.width, closeTo(box['width'] as num, 1));
-    expect(object.boundingBox.height, closeTo(box['height'] as num, 1));
+    final name = expected['name'];
+    const boxGroup = 'bounding_box';
+    close(
+      object.boundingBox.left,
+      box['origin_x'] as num,
+      1,
+      boxGroup,
+      '$name[$i].left',
+    );
+    close(
+      object.boundingBox.top,
+      box['origin_y'] as num,
+      1,
+      boxGroup,
+      '$name[$i].top',
+    );
+    close(
+      object.boundingBox.width,
+      box['width'] as num,
+      1,
+      boxGroup,
+      '$name[$i].width',
+    );
+    close(
+      object.boundingBox.height,
+      box['height'] as num,
+      1,
+      boxGroup,
+      '$name[$i].height',
+    );
     final categories = (detections[i]['categories'] as List)
         .cast<Map<String, dynamic>>();
     expect(object.categories, hasLength(categories.length));
@@ -257,9 +314,12 @@ void _expectMatches(
       // The official Python API leaves an unspecified index as None; the C API
       // spells the same absence as -1.
       expect(category.index, expectedCategory['index'] ?? -1);
-      expect(
+      close(
         category.score,
-        closeTo(expectedCategory['score'] as num, 0.00001),
+        expectedCategory['score'] as num,
+        0.00001,
+        'categories',
+        '$name[$i][$j].score',
       );
       expect(category.categoryName, expectedCategory['category_name']);
       expect(category.displayName, expectedCategory['display_name']);

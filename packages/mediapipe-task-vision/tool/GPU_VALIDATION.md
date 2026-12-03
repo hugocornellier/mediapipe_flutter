@@ -6,7 +6,12 @@ arm64 on an Apple M4 Max. GitHub's hosted macOS runner has a different graphics
 environment. Comparing Google's wheel and the package on the same runner
 separates host differences from wrapper regressions.
 
-The model graphs remain unchanged. No tolerances are relaxed.
+The model graphs remain unchanged. On Metal the package's output moves from
+Google's by Metal's rounding, so each comparison group whose measured
+difference exceeds the suite's default tolerance has a bound in
+`test/fixtures/macos_metal/tolerances.json`: the largest difference measured
+on an M4 Max and on GitHub's macOS 15 runners, rounded up, with the runs it
+came from. No other tolerance is relaxed.
 The CPU suites always use their checked-in references. Local GPU tests also use
 the checked-in physical-Mac outputs unless an explicit reference directory is set.
 
@@ -46,8 +51,8 @@ counts, ordering, metadata and all existing numeric comparisons remain checked.
 ## CI coverage
 
 The `native-tasks` job in `.github/workflows/main.yaml` generates an
-independent reference on its own runner before running every package suite,
-the face suites included. `official-runtime-validation` does the same for every
+independent reference on its own runner for every vision task with a Metal
+path before running every package suite. `official-runtime-validation` does the same for every
 other served vision task, through `test_macos_references.py`. Both upload
 reference JSON, the receipt and logs even when comparison fails.
 
@@ -59,6 +64,15 @@ There is no wrapper-level CPU retry on GPU initialization failure.
 
 ## Linux
 
+No vision task offers the GPU on Linux with MediaPipe 1.3.0: Google's 1.3.0
+Linux library runs every vision GPU graph on LiteRT (Image Segmenter's since
+its December 1, 2026 build), which it builds without OpenGL buffer support,
+so the first GPU inference fails with UNIMPLEMENTED. The Dart GPU suites skip
+themselves on Linux with that reason, and the `linux-gpu` and
+`linux-arm64-gpu` jobs in `.github/workflows/desktop.yaml` run only the GPU
+name probe. The rest of this section is how the Linux GPU suites ran up to
+1.2.3, and how they run again once a library offers a Linux GPU task.
+
 On Linux x64 and arm64 the same script installs Google's pinned reference
 wheel for Linux, of the release the package's Linux library was built from. Linux has no checked-in GPU goldens, so its
 GPU suites run only when `MEDIAPIPE_GPU_REFERENCE_DIR` points at same-host
@@ -67,12 +81,11 @@ an OpenGL ES context. The tasks set `use_advanced_gpu_api`, so TensorFlow Lite
 runs on OpenGL ES directly and logs no delegate line.
 
 Hosted runners only have Mesa's llvmpipe, which Google's runtime refuses by name
-(`GPU emulation detected`). The `linux-gpu` and `linux-arm64-gpu` jobs in
-`.github/workflows/desktop.yaml` set Mesa's `force_gl_renderer` to rename the same software renderer, plus
-`EGL_PLATFORM=surfaceless` because the runner has no display. The receipt
-records the override as `renderer_override`. Each job then runs the face suite's
-refusal test without the rename, which must fail with `gpuUnavailable` and never
-fall back to CPU. A physical GPU needs no override; the script for that run,
+(`GPU emulation detected`). The `linux-gpu` and `linux-arm64-gpu` jobs set
+Mesa's `force_gl_renderer` to rename the same software renderer, plus
+`EGL_PLATFORM=surfaceless` because the runner has no display, and ran
+`tool/prepare_gpu_reference.py --test`. The receipt records the override as
+`renderer_override`. A physical GPU needs no override; the script for that run,
 `test_linux_gpu.sh`, is in git history at `9383185`.
 
 This validates equivalence to the official task on the tested host. It is not a

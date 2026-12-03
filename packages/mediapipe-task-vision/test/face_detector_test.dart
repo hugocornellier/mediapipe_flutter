@@ -29,14 +29,14 @@ void main() {
     expect(FaceDetectorOptions(modelPath: _model).delegate, Delegate.cpu);
   });
   test("Linux refuses Face Detector's GPU with its reason", () async {
-    // Google's Linux library lacks the LiteRT GPU plugin that Face
-    // Detector's GPU inference needs, so the package withdraws the GPU and
-    // refuses it before Google's graph exists.
+    // Google's 1.3.0 Linux library builds LiteRT without the OpenGL buffer
+    // support Face Detector's GPU inference needs, so the package withdraws
+    // the GPU and refuses it before Google's graph exists.
     final capabilities = await queryFaceDetectorCapabilities();
     expect(capabilities.supportedDelegates, {Delegate.cpu});
     expect(
       capabilities.unavailableReasons[Delegate.gpu],
-      contains('LiteRT GPU plugin'),
+      contains('OpenGL buffer'),
     );
     await expectLater(
       FaceDetector.create(
@@ -45,21 +45,9 @@ void main() {
       throwsA(isA<RuntimeUnavailableException>()),
     );
   }, skip: Platform.isLinux ? false : 'Linux only');
-  test('macOS refuses the GPU with its reason', () async {
+  test('macOS offers Metal', () async {
     final capabilities = await queryFaceDetectorCapabilities();
-    expect(capabilities.supportedDelegates, {Delegate.cpu});
-    await expectLater(
-      FaceDetector.create(
-        FaceDetectorOptions(delegate: Delegate.gpu, modelPath: _model),
-      ),
-      throwsA(
-        isA<RuntimeUnavailableException>().having(
-          (error) => error.fix,
-          'fix',
-          contains('different results on Metal'),
-        ),
-      ),
-    );
+    expect(capabilities.supportedDelegates, {Delegate.cpu, Delegate.gpu});
   }, skip: Platform.isMacOS ? false : 'macOS only');
   tearDownAll(() => reportReferenceDeltas('face_detector'));
 }
@@ -413,7 +401,13 @@ void _compare(
       measured,
       official,
     );
-    expect(measured, closeTo(official, tolerance), reason: '$name.$at');
+    final bound = gpuTolerance(
+      'face_detector',
+      delegate.name,
+      group,
+      tolerance,
+    );
+    expect(measured, closeTo(official, bound), reason: '$name.$at');
   }
 
   expect(actual.imageWidth, expected['width']);

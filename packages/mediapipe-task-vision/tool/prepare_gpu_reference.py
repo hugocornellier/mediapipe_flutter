@@ -207,10 +207,11 @@ def main():
              + (IMAGE_FILES if "image" in groups else ())
              + (SEGMENTER_FILES if "segmenter" in groups else ()))
     # The tasks the package offers on this GPU: no Holistic on either (its
-    # blendshapes model does not open on GPU), no embedder or Face Detector on
-    # Linux (aborts; no LiteRT GPU plugin), nor Hand, Gesture or Pose there
-    # since 1.2.3 (their detectors need the same plugin), and Pose without
-    # masks (Metal fails; OpenGL ES returns 8-bit RGBA masks).
+    # blendshapes model does not open on GPU), no embedder (aborts) or Face
+    # Detector on Linux, nor Hand, Gesture or Pose there since 1.2.3 (Google's
+    # Linux LiteRT has no OpenGL buffers for their detectors; UNIMPLEMENTED in
+    # 1.3.0), and Pose without masks (Metal fails; OpenGL ES returns 8-bit
+    # RGBA masks).
     from cpu_reference import host_target as _host
     on_metal = _host() == "macos/arm64"
     generator_arguments = {
@@ -229,9 +230,11 @@ def main():
                          "tool/test_macos_references.py.")
     wheel_url, wheel_sha256, library_sha256, version = wheel_pin(target)
     metal = target == "macos/arm64"
-    # Face Detector's GPU runs on LiteRT since 1.1.0, and Google's Linux
-    # library lacks LiteRT's GPU plugin: the package withdraws that GPU there,
-    # and the Face Detector suite checks the refusal instead.
+    # Face Detector's GPU runs on LiteRT since 1.1.0, and Google's 1.3.0 Linux
+    # library builds LiteRT without OpenGL buffer support: the package
+    # withdraws that GPU there, and the Face Detector suite checks the refusal
+    # instead. Android's GPU references come from
+    # tool/android_gpu_reference/.
     if not metal:
         tasks = tuple(task for task in tasks if task[0] != "face_detector")
         files = tuple(name for name in files
