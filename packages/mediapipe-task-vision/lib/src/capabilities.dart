@@ -266,14 +266,16 @@ TaskCapabilities imageClassifierCapabilitiesForPlatform(
 Future<TaskCapabilities> queryImageEmbedderCapabilities() async =>
     imageEmbedderCapabilitiesForPlatform(await currentTaskPlatform());
 
-/// Image Embedder runs where Face Landmarker does, except on the Linux GPU.
+/// Image Embedder runs where Face Landmarker does. On Linux its GPU returns
+/// with Google's 1.3.0 library (build of December 2, 2026), whose LiteRT GPU
+/// accelerator runs it on OpenGL ES; Google's 1.0.1 runtime aborted there.
 TaskCapabilities imageEmbedderCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
       platform,
       'ImageEmbedder',
       webAdapter: imageEmbedderBackendFactory != null,
+      linuxGpu: true,
       macosGpu: true,
-      desktopGpuGap: 'Google\'s Linux runtime aborts on GPU.',
     );
 
 /// Describe the package's stateful MagicTouch support on this process platform.

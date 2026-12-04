@@ -39,7 +39,7 @@ have no home in `tool/coverage/matrix.json` yet, so they are kept by hand.
 | Holistic Landmarker | WebGL | CPU [e] | CPU [e] | CPU [e] | CPU [e] | CPU |
 | Object Detector | WebGL | Metal | GPU | Metal [h] | GL ES | CPU |
 | Image Classifier | WebGL | Metal | GPU | Metal [h] | GL ES | CPU |
-| Image Embedder | WebGL | Metal | GPU | Metal [h] | CPU [f] | CPU |
+| Image Embedder | WebGL | Metal | GPU | Metal [h] | GL ES [f] | CPU |
 | Image Segmenter | WebGL | Metal | CPU [j] | Metal [h] | GL ES | CPU |
 | Interactive Segmenter (strokes) | WebGL | CPU | CPU | CPU [g] | CPU [g] | ✗ [b] |
 
@@ -111,7 +111,12 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   masks on those GPUs with the reason; landmarks run, and masks run on CPU.
 - [e] Neither desktop runtime nor Google's iOS library opens
   Holistic's face blendshapes model on the GPU delegate.
-- [f] Google's Linux runtime aborts the Image Embedder on OpenGL ES.
+- [f] Google's earlier Linux runtimes aborted the Image Embedder on
+  OpenGL ES. Google's 1.3.0 Linux library (its build of December 2, 2026)
+  runs it on LiteRT's GPU accelerator, and the tests compare it with Google's
+  C API on the same runner the way [i] says for Face Detector. Google's GPU
+  embedding differs from its CPU one (cosine 0.98 on the portrait, on Mesa's
+  software renderer), as on every other GPU runtime.
 - [g] The stroke segmenter's GPU path fails on macOS and
   aborts on Linux.
 - [h] Google's 1.1.1 to 1.2.3 macOS libraries gave wrong Metal results

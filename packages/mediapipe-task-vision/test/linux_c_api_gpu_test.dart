@@ -5,10 +5,10 @@ import 'dart:math' as math;
 import 'package:mediapipe_vision/mediapipe_vision.dart';
 import 'package:test/test.dart';
 
-// Hand Landmarker, Gesture Recognizer, Pose Landmarker and Face Detector on
-// Linux's GPU, which Google's 1.3.0 Linux library runs on its statically
-// linked LiteRT GPU accelerator (OpenGL ES). Google's reference wheel does not
-// run these four on the Linux GPU, so each delegate is compared with Google's
+// Hand Landmarker, Gesture Recognizer, Pose Landmarker, Face Detector and
+// Image Embedder on Linux's GPU, which Google's 1.3.0 Linux library runs on
+// its statically linked LiteRT GPU accelerator (OpenGL ES). Google's reference
+// wheel does not run these on the Linux GPU, so each delegate is compared with Google's
 // own output from its C API on the same host, library and decoder
 // (tool/android_gpu_reference/android_gpu_reference.c, built for this host by
 // tool/prepare_gpu_reference.py --c-api-tasks), as on Android
@@ -299,6 +299,37 @@ final _subjects = [
               d.boundingBox.bottom,
             ],
           ],
+          const [],
+        );
+      } finally {
+        await task.dispose();
+      }
+    },
+  ),
+  _Subject(
+    name: 'embedder',
+    read: (json) => _Values(
+      [
+        for (final embedding in (json! as Map)['embeddings'] as List)
+          for (final value in embedding as List) (value as num).toDouble(),
+      ],
+      const [],
+      const [],
+    ),
+    run: (delegate) async {
+      final task = await ImageEmbedder.create(
+        ImageEmbedderOptions(
+          modelPath: 'models/mobilenet_v3_small.tflite',
+          delegate: delegate,
+        ),
+      );
+      try {
+        final r = await task.embed(
+          VisionImage.fromFile('$_fixtures/face_detection/landmark-ex1.jpg'),
+        );
+        return _Values(
+          [for (final embedding in r.embeddings) ...embedding.floatEmbedding!],
+          const [],
           const [],
         );
       } finally {

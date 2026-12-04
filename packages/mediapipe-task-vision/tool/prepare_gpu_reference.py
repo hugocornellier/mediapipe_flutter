@@ -151,7 +151,8 @@ def test_root(destination, groups):
         tests.append("linux_c_api_gpu_test.dart")
         for model, task in (("hand_landmarker.task", "hand_landmarker"),
                             ("gesture_recognizer.task", "gesture_recognizer"),
-                            ("pose_landmarker_lite.task", "pose_landmarker")):
+                            ("pose_landmarker_lite.task", "pose_landmarker"),
+                            ("mobilenet_v3_small.tflite", "image_embedder")):
             if model not in models:
                 models.append(model)
             if task not in tasks:
@@ -186,14 +187,15 @@ hooks:
 
 def c_api_references(output, target, env):
     """Writes Google's own CPU and GPU outputs for Hand Landmarker, Gesture
-    Recognizer, Pose Landmarker and Face Detector on this Linux host to
-    [output]/c_api, through Google's C API alone: the program is
+    Recognizer, Pose Landmarker, Face Detector and Image Embedder on this
+    Linux host to [output]/c_api, through Google's C API alone: the program is
     tool/android_gpu_reference/android_gpu_reference.c, with no Dart and no
     package code, linked against the library the package pins.
 
-    Google's reference wheel does not run these four on the Linux GPU ("Some
-    ops are not accelerated"), so test/linux_c_api_gpu_test.dart compares the
-    package with these, as sdk_android_gpu_test.dart does on Android.
+    Google's reference wheel does not run these on the Linux GPU ("Some ops
+    are not accelerated"; no wheel GPU reference for the embedder there), so
+    test/linux_c_api_gpu_test.dart compares the package with these, as
+    sdk_android_gpu_test.dart does on Android.
     """
     arch = {"linux/x64": "linux_x86_64", "linux/arm64": "linux_arm64"}[target]
     core = REPO / "packages/mediapipe-core"
@@ -305,9 +307,9 @@ def main():
              + (IMAGE_FILES if "image" in groups else ())
              + (SEGMENTER_FILES if "segmenter" in groups else ()))
     # The tasks the package offers on this GPU: no Holistic on either (its
-    # blendshapes model does not open on GPU), no embedder on Linux (aborts),
-    # and Pose without masks (Metal fails; OpenGL ES returns 8-bit RGBA
-    # masks).
+    # blendshapes model does not open on GPU), the embedder on Linux through
+    # --c-api-tasks only (the wheel aborts it there), and Pose without masks
+    # (Metal fails; OpenGL ES returns 8-bit RGBA masks).
     from cpu_reference import host_target as _host
     on_metal = _host() == "macos/arm64"
     generator_arguments = {

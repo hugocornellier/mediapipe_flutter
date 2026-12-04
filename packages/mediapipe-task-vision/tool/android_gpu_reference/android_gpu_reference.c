@@ -1,10 +1,11 @@
 // Google's own outputs for Hand Landmarker, Gesture Recognizer, Pose
 // Landmarker and Face Detector on an Android device or emulator, or on a
-// Linux host, through Google's C API alone (no Dart, no package code), on the
-// CPU or the GPU. The Android GPU references in test/fixtures/android_gpu/
-// come from it; see prepare_android_gpu_reference.sh and that folder's
-// README. On Linux, tool/prepare_gpu_reference.py --c-api-tasks builds and
-// runs it for test/linux_c_api_gpu_test.dart.
+// Linux host, where it adds Image Embedder, through Google's C API alone (no
+// Dart, no package code), on the CPU or the GPU. The Android GPU references
+// in test/fixtures/android_gpu/ come from it; see
+// prepare_android_gpu_reference.sh and that folder's README. On Linux,
+// tool/prepare_gpu_reference.py --c-api-tasks builds and runs it for
+// test/linux_c_api_gpu_test.dart.
 //
 // usage: android_gpu_reference <cpu|gpu> <models dir> <samples dir>
 // Prints one JSON object on stdout. The images are decoded by Google's own
@@ -18,6 +19,9 @@
 #include "vision/gesture_recognizer/gesture_recognizer.h"
 #include "vision/hand_landmarker/hand_landmarker.h"
 #include "vision/pose_landmarker/pose_landmarker.h"
+#ifndef __ANDROID__
+#include "vision/image_embedder/image_embedder.h"
+#endif
 
 static void fail(const char* what, int status, char* err) {
   fprintf(stderr, "android_gpu_reference: %s failed (%d): %s\n", what, status,
@@ -202,6 +206,39 @@ static void face(const char* models, const char* samples, int gpu) {
   MpImageFree(image);
 }
 
+#ifndef __ANDROID__
+// Linux only: Image Embedder's float embedding of portrait.jpg, with the
+// package's defaults (no L2 normalization, no quantization).
+static void embedder(const char* models, const char* samples, int gpu) {
+  char path[1024];
+  char* err = NULL;
+  MpImagePtr image = load(samples, "portrait.jpg");
+  struct MpImageEmbedderOptions o;
+  memset(&o, 0, sizeof o);
+  base_options(&o.base_options, models, "mobilenet_v3_small.tflite", gpu, path,
+               sizeof path);
+  o.running_mode = MP_RUNNING_MODE_IMAGE;
+  MpImageEmbedderPtr task = NULL;
+  int s = MpImageEmbedderCreate(&o, &task, &err);
+  if (s) fail("embedder create", s, err);
+  MpImageEmbedderResult r;
+  s = MpImageEmbedderEmbedImage(task, image, NULL, &r, &err);
+  if (s) fail("embedder embed", s, err);
+  printf("\"embedder\":{\"sample\":\"portrait.jpg\",\"embeddings\":[");
+  for (uint32_t e = 0; e < r.embeddings_count; ++e) {
+    printf("%s[", e ? "," : "");
+    for (uint32_t i = 0; i < r.embeddings[e].values_count; ++i) {
+      printf("%s%.9g", i ? "," : "", r.embeddings[e].float_embedding[i]);
+    }
+    printf("]");
+  }
+  printf("]}");
+  MpImageEmbedderCloseResult(&r);
+  MpImageEmbedderClose(task, NULL);
+  MpImageFree(image);
+}
+#endif
+
 int main(int argc, char** argv) {
   if (argc != 4 || (strcmp(argv[1], "cpu") && strcmp(argv[1], "gpu"))) {
     fprintf(stderr, "usage: %s <cpu|gpu> <models dir> <samples dir>\n",
@@ -220,6 +257,10 @@ int main(int argc, char** argv) {
   pose(argv[2], argv[3], gpu);
   printf(",");
   face(argv[2], argv[3], gpu);
+#ifndef __ANDROID__
+  printf(",");
+  embedder(argv[2], argv[3], gpu);
+#endif
   printf("}\n");
   return 0;
 }

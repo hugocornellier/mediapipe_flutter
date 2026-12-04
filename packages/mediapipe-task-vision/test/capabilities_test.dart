@@ -286,8 +286,9 @@ void main() {
       (gestureRecognizerCapabilitiesForPlatform, true),
       (imageClassifierCapabilitiesForPlatform, true),
       (imageSegmenterCapabilitiesForPlatform, true),
-      // Google's Linux runtime aborts the embedder on GPU.
-      (imageEmbedderCapabilitiesForPlatform, false),
+      // Google's 1.3.0 Linux library runs the embedder on LiteRT's GPU
+      // accelerator; its 1.0.1 runtime aborted there.
+      (imageEmbedderCapabilitiesForPlatform, true),
       // Neither runtime opens Holistic's blendshapes model on GPU.
       (holisticLandmarkerCapabilitiesForPlatform, false),
       // Face Detector's GPU inference runs on LiteRT too, as theirs does.

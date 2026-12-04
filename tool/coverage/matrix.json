@@ -231,11 +231,11 @@
       },
       "linux": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux runtime aborts the embedder on OpenGL ES"
+        "gpu": "required"
       },
       "linux-arm64": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux runtime aborts the embedder on OpenGL ES"
+        "gpu": "required"
       },
       "windows": {
         "cpu": "required",

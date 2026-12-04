@@ -813,10 +813,10 @@ before offering a GPU toggle.
 | Linux x64 and arm64 | Official library | OpenGL ES for supported tasks; EGL and a GPU driver required |
 | Windows x64 and arm64 | Official library | Not available |
 
-On Linux, eight tasks offer the GPU with Google's 1.3.0 library: Face
+On Linux, nine tasks offer the GPU with Google's 1.3.0 library: Face
 Detector, Face Landmarker, Hand Landmarker, Gesture Recognizer, Pose
-Landmarker, Object Detector, Image Classifier and Image Segmenter. Image
-Embedder, Holistic Landmarker and Interactive Segmenter run on the CPU only
+Landmarker, Object Detector, Image Classifier, Image Embedder and Image
+Segmenter. Holistic Landmarker and Interactive Segmenter run on the CPU only
 there: their capability queries offer the CPU, and asking for the GPU throws
 `RuntimeUnavailableException` before the task is created. Linux's GPU was
 checked on Mesa's software renderer in CI, not on a physical GPU. On Android
