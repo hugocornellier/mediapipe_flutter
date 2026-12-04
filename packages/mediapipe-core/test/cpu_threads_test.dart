@@ -72,7 +72,7 @@ void main() {
     test('an app value is passed as is, on every system and profile', () {
       for (final system in ['android', 'ios', 'macos', 'linux', 'windows']) {
         for (final profile in CpuThreadProfile.values) {
-          for (final requested in [0, 1, 3, 64]) {
+          for (final requested in [-1, 0, 1, 3, 64]) {
             expect(
               defaultCpuNumThreads(
                 profile,
@@ -95,15 +95,15 @@ void main() {
   });
 
   group('cpuNumThreads', () {
-    test('null, zero and positive C ints are accepted', () {
-      for (final threads in [null, 0, 1, 4, 0x7fffffff]) {
+    test('null, -1, zero and positive C ints are accepted', () {
+      for (final threads in [null, -1, 0, 1, 4, 0x7fffffff]) {
         expect(() => checkCpuNumThreads(threads), returnsNormally);
         expect(_Options(cpuNumThreads: threads).cpuNumThreads, threads);
       }
     });
 
-    test('negative or too large counts throw when the options are made', () {
-      for (final threads in [-1, -8, 0x80000000]) {
+    test('counts below -1 or too large throw when the options are made', () {
+      for (final threads in [-2, -8, 0x80000000]) {
         expect(() => checkCpuNumThreads(threads), throwsArgumentError);
         expect(() => _Options(cpuNumThreads: threads), throwsArgumentError);
       }

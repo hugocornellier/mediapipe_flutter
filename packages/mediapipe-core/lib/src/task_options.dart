@@ -75,8 +75,8 @@ abstract base class TaskOptions {
   ///   default is one thread, the task's measured default: half the
   ///   processors, at most 4 for large models and 2 for small ones, and 0
   ///   for tasks more threads do not help (see `defaultCpuNumThreads`).
-  /// - 0: Google's runtime default, which is one thread on macOS, Linux and
-  ///   Windows.
+  /// - 0 or -1: Google's runtime default, which is one thread on macOS,
+  ///   Linux and Windows. Other negative counts throw.
   /// - A positive count is passed as it is.
   ///
   /// Ignored for [Delegate.gpu] and in browsers, whose runtime has no such

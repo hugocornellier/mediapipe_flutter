@@ -109,9 +109,11 @@ void main() {
         : 'GPU vision options are refused on this system',
   );
 
-  test('a negative count is refused before any native call', () {
+  test('-1 is sent as is; a count below -1 is refused before any native '
+      'call', () {
+    expect(_faceDetector(threads: -1), -1);
     expect(
-      () => FaceDetectorOptions(modelBytes: _model, cpuNumThreads: -1),
+      () => FaceDetectorOptions(modelBytes: _model, cpuNumThreads: -2),
       throwsArgumentError,
     );
   });

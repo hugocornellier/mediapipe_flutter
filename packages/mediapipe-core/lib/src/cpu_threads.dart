@@ -38,13 +38,17 @@ enum CpuThreadProfile {
 /// 1, so 0 means one thread there.
 const runtimePicksCpuThreads = {'android', 'ios'};
 
-/// Requires a null, zero or positive thread count that fits a C int.
+/// Requires a null, -1, zero or positive thread count that fits a C int.
+/// 0 and -1 both ask for Google's runtime default ("`<= 0` for the runtime
+/// default", `mediapipe/tasks/c/core/base_options.h:114-116`; -1 is
+/// `kDefaultNumThreads` in `inference_calculator_utils.cc:244-252` at
+/// MediaPipe v1.3.0) and measured the same on every system.
 void checkCpuNumThreads(int? threads) {
-  if (threads != null && (threads < 0 || threads > 0x7fffffff)) {
+  if (threads != null && (threads < -1 || threads > 0x7fffffff)) {
     throw ArgumentError.value(
       threads,
       'cpuNumThreads',
-      'Must be null, 0 or a positive C int',
+      'Must be null, -1, 0 or a positive C int',
     );
   }
 }

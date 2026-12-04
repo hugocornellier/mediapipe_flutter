@@ -182,6 +182,15 @@ void main() {
       );
       expect(four.cpuNumThreads, 4);
 
+      final runtimeDefault = arena<MpBaseOptions>().ref;
+      fillBaseOptions(
+        runtimeDefault,
+        arena,
+        modelPath: 'models/x.task',
+        cpuNumThreads: -1,
+      );
+      expect(runtimeDefault.cpuNumThreads, -1);
+
       final onGpu = arena<MpBaseOptions>().ref;
       fillBaseOptions(
         onGpu,
@@ -197,7 +206,7 @@ void main() {
           arena<MpBaseOptions>().ref,
           arena,
           modelPath: 'models/x.task',
-          cpuNumThreads: -1,
+          cpuNumThreads: -2,
         ),
         throwsArgumentError,
       );
@@ -216,7 +225,7 @@ void main() {
         ),
         reason: '$profile',
       );
-      for (final threads in [0, 1, 3, 64]) {
+      for (final threads in [-1, 0, 1, 3, 64]) {
         expect(
           nativeCpuNumThreads(_Options(cpuNumThreads: threads), profile),
           threads,

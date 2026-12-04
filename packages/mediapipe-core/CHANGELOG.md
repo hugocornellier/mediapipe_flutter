@@ -10,6 +10,10 @@
 - On macOS, Linux and Windows large models now round half the processors
   up, so a 3-core machine runs them on 2 threads instead of 1 (1.15-1.75x
   faster on a 3-core macOS runner, outputs unchanged).
+- `cpuNumThreads: -1` is accepted and sent as is: like 0 it asks for
+  Google's runtime default (`base_options.h`: "`<= 0` for the runtime
+  default"; -1 is MediaPipe's own `kDefaultNumThreads`), and it measured
+  the same as 0 on every system. Counts below -1 still throw.
 
 ## 0.6.0
 
