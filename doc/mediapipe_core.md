@@ -60,6 +60,29 @@ on every platform and in every family:
 `package:mediapipe_core/platform_interface.dart` holds what family packages
 and platform plugins need and apps do not.
 
+## CPU threads
+
+Every options class takes `cpuNumThreads`, MediaPipe's `cpu_num_threads`:
+"Number of CPU threads to use when `delegate` is `MP_DELEGATE_CPU` (or `<= 0`
+for the runtime default)" (`mediapipe/tasks/c/core/base_options.h`). That
+runtime default is half the cores, at least 1 and at most 4, on Android and
+iOS, and one thread on macOS, Linux and Windows
+(`GetCpuDefaultNumThreads()` in
+`mediapipe/calculators/tensor/inference_calculator_utils.cc`, MediaPipe
+v1.3.0).
+
+| `cpuNumThreads` | Android, iOS | macOS, Linux, Windows |
+| --- | --- | --- |
+| null (the default) | 0: Google's runtime picks | half the processors, rounded up, at most 4: Face Landmarker, Hand Landmarker, Gesture Recognizer, Pose Landmarker, Holistic Landmarker, Object Detector, Image Classifier, Image Segmenter, Text Embedder. Half, rounded down, at least 1 and at most 2: Face Detector, Image Embedder, Text Classifier, Audio Classifier. 0 for the tasks more threads do not help or that were not measured: Interactive Segmenter, Language Detector, Text Proofreader, Text Summarizer, Audio Transcriber, Text to Speech, Decision Maker, Universal Embedder |
+| 0 or -1 | Google's runtime default | Google's runtime default: one thread |
+| a positive count | sent as it is | sent as it is |
+
+More threads make no visible change to results: on the CI runners every
+measured task's outputs were bit identical at 0, 1, 2 and 4 threads; on some
+machines the landmark tasks and Object Detector move in the last bits. The
+count is ignored on the GPU and in browsers, whose runtime has no such
+option.
+
 ## Verified downloads and offline builds
 
 Every native runtime and model pin names a primary URL, optional published
