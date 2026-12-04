@@ -200,11 +200,14 @@ def c_api_references(output, target, env):
     pins = (core / "lib/src/native_assets/family_runtimes.dart").read_text()
     path = f"vision/{arch}/libmediapipe_tasks_vision.so"
     pinned = re.search(re.escape(f"'{path}',") + r"\s*'([0-9a-f]{64})'", pins)
-    version = re.search(r"const familyRuntimeVersion = '([^']+)';", pins)
-    if not pinned or not version:
+    # The bucket folder of the pinned archive: "1.3.0" for a release, but
+    # "20261203" for a nightly, whose familyRuntimeVersion is
+    # "1.3.0-nightly.20261203".
+    folder = re.search(r"'mediapipe_tasks_c/([^/']+)/mediapipe_tasks_c_", pins)
+    if not pinned or not folder:
         raise SystemExit(f"No pin for {path} in family_runtimes.dart")
     url = ("https://storage.googleapis.com/mediapipe-assets/prebuilts/"
-           f"mediapipe_tasks_c/{version.group(1)}/{path}")
+           f"mediapipe_tasks_c/{folder.group(1)}/{path}")
     destination = output / "c_api"
     work = destination / "work"
     if destination.exists():
