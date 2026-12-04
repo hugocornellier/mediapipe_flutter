@@ -1,11 +1,13 @@
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:mediapipe_vision/mediapipe_vision.dart';
 import 'package:test/test.dart';
 
 // The CPU thread default (null: half this machine's processors, at most the
 // task's cap) and the largest default any task asks for (4) give the results
-// of one thread. Three tasks are bit identical at any thread count on
+// of one thread. Four tasks are bit identical at any thread count on
 // MediaPipe 1.3.0; the landmark tasks and the Object Detector change in the
 // low bits with more than one thread, so they keep CPU tolerances of the
 // reference tests: object_detector_test's (boxes within 1 pixel, scores
@@ -97,7 +99,45 @@ List<_Value> _hands(
   for (final (i, w) in world.indexed) ..._world('world[$i]', w, t),
 ];
 
+/// A mask's size and the SHA-256 of its bytes: bit identical or not.
+List<_Value> _mask(String at, int width, int height, List<num> values) => [
+  ('$at.size', '${width}x$height', 0),
+  (
+    '$at.sha256',
+    sha256
+        .convert(
+          values is Float32List
+              ? values.buffer.asUint8List(
+                  values.offsetInBytes,
+                  values.lengthInBytes,
+                )
+              : Uint8List.fromList(values.cast<int>()),
+        )
+        .toString(),
+    0,
+  ),
+];
+
 final _cases = [
+  _Case('image_segmenter', exact: true, (threads) async {
+    final task = await ImageSegmenter.create(
+      ImageSegmenterOptions(
+        modelPath: 'models/deeplab_v3.tflite',
+        outputConfidenceMasks: true,
+        outputCategoryMask: true,
+        cpuNumThreads: threads,
+      ),
+    );
+    final result = await task.segment(VisionImage.fromFile(_cats));
+    await task.dispose();
+    return [
+      ('masks', result.confidenceMasks?.length, 0),
+      for (final (i, m) in (result.confidenceMasks ?? const []).indexed)
+        ..._mask('confidence[$i]', m.width, m.height, m.confidence),
+      if (result.categoryMask case final m?)
+        ..._mask('category', m.width, m.height, m.categories),
+    ];
+  }),
   _Case('image_classifier', exact: true, (threads) async {
     final task = await ImageClassifier.create(
       ImageClassifierOptions(

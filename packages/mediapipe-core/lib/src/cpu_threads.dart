@@ -6,11 +6,11 @@ library;
 /// matters on macOS, Linux and Windows only: on Android and iOS every task
 /// leaves the count to Google's runtime (see [defaultCpuNumThreads]).
 enum CpuThreadProfile {
-  /// Leave the count to Google's runtime (0). For tasks that gain nothing
-  /// from more threads (Image Segmenter, Decision Maker), tasks whose tiny
-  /// model gets slower with any (Language Detector), and tasks Google's
-  /// runtime already runs on several threads (Interactive Segmenter, where
-  /// one thread is 12-113% slower). Also for tasks not measured yet.
+  /// Leave the count to Google's runtime (0). For tasks whose runtime
+  /// ignores the count (Decision Maker), tasks whose tiny model gets slower
+  /// with more threads (Language Detector), and tasks Google's runtime
+  /// already runs on several threads (Interactive Segmenter, where one
+  /// thread is 12-113% slower). Also for tasks not measured yet.
   runtime(0),
 
   /// Small models whose gain stops at two threads and that get slower with
@@ -20,8 +20,9 @@ enum CpuThreadProfile {
   small(2),
 
   /// Vision and embedding models that gain up to four threads: 1.14-1.85x
-  /// faster than one thread at two threads, up to 3.1x at four. Half the
-  /// processors rounded up, so a 3-core machine gets two.
+  /// faster than one thread at two threads, up to 3.1x at four (Image
+  /// Segmenter 1.05-1.33x and 1.04-1.52x). Half the processors rounded up,
+  /// so a 3-core machine gets two.
   large(4);
 
   const CpuThreadProfile(this.cap);

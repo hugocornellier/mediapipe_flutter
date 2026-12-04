@@ -6,6 +6,10 @@
   Landmarker, Hand Landmarker, Gesture Recognizer, Pose Landmarker,
   Holistic Landmarker, Object Detector and Image Classifier now run on 2
   threads instead of 1.
+- Image Segmenter now runs on half the processors, at most 4 threads, on
+  macOS, Linux and Windows when `cpuNumThreads` is null, instead of Google's
+  one thread: 1.05-1.33x faster at 2 threads and 1.04-1.52x at 4 on the CI
+  runners, with masks bit identical to one thread's.
 
 ## 0.6.0
 

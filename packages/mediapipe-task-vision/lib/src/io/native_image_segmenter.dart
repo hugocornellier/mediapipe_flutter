@@ -24,7 +24,7 @@ final class NativeImageSegmenter
         native.ref.base_options,
         options,
         officialGpu: true,
-        threads: CpuThreadProfile.runtime,
+        threads: CpuThreadProfile.large,
       );
       native.ref
         ..running_mode = nativeRunningMode(options.runningMode)
