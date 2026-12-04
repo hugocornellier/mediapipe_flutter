@@ -30,3 +30,4 @@ def package_name(folder):
     """The pubspec name of `packages/<folder>`, such as `mediapipe_vision`."""
     text = (PACKAGES / folder / 'pubspec.yaml').read_text(encoding='utf-8')
     return re.search(r'^name: (\S+)$', text, re.M).group(1)
+# copybara probe: a google3-owned change for the report
