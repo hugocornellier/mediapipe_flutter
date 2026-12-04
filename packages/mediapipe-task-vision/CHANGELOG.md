@@ -1,3 +1,9 @@
+## Unreleased
+
+- Holistic Landmarker offers the GPU on macOS (Metal), with face
+  blendshapes, as Google's 1.3.0 library runs it there. It stays on the CPU
+  on iPhones, Android and Linux.
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together, so this package now
