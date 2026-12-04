@@ -1,3 +1,12 @@
+## 0.6.1
+
+- Browsers move from Google's npm 1.2.3 web runtime to its npm 1.3.0
+  (`@mediapipe/tasks-*` 1.3.0, December 3, 2026), the release the other
+  platforms run since 0.6.0, pinned by npm integrity and SHA-384 as before.
+  From 1.3.0, Google's web runtime refuses a WebGL renderer it reads as
+  software (`llvmpipe`, `softpipe`: "GPU emulation detected"); in Firefox on
+  such a renderer its CPU tasks abort too.
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together. Each family's hook

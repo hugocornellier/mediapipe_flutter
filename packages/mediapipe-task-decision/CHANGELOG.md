@@ -1,3 +1,9 @@
+## 0.6.1
+
+- Browsers move from Google's npm 1.2.3 web runtime to its npm 1.3.0
+  (`@mediapipe/tasks-decision` 1.3.0), the release the other platforms run
+  since 0.6.0.
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together, so this package now

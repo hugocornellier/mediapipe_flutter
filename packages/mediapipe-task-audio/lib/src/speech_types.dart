@@ -64,7 +64,7 @@ final class AudioTranscriberOptions extends TaskOptions {
   /// Python documents as turning the disk cache off; Parakeet wrote no cache
   /// with it on a Mac, on the CPU or the GPU, but Google's Text to Speech
   /// does with Kokoro, so pass `':nocache'`, as Google's guides say, to be
-  /// sure caching is off. Browsers ignore it: Google's 1.2.3 browser runtime
+  /// sure caching is off. Browsers ignore it: Google's 1.3.0 browser runtime
   /// has no cache directory option.
   final String? cacheDirectory;
 }

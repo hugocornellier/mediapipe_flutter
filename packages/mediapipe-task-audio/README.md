@@ -14,9 +14,9 @@ timings) run on 64-bit Android, iOS, macOS, Linux, Windows and the web; see
 ## Platforms
 
 The task runs Google's runtime on each platform, on the CPU: its MediaPipe
-1.2.3 audio library on Android 9+, iOS 15+, macOS 14+ arm64, Linux x64,
+1.3.0 audio library on Android 9+, iOS 15+, macOS 14+ arm64, Linux x64,
 Linux arm64, Windows x64 and Windows arm64, which this package's hook bundles,
-and `@mediapipe/tasks-audio` 1.2.3 in browsers. The library is built for macOS
+and `@mediapipe/tasks-audio` 1.3.0 in browsers. The library is built for macOS
 14 and tested on macOS 15.
 
 No platform needs a setting. See
@@ -204,7 +204,7 @@ Future<void> listen(Stream<Float32List> blocks) async {
 ## Speech
 
 `AudioTranscriber` turns speech into text and `TextToSpeech` turns text into
-speech, on Google's 1.2.3 native library and, in browsers, on its 1.2.3
+speech, on Google's 1.3.0 native library and, in browsers, on its 1.3.0
 JavaScript runtime in a web worker. 32-bit Android cannot hold their models:
 there `create` throws a `RuntimeUnavailableException`, and
 `queryAudioTranscriberCapabilities()` and `queryTextToSpeechCapabilities()` say
