@@ -6,8 +6,7 @@ import 'package:mediapipe_vision/mediapipe_vision.dart';
 
 import 'support/sdk_frames.dart';
 
-/// As in sdk_detection_tasks_test.dart: `skip` runs CPU only, where the
-/// simulator aborts in Google's Metal preprocessing.
+/// As in sdk_detection_tasks_test.dart: `skip` runs CPU only.
 const _gpu = String.fromEnvironment('SDK_GPU', defaultValue: 'optional');
 
 /// Every Face Detector model the gallery's menu offers downloads from

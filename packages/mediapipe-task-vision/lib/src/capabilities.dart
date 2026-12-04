@@ -5,14 +5,6 @@ import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/platform_interface.dart';
 import 'vision_task_backend.dart';
 
-/// Why the iOS Simulator offers the CPU only: Google's MediaPipe aborts the
-/// app there as soon as a GPU task processes an image, which no caller can
-/// catch.
-/// Devices keep the GPU.
-const _simulatorGpuGap =
-    "Google's MediaPipe aborts the app on the iOS Simulator's GPU (Metal) path; "
-    'use the CPU delegate on the simulator. iPhones and iPads run the GPU.';
-
 /// Why an Android emulator offers the CPU only: it renders OpenGL ES in
 /// software (SwiftShader). With its default renderer
 /// (`-gpu swiftshader_indirect`, OpenGL ES 3.0) Google's GPU inference fails,
@@ -45,7 +37,7 @@ Future<TaskCapabilities> queryFaceLandmarkerCapabilities() async =>
 
 /// Face Landmarker: CPU on Google's vision library on Android, iOS, macOS,
 /// Linux and Windows, and the registered web adapter; GPU everywhere but
-/// Windows and the iOS Simulator.
+/// Windows.
 TaskCapabilities faceLandmarkerCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
       platform,
@@ -155,9 +147,12 @@ TaskCapabilities holisticLandmarkerCapabilitiesForPlatform(
 /// [androidGpuGap] withdraws the Android GPU and is the reason an Android
 /// device reports, except on an emulator, which loses the GPU for every task
 /// ([_emulatorGpuGap]); an [iosGpuGap] withdraws an iPhone's GPU the same
-/// way, and the iOS Simulator always loses the GPU ([_simulatorGpuGap]). An
-/// iPhone's GPU is offered, and was tested on an iPhone 15 Pro (iOS 27) with
-/// Google's 1.2.2 library.
+/// way. An iPhone's GPU is offered, and was tested on an iPhone 15 Pro (iOS
+/// 27) with Google's 1.2.2 library. The iOS Simulator offers the same GPU:
+/// it runs on an Apple silicon Mac, whose Metal GPU Google's 1.3.0 simulator
+/// library uses, with the macOS library's Metal results (iOS 26.4, December
+/// 3, 2026). The abort the package recorded there from October 2026 on, in
+/// Google's Metal image conversion, does not happen with 1.3.0.
 TaskCapabilities _visionTaskCapabilities(
   TaskPlatform platform,
   String name, {
@@ -191,7 +186,7 @@ TaskCapabilities _visionTaskCapabilities(
         if (linuxGpu) 'linux/x64': null,
         if (linuxGpu) 'linux/arm64': null,
         if (macosGpu) 'macos/arm64': '14.0',
-        if (!platform.simulator && iosGpuGap == null) 'ios/arm64': '15.0',
+        if (iosGpuGap == null) 'ios/arm64': '15.0',
         if (androidGap == null) 'android/arm64': null,
         if (webAdapter) 'web/unknown': null,
       },
@@ -204,7 +199,6 @@ TaskCapabilities _visionTaskCapabilities(
       Delegate.gpu:
           (platform.target == 'android/arm' ? _arm32GpuGap : null) ??
           (platform.operatingSystem == 'android' ? androidGap : null) ??
-          (platform.simulator ? _simulatorGpuGap : null) ??
           (platform.operatingSystem == 'ios' ? iosGpuGap : null) ??
           [
             '$name GPU requires ${_either([if (linuxGpu) 'Linux x64 or arm64', if (macosGpu) 'macOS arm64', if (iosGpuGap == null) 'iOS', if (androidGpuGap == null) 'Android', 'the web adapter'])}.',

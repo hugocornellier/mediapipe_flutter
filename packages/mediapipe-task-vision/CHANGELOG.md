@@ -1,3 +1,10 @@
+## Unreleased
+
+- The iOS Simulator offers the GPU (Metal) for the nine vision tasks an
+  iPhone runs on the GPU. Google's 1.3.0 simulator library runs them on the
+  Mac's GPU with the macOS library's Metal results; the abort this package
+  recorded there with earlier libraries does not happen with 1.3.0.
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together, so this package now

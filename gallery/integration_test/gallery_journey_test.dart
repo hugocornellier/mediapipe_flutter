@@ -33,8 +33,8 @@ import 'support/delegate_control.dart';
 import 'support/no_camera.dart';
 
 /// GPU coverage follows the SDK suites: 'required' on physical phones fails a
-/// GPU refusal, 'skip' on emulators and simulators never tries GPU, and the
-/// default 'optional' tries it and keeps to CPU after the first refusal.
+/// GPU refusal, 'skip' on emulators never tries GPU, and the default
+/// 'optional' tries it and keeps to CPU after the first refusal.
 const _gpu = String.fromEnvironment('SDK_GPU', defaultValue: 'optional');
 const _gpuSkipTasks = String.fromEnvironment('SDK_GPU_SKIP_TASKS');
 

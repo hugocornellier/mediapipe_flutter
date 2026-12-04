@@ -455,9 +455,9 @@ void main() {
     );
   });
 
-  test('the iOS Simulator offers the CPU only', () {
-    // Google's iOS SDK aborts the app on the simulator's Metal path, so every
-    // task that runs GPU on an iPhone offers only the CPU there.
+  test('the iOS Simulator offers the GPU an iPhone does', () {
+    // Google's 1.3.0 simulator library runs Metal on the Mac's GPU, so every
+    // task that runs GPU on an iPhone offers it on the simulator too.
     const device = TaskPlatform(
       operatingSystem: 'ios',
       architecture: 'arm64',
@@ -482,13 +482,10 @@ void main() {
         Delegate.cpu,
         Delegate.gpu,
       }, reason: task);
-      final capabilities = table(simulator);
-      expect(capabilities.supportedDelegates, {Delegate.cpu}, reason: task);
-      expect(
-        capabilities.unavailableReasons[Delegate.gpu],
-        contains("iOS Simulator's GPU"),
-        reason: task,
-      );
+      expect(table(simulator).supportedDelegates, {
+        Delegate.cpu,
+        Delegate.gpu,
+      }, reason: task);
     }
   });
 
@@ -510,7 +507,7 @@ void main() {
       Delegate.cpu,
       Delegate.gpu,
     });
-    // The simulator keeps reporting its own, wider gap.
+    // The simulator reports the same gap.
     expect(
       holisticLandmarkerCapabilitiesForPlatform(
         const TaskPlatform(
@@ -520,7 +517,7 @@ void main() {
           simulator: true,
         ),
       ).unavailableReasons[Delegate.gpu],
-      contains("iOS Simulator's GPU"),
+      contains('face blendshapes model'),
     );
   });
 }

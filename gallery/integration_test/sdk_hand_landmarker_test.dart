@@ -22,13 +22,13 @@ import 'support/device_log.dart';
 
 /// `required` fails when the SDK refuses the GPU, as on a phone; `optional`
 /// records a refusal at creation; `skip` runs CPU only.
-/// The iOS simulator needs `skip`: Google's iOS SDK aborts in its Metal
-/// image-to-tensor conversion there (a failed check in
-/// DrishtiMetalHelper copyCVMetalTextureWithGpuBuffer), a native crash no test
-/// can record. So does the Android emulator: its SwiftShader GL accepts a GPU
-/// task, then TFLite's GL delegate fails on the first frame
-/// (GL_INVALID_ENUM from glGetBufferParameteri64v). GPU is a phone check on
-/// both, as it is for Face Landmarker.
+/// The iOS simulator runs the GPU on the Mac's Metal since Google's 1.3.0
+/// library; before it, Google's library aborted there in its Metal
+/// image-to-tensor conversion (a failed check in DrishtiMetalHelper
+/// copyCVMetalTextureWithGpuBuffer). The Android emulator needs `skip`: its
+/// SwiftShader GL accepts a GPU task, then TFLite's GL delegate fails on the
+/// first frame (GL_INVALID_ENUM from glGetBufferParameteri64v). GPU is a
+/// phone check there, as it is for Face Landmarker.
 const _gpu = String.fromEnvironment('SDK_GPU', defaultValue: 'optional');
 
 /// Google's official CPU landmarks for `thumb_up.jpg`, from the vision
