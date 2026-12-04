@@ -106,10 +106,11 @@ void main() {
     );
   });
 
-  test('macOS offers Metal again on 1.3.0, but not Holistic or MagicTouch', () {
+  test('macOS offers Metal again on 1.3.0, but not MagicTouch', () {
     // Google's 1.1.1 to 1.2.3 libraries gave wrong Metal results; 1.3.0
     // matches Google's own GPU output again, so every task that ran on Metal
-    // offers it. Holistic and MagicTouch keep their own reasons.
+    // offers it, and Holistic, whose blendshapes model opens on Metal since
+    // 1.3.0. MagicTouch keeps its own reason.
     const mac = TaskPlatform(
       operatingSystem: 'macos',
       architecture: 'arm64',
@@ -125,15 +126,10 @@ void main() {
       imageEmbedderCapabilitiesForPlatform,
       imageSegmenterCapabilitiesForPlatform,
       objectDetectorCapabilitiesForPlatform,
+      holisticLandmarkerCapabilitiesForPlatform,
     ]) {
       expect(claim(mac).supportedDelegates, {Delegate.cpu, Delegate.gpu});
     }
-    expect(
-      holisticLandmarkerCapabilitiesForPlatform(
-        mac,
-      ).unavailableReasons[Delegate.gpu],
-      contains('face blendshapes model'),
-    );
     expect(
       interactiveSegmenterCapabilitiesForPlatform(mac).supportedDelegates,
       {Delegate.cpu},
@@ -277,7 +273,7 @@ void main() {
       architecture: 'arm64',
       version: '15.0',
     );
-    // macOS runs every task but Holistic on Metal.
+    // macOS runs every task on Metal.
     for (final (claim, onLinux) in [
       // Google's 1.3.0 Linux library gives LiteRT the OpenGL buffers their
       // hand detector and pose landmarks model need.
@@ -288,7 +284,7 @@ void main() {
       (imageSegmenterCapabilitiesForPlatform, true),
       // Google's Linux runtime aborts the embedder on GPU.
       (imageEmbedderCapabilitiesForPlatform, false),
-      // Neither runtime opens Holistic's blendshapes model on GPU.
+      // Linux's runtime does not open Holistic's blendshapes model on GPU.
       (holisticLandmarkerCapabilitiesForPlatform, false),
       // Face Detector's GPU inference runs on LiteRT too, as theirs does.
       (faceDetectorCapabilitiesForPlatform, true),
@@ -296,10 +292,7 @@ void main() {
     ]) {
       expect(claim(linux).supportedDelegates.contains(Delegate.gpu), onLinux);
       expect(claim(windows).supportedDelegates, isNot(contains(Delegate.gpu)));
-      expect(
-        claim(macos).supportedDelegates.contains(Delegate.gpu),
-        claim != holisticLandmarkerCapabilitiesForPlatform,
-      );
+      expect(claim(macos).supportedDelegates.contains(Delegate.gpu), isTrue);
     }
     expect(
       holisticLandmarkerCapabilitiesForPlatform(

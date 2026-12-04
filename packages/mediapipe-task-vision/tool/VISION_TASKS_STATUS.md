@@ -36,7 +36,7 @@ have no home in `tool/coverage/matrix.json` yet, so they are kept by hand.
 | Hand Landmarker | WebGL | Metal | GPU [l] | Metal [h] | GL ES [k] | CPU |
 | Pose Landmarker | WebGL | Metal | GPU [l] | Metal [h] | GL ES [k] | CPU |
 | Gesture Recognizer | WebGL | Metal | GPU [l] | Metal [h] | GL ES [k] | CPU |
-| Holistic Landmarker | WebGL | CPU [e] | CPU [e] | CPU [e] | CPU [e] | CPU |
+| Holistic Landmarker | WebGL | CPU [e] | CPU [e] | Metal [e] | CPU [e] | CPU |
 | Object Detector | WebGL | Metal | GPU | Metal [h] | GL ES | CPU |
 | Image Classifier | WebGL | Metal | GPU | Metal [h] | GL ES | CPU |
 | Image Embedder | WebGL | Metal | GPU | Metal [h] | CPU [f] | CPU |
@@ -113,8 +113,15 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   initialize the mask upsampler); on an M4 Max they overlap the CPU's at
   IoU 0.968 (IMAGE mode) and 0.961 (VIDEO mode), as Google's 1.3.0 wheel's
   do (0.968).
-- [e] Neither desktop runtime nor Google's iOS library opens
-  Holistic's face blendshapes model on the GPU delegate.
+- [e] Google's Linux runtime and iOS library are not known to open
+  Holistic's face blendshapes model on the GPU delegate. Google's 1.3.0
+  macOS library opens it on Metal (its 1.1 and 1.2 libraries, and the
+  1.1.0rc20260925 reference wheel, failed in the blendshapes
+  InferenceCalculator, inference_calculator_metal.cc:286), with Google's
+  1.3.0 wheel's Metal results; it is about twice as slow as the CPU on an M4
+  Max (22 to 37 ms against 10 to 15 ms). The macOS reference comparison
+  (tool/test_macos_references.py) does not cover Holistic's GPU yet: the
+  reference wheel pin cannot run it.
 - [f] Google's Linux runtime aborts the Image Embedder on OpenGL ES.
 - [g] The stroke segmenter's GPU path fails on macOS and
   aborts on Linux.

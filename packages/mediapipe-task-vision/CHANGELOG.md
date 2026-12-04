@@ -8,6 +8,9 @@
   Google's 1.3.0 library does. The package refused them there because
   Google's earlier libraries failed to initialize the mask upsampler on
   Metal. Linux's GPU still refuses them.
+- Holistic Landmarker offers the GPU on macOS (Metal), with face
+  blendshapes, as Google's 1.3.0 library runs it there. It stays on the CPU
+  on iPhones, Android and Linux.
 
 ## 0.6.0
 

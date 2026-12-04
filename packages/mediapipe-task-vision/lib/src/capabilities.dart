@@ -117,16 +117,19 @@ Future<TaskCapabilities> queryHolisticLandmarkerCapabilities() async =>
     holisticLandmarkerCapabilitiesForPlatform(await currentTaskPlatform());
 
 /// Holistic Landmarker runs on the CPU where Face Landmarker does; its GPU
-/// runs in browsers only, since Google's libraries cannot open its face
-/// blendshapes model on a desktop, iPhone or Android GPU.
+/// runs in browsers and on macOS (Metal). Google's 1.3.0 library opens its
+/// face blendshapes model on Metal, and gives Google's 1.3.0 wheel's Metal
+/// results; its earlier libraries could not (December 3, 2026). Linux,
+/// iPhone and Android libraries are not known to open it on their GPUs.
 TaskCapabilities holisticLandmarkerCapabilitiesForPlatform(
   TaskPlatform platform,
 ) => _visionTaskCapabilities(
   platform,
   'HolisticLandmarker',
   webAdapter: holisticLandmarkerBackendFactory != null,
+  macosGpu: true,
   desktopGpuGap:
-      'Google\'s desktop runtimes cannot open its face blendshapes model on '
+      'Google\'s Linux runtime cannot open its face blendshapes model on '
       'GPU.',
   iosGpuGap:
       'Google\'s iOS library cannot open its face blendshapes model on the '
