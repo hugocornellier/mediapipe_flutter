@@ -15,9 +15,10 @@ Follow either of the two links above to access the appropriate CLA and instructi
 
 ## Contributing code
 
-MediaPipe team members will be assigned to review your pull requests. Once the
-pull requests are approved and pass continuous integration checks, we will
-merge them.
+MediaPipe team members will be assigned to review your pull requests. Once a
+pull request is approved and passes continuous integration checks, it lands as
+described in [Where a change lands](#where-a-change-lands-google3-and-github):
+merged here, or imported into Google's repository and exported back.
 
 Open issues and pull requests in this repository. Describe the problem, the
 resulting behavior, and relevant validation. Keep runtime updates and new task
@@ -29,6 +30,45 @@ Run the checks relevant to the affected package and document any native SDK or
 device requirements that prevent validation.
 
 See [README.md](README.md) for the current development scope.
+
+## Where a change lands: google3 and GitHub
+
+Since 0.6.0 the packages are developed in Google's internal repository
+(google3), and [Copybara](https://github.com/google/copybara) exports them to
+this repository. Each file has one home:
+
+| Files | Home | How a change lands |
+| --- | --- | --- |
+| Everything under `packages/`, except the files below | google3 | Imported into google3, then exported here |
+| Each package's `NOTICE`, and core's `third_party/NOTICE` and `third_party/README.md` | GitHub | Merged here |
+| Everything outside `packages/`: `.github/`, `doc/`, `gallery/`, `samples/`, `tool/`, the root `README.md` and this file | GitHub | Merged here |
+
+What that means for a pull request:
+
+- **Only GitHub files.** It is reviewed and merged here as before.
+- **Any file under `packages/` that google3 owns.** Open the pull request here
+  as usual: CI runs on it and the review happens here. It is not merged on
+  GitHub, since the next export would overwrite the change. Once approved, a
+  maintainer imports it into google3 with a
+  `COPYBARA_INTEGRATE_REVIEW=<pull request URL> from <owner>:<branch> <head sha>`
+  line in the change's description. The export then brings the package files
+  and the pull request's GitHub files in one commit and closes the pull
+  request as merged.
+- **Both.** Keep them in one pull request. The package half and the CI,
+  gallery, tool or doc half that depends on it must land in the same commit,
+  or `main` runs one half's checks against the other half's packages and
+  fails until both are in.
+
+Maintainers working in google3 follow the same rule: a CL that changes
+behaviour the gallery, `tool/` or the workflows check (a new delegate, a
+changed default, a README that the root `README.md` mirrors) gets a GitHub
+pull request with the matching files first, green on CI, and the CL carries
+its `COPYBARA_INTEGRATE_REVIEW` line.
+
+Releases follow the export: the version and changelogs in `packages/` change
+in google3, and the release is created on the export commit that brings them,
+so the release workflow ([Versions and releases](#versions-and-releases)) finds
+no version to set and commits nothing under `packages/`.
 
 ## Before opening a pull request
 
