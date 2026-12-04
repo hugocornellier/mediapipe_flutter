@@ -59,6 +59,11 @@ What that means for a pull request:
   or `main` runs one half's checks against the other half's packages and
   fails until both are in.
 
+The "google3-owned files" check on each pull request
+(`.github/workflows/google3-paths.yaml`, `tool/ci/google3_paths.py`) lists the
+changed files on each side and gives the pull request's
+`COPYBARA_INTEGRATE_REVIEW` line. It only reports and never fails.
+
 Maintainers working in google3 follow the same rule: a CL that changes
 behaviour the gallery, `tool/` or the workflows check (a new delegate, a
 changed default, a README that the root `README.md` mirrors) gets a GitHub

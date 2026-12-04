@@ -1,0 +1,36 @@
+name: google3-owned files
+
+# Lists which of a pull request's changed files google3 owns (exported here by
+# Copybara) and which live only on GitHub, and gives the
+# COPYBARA_INTEGRATE_REVIEW line that imports the pull request as one change
+# (tool/ci/google3_paths.py, CONTRIBUTING.md "Where a change lands"). It only
+# reports: it passes whatever the pull request changes.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  paths:
+    name: Report google3-owned and GitHub-only files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # The pull request's merge commit and its first parent, the base it
+      # merges into.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+      - name: Test the path split
+        run: python3 -B -m unittest tool/ci/test_google3_paths.py
+      # Branch names come from the contributor, so they reach the script
+      # through the environment, never the shell command.
+      - name: Report
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_FROM: ${{ github.event.pull_request.head.label }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          python3 -B tool/ci/google3_paths.py --base HEAD^1 --head HEAD
+          --pr-url "$PR_URL" --pr-from "$PR_FROM" --pr-head "$PR_HEAD"
