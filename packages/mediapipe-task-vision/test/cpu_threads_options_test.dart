@@ -19,8 +19,11 @@ import 'package:test/test.dart';
 // value otherwise, and 0 on the GPU.
 final _model = Uint8List.fromList([1, 2, 3]);
 
-int _policy(CpuThreadProfile profile) =>
-    defaultCpuNumThreads(profile, processors: Platform.numberOfProcessors);
+int _policy(CpuThreadProfile profile) => defaultCpuNumThreads(
+  profile,
+  processors: Platform.numberOfProcessors,
+  operatingSystem: Platform.operatingSystem,
+);
 
 int _faceDetector({int? threads, Delegate delegate = Delegate.cpu}) =>
     using((arena) {
@@ -69,14 +72,21 @@ int _holisticLandmarker({int? threads}) => using((arena) {
 
 void main() {
   test('null sends the task profile of this machine '
-      '(${Platform.numberOfProcessors} processors)', () {
+      '(${Platform.operatingSystem}, '
+      '${Platform.numberOfProcessors} processors)', () {
     expect(_faceDetector(), _policy(CpuThreadProfile.small));
     expect(_handLandmarker(), _policy(CpuThreadProfile.large));
     expect(_gestureRecognizer(), _policy(CpuThreadProfile.large));
     expect(_holisticLandmarker(), _policy(CpuThreadProfile.large));
-    // Never more than the cap, never fewer than one.
-    expect(_faceDetector(), inInclusiveRange(1, 2));
-    expect(_handLandmarker(), inInclusiveRange(1, 4));
+    if (Platform.isAndroid || Platform.isIOS) {
+      // Google's runtime picks: half the cores, 1 to 4.
+      expect(_faceDetector(), 0);
+      expect(_handLandmarker(), 0);
+    } else {
+      // Never more than the cap, never fewer than one.
+      expect(_faceDetector(), inInclusiveRange(1, 2));
+      expect(_handLandmarker(), inInclusiveRange(1, 4));
+    }
   });
 
   test('an app value is sent as is', () {

@@ -36,7 +36,7 @@ function MediaPipeCategory decodeCategory(Map<Object?, Object?> json)
 function Classifications decodeClassifications(Map<Object?, Object?> json)
 function Embedding decodeEmbedding(Map<Object?, Object?> json)
 function String? decodeLabel(Object? value)
-function int defaultCpuNumThreads(CpuThreadProfile profile, {required int processors, int? requested})
+function int defaultCpuNumThreads(CpuThreadProfile profile, {required int processors, required String operatingSystem, int? requested})
 function bool hasHardwareWebGpu(TaskPlatform platform)
 function void holdModelBytes(TaskOptions options, Uint8List bytes)
 getter String get largeModelNeeds64Bit
@@ -54,6 +54,7 @@ function void requireDelegate(TaskCapabilities capabilities, Delegate delegate)
 function Future<ModelSource> resolvePinnedModel(DownloadAsset model, {String? family, Map<String, DownloadAsset> registry = const {}})
 function Future<void> resolveTaskModel(TaskOptions options)
 function void runJniOnLoad(Pointer<NativeType> symbol)
+getter Set<String> get runtimePicksCpuThreads
 function MediaPipeException taskException(Object error)
 getter Future<String?> Function()? get taskPlatformGpuReader
 setter set taskPlatformGpuReader(Future<String?> Function()? value)

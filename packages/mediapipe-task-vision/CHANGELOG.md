@@ -1,3 +1,12 @@
+## 0.6.1
+
+- On Android and iOS every task now leaves the CPU thread count to Google's
+  runtime when `cpuNumThreads` is null (half the cores, 1 to 4), with
+  `mediapipe_core` 0.6.1. On a 3-core macOS, Linux or Windows machine Face
+  Landmarker, Hand Landmarker, Gesture Recognizer, Pose Landmarker,
+  Holistic Landmarker, Object Detector and Image Classifier now run on 2
+  threads instead of 1.
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together, so this package now

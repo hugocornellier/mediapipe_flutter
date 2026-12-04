@@ -283,14 +283,15 @@ void fillBaseOptions(
 
 /// The `cpu_num_threads` a task built from [options] sends Google:
 /// [TaskOptions.cpuNumThreads] when the app set it, otherwise the task's
-/// [profile] default for this machine's processors; 0 on the GPU, which
-/// ignores it.
+/// [profile] default for this system and its processors (0 on Android and
+/// iOS, see [defaultCpuNumThreads]); 0 on the GPU, which ignores it.
 int nativeCpuNumThreads(TaskOptions options, CpuThreadProfile profile) =>
     options.delegate == Delegate.gpu
     ? 0
     : defaultCpuNumThreads(
         profile,
         processors: Platform.numberOfProcessors,
+        operatingSystem: Platform.operatingSystem,
         requested: options.cpuNumThreads,
       );
 

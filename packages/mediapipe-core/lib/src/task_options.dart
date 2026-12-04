@@ -65,11 +65,22 @@ abstract base class TaskOptions {
   final Delegate delegate;
 
   /// The CPU threads Google's runtime runs the model on when [delegate] is
-  /// [Delegate.cpu]: MediaPipe 1.3.0's `cpu_num_threads`. Null picks the
-  /// task's measured default (see `defaultCpuNumThreads`); 0 leaves the
-  /// choice to Google's runtime, which runs most tasks on one thread; a
-  /// positive count is passed as it is. Ignored for [Delegate.gpu] and in
-  /// browsers, whose runtime has no such option.
+  /// [Delegate.cpu]: MediaPipe 1.3.0's `cpu_num_threads` ("`<= 0` for the
+  /// runtime default", Google's `mediapipe/tasks/c/core/base_options.h`).
+  ///
+  /// - Null, the default: on Android and iOS 0, so Google's runtime picks
+  ///   half the cores, at least 1 and at most 4
+  ///   (`mediapipe/calculators/tensor/inference_calculator_utils.cc:224-234`
+  ///   at MediaPipe v1.3.0). On macOS, Linux and Windows, where that runtime
+  ///   default is one thread, the task's measured default: half the
+  ///   processors, at most 4 for large models and 2 for small ones, and 0
+  ///   for tasks more threads do not help (see `defaultCpuNumThreads`).
+  /// - 0: Google's runtime default, which is one thread on macOS, Linux and
+  ///   Windows.
+  /// - A positive count is passed as it is.
+  ///
+  /// Ignored for [Delegate.gpu] and in browsers, whose runtime has no such
+  /// option.
   final int? cpuNumThreads;
 
   final String _family;

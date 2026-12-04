@@ -1,3 +1,9 @@
+## 0.6.1
+
+- On Android and iOS Audio Classifier now leaves the CPU thread count to
+  Google's runtime when `cpuNumThreads` is null (half the cores, 1 to 4),
+  with `mediapipe_core` 0.6.1.
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together, so this package now

@@ -1,3 +1,16 @@
+## 0.6.1
+
+- On Android and iOS a null `cpuNumThreads` now sends 0, so Google's
+  runtime picks the count itself: half the cores, at least 1 and at most 4
+  (`GetCpuDefaultNumThreads()`, `inference_calculator_utils.cc:224-234` at
+  MediaPipe v1.3.0). 0.6.0's own default capped small models at 2 threads
+  there, which made Text Classifier up to 1.69x and Face Detector up to
+  1.28x slower than Google's default on phones. macOS, Linux and Windows,
+  where Google's default is one thread, keep the package's default.
+- On macOS, Linux and Windows large models now round half the processors
+  up, so a 3-core machine runs them on 2 threads instead of 1 (1.15-1.75x
+  faster on a 3-core macOS runner, outputs unchanged).
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together. Each family's hook

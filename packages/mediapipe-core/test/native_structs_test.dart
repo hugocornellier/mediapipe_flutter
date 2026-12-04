@@ -2,14 +2,31 @@
 library;
 
 import 'dart:ffi';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/native_structs.dart';
 import 'package:mediapipe_core/platform_interface.dart'
-    show ClassifierSettings, mpAppId, mpAppVersion, mpHostSystem, mpHostVersion;
+    show
+        ClassifierSettings,
+        CpuThreadProfile,
+        defaultCpuNumThreads,
+        mpAppId,
+        mpAppVersion,
+        mpHostSystem,
+        mpHostVersion;
 import 'package:test/test.dart';
+
+final class _Options extends TaskOptions {
+  _Options({super.cpuNumThreads, super.delegate})
+    : super(
+        modelPath: 'models/x.task',
+        family: 'mediapipe_test',
+        registry: const {},
+      );
+}
 
 void main() {
   group('checkNativeStatus', () {
@@ -185,6 +202,34 @@ void main() {
         throwsArgumentError,
       );
     });
+  });
+
+  test('nativeCpuNumThreads sends this system\'s default when unset, the '
+      'app value when set, and 0 on the GPU', () {
+    for (final profile in CpuThreadProfile.values) {
+      expect(
+        nativeCpuNumThreads(_Options(), profile),
+        defaultCpuNumThreads(
+          profile,
+          processors: Platform.numberOfProcessors,
+          operatingSystem: Platform.operatingSystem,
+        ),
+        reason: '$profile',
+      );
+      for (final threads in [0, 1, 3, 64]) {
+        expect(
+          nativeCpuNumThreads(_Options(cpuNumThreads: threads), profile),
+          threads,
+        );
+        expect(
+          nativeCpuNumThreads(
+            _Options(cpuNumThreads: threads, delegate: Delegate.gpu),
+            profile,
+          ),
+          0,
+        );
+      }
+    }
   });
 
   test('mpHostVersion names the OS, Dart and Flutter like a user agent', () {
