@@ -113,7 +113,12 @@ jobs:
             # start on a fresh install.
             keep=
             case $test in decision_maker_test|retrieval_test|speech_test) keep=--no-uninstall ;; esac
-            bash tool/test_ios_simulator_suite.sh "$DEVICE" "$limit" "$test" --dart-define=SDK_GPU=skip $keep
+            # Google's 1.3.0 simulator library runs the vision tasks on the
+            # Mac's Metal GPU, so the vision suites must open the GPU wherever
+            # the package offers it, as on a phone. The rest stay on the CPU.
+            gpu=skip
+            case $test in sdk_*_landmarker_test|sdk_landmark_tasks_test|sdk_detection_tasks_test|task_models_test|sdk_embedder_test|sdk_segmenter_test|sdk_interactive_segmenter_test) gpu=required ;; esac
+            bash tool/test_ios_simulator_suite.sh "$DEVICE" "$limit" "$test" --dart-define=SDK_GPU=$gpu $keep
           done
       - name: Record ios CPU task coverage (ios-sdk-simulator)
         if: always()
