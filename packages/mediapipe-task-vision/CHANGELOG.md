@@ -4,6 +4,10 @@
   iPhone runs on the GPU. Google's 1.3.0 simulator library runs them on the
   Mac's GPU with the macOS library's Metal results; the abort this package
   recorded there with earlier libraries does not happen with 1.3.0.
+- Pose Landmarker returns segmentation masks on macOS's GPU (Metal), as
+  Google's 1.3.0 library does. The package refused them there because
+  Google's earlier libraries failed to initialize the mask upsampler on
+  Metal. Linux's GPU still refuses them.
 
 ## 0.6.0
 

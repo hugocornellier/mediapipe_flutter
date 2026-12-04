@@ -95,22 +95,20 @@ NativeVisionTask<ImageSegmenterResult> nativeImageSegmenter(
   ImageSegmenterOptions options,
 ) => NativeImageSegmenter(options);
 
-/// Refuses pose masks on the desktop GPUs where Google's runtime cannot
-/// produce them, with the reason.
+/// Refuses pose masks on the desktop GPU where Google's runtime cannot
+/// produce them, with the reason. On Metal, Google's 1.3.0 library returns
+/// float masks (its 1.1 and 1.2 libraries failed to initialize the mask
+/// upsampler, tensors_to_segmentation_converter_metal.cc).
 void validatePoseMasks(PoseLandmarkerOptions options) {
-  if ((Platform.isMacOS || Platform.isLinux) &&
+  if (Platform.isLinux &&
       options.delegate == Delegate.gpu &&
       options.outputSegmentationMasks) {
-    // Metal fails on the first frame; OpenGL ES returns 8-bit RGBA images
-    // where the API promises float confidences.
+    // OpenGL ES returns 8-bit RGBA images where the API promises float
+    // confidences.
     throw UnsupportedError(
-      Platform.isMacOS
-          ? 'Google\'s macOS runtime cannot initialize the pose '
-                'segmentation mask upsampler on Metal. Request masks on the '
-                'CPU, or landmarks alone on the GPU.'
-          : 'Google\'s Linux runtime returns pose masks on OpenGL ES as '
-                '8-bit RGBA images, not float confidences. Request masks on '
-                'the CPU, or landmarks alone on the GPU.',
+      'Google\'s Linux runtime returns pose masks on OpenGL ES as '
+      '8-bit RGBA images, not float confidences. Request masks on '
+      'the CPU, or landmarks alone on the GPU.',
     );
   }
 }
