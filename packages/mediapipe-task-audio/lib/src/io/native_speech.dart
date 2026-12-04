@@ -338,7 +338,8 @@ final class _TextToSpeechRequest {
       voiceId = null,
       locale = null,
       number = 0,
-      cancelFlag = 0;
+      cancelFlag = 0,
+      input = 0;
 
   const _TextToSpeechRequest.synthesize(
     String this.text,
@@ -346,6 +347,7 @@ final class _TextToSpeechRequest {
     this.locale,
     this.number, {
     this.cancelFlag = 0,
+    this.input = 0,
   });
 
   final String? text;
@@ -358,6 +360,10 @@ final class _TextToSpeechRequest {
   /// A stream's cancel flag: the address of a byte the calling isolate sets
   /// to 1 to stop it.
   final int cancelFlag;
+
+  /// An open stream's input guard (native/text_to_speech_guard.c), whose
+  /// text the calling isolate pushes; 0 for a stream of [text] alone.
+  final int input;
 }
 
 /// A synthesis cancelled before Google ran it, or after Google finished it
@@ -461,6 +467,79 @@ final class _TextToSpeechWorker
     return controller.stream;
   }
 
+  /// The open streams' inputs, which [dispose] finishes, as it waits for
+  /// the work they hold.
+  final _inputs = <_NativeInput>{};
+
+  /// As [synthesizeStream], with Google's incremental input: the stream
+  /// starts with finish_input false, and the calling isolate pushes text
+  /// through the input guard while the worker's read waits for it. Text
+  /// pushed before the stream is listened to joins [initialText].
+  @override
+  (Stream<TextToSpeechResult>, TextToSpeechInput) openStream(
+    String initialText,
+    String? voiceId,
+    String? locale,
+  ) {
+    final input = _NativeInput(initialText);
+    Pointer<Uint8>? flag;
+    var number = 0;
+    StreamSubscription<TextToSpeechResult>? subscription;
+    void free() {
+      if (flag case final allocated?) calloc.free(allocated);
+      flag = null;
+      input.end();
+      _inputs.remove(input);
+    }
+
+    late final StreamController<TextToSpeechResult> controller;
+    controller = StreamController(
+      onListen: () {
+        final allocated = flag = calloc<Uint8>();
+        number = ++_numbered;
+        try {
+          final (text, box) = input.open();
+          _inputs.add(input);
+          subscription =
+              stream(
+                _TextToSpeechRequest.synthesize(
+                  text,
+                  voiceId,
+                  locale,
+                  number,
+                  cancelFlag: allocated.address,
+                  input: box.address,
+                ),
+              ).listen(
+                (chunk) => controller.add(input.located(chunk)),
+                onError: controller.addError,
+                onDone: () {
+                  free();
+                  unawaited(controller.close());
+                },
+              );
+        } catch (error, stack) {
+          free();
+          controller.addError(error, stack);
+          unawaited(controller.close());
+        }
+      },
+      onPause: () => subscription?.pause(),
+      onResume: () => subscription?.resume(),
+      onCancel: () async {
+        final allocated = flag;
+        if (allocated == null) return;
+        allocated.value = 1;
+        if (_cancels case final cancels?) {
+          guard.guardCancelStream(cancels, number);
+        }
+        await subscription?.cancel();
+        free();
+      },
+    );
+    return (controller.stream, input);
+  }
+
   @override
   void cancel() {
     if (_cancels case final cancels?) guard.guardCancel(cancels, _numbered);
@@ -471,6 +550,13 @@ final class _TextToSpeechWorker
   @override
   Future<void> dispose() => _disposal ??= () async {
     try {
+      for (final input in [..._inputs]) {
+        try {
+          input.finishInput();
+        } on TaskException {
+          // The stream reports Google's failure itself.
+        }
+      }
       await super.dispose();
     } finally {
       guard.guardFree(_cancels!);
@@ -543,6 +629,24 @@ final class _NativeTextToSpeech
   ) async {
     final text = input.text!;
     final cancelled = Pointer<Uint8>.fromAddress(input.cancelFlag);
+    final pushed = input.input == 0
+        ? null
+        : Pointer<Void>.fromAddress(input.input);
+    try {
+      await _stream(input, text, cancelled, pushed, emit);
+    } finally {
+      // Later pushes find the stream gone, however it ended.
+      if (pushed != null) guard.inputDetach(pushed);
+    }
+  }
+
+  Future<void> _stream(
+    _TextToSpeechRequest input,
+    String text,
+    Pointer<Uint8> cancelled,
+    Pointer<Void>? pushed,
+    void Function(TextToSpeechResult update) emit,
+  ) async {
     if (cancelled.value != 0 ||
         !guard.guardBegin(_cancels, input.number, _handle)) {
       return;
@@ -555,7 +659,7 @@ final class _NativeTextToSpeech
             _handle,
             text.toNativeUtf8(allocator: arena).cast(),
             _synthesisOptions(input, arena),
-            true,
+            pushed == null,
             output,
             error,
           ),
@@ -564,6 +668,9 @@ final class _NativeTextToSpeech
       });
       guard.guardSetStream(_cancels, stream);
       try {
+        if (pushed != null) {
+          _checked((error) => guard.inputAttach(pushed, stream, error));
+        }
         // The flag is read after the stream is published: a cancel that
         // found no stream to cancel set it before then.
         while (cancelled.value == 0) {
@@ -589,7 +696,7 @@ final class _NativeTextToSpeech
             });
             return _audio(
               result,
-              text,
+              pushed == null ? text : null,
               chunkIndex: index.value,
               isFinal: last.value,
             );
@@ -637,10 +744,12 @@ final class _NativeTextToSpeech
     }
   }
 
-  /// Copies Google's [result] for [text], then frees it.
+  /// Copies Google's [result] for [text], then frees it. Without [text],
+  /// for an open stream, word offsets stay Google's UTF-8 byte offsets,
+  /// which the calling isolate maps, as it alone holds the text pushed.
   TextToSpeechResult _audio(
     Pointer<tts.MpTextToSpeechAudioResult> result,
-    String text, {
+    String? text, {
     int chunkIndex = 0,
     bool isFinal = true,
   }) {
@@ -650,13 +759,25 @@ final class _NativeTextToSpeech
           ? Float32List(0)
           : Float32List.fromList(result.ref.samples.asTypedList(count));
       final words = result.ref.wordTimestamps;
-      final indices = words == nullptr ? null : utf16Indices(text);
+      final indices = words == nullptr || text == null
+          ? null
+          : utf16Indices(text);
       return TextToSpeechResult(
         samples: samples,
         sampleRateHz: result.ref.sampleRateHz,
         chunkIndex: chunkIndex,
         isFinal: isFinal,
         wordTimestamps: [
+          if (text == null && words != nullptr)
+            for (var i = 0; i < result.ref.numWordTimestamps; i++)
+              if (words[i] case final word)
+                WordTimestamp(
+                  word: nativeString(word.word) ?? '',
+                  start: word.startChar,
+                  end: word.endChar,
+                  startSeconds: word.startSec,
+                  endSeconds: word.endSec,
+                ),
           if (indices != null)
             for (var i = 0; i < result.ref.numWordTimestamps; i++)
               if (words[i] case final word)
@@ -682,3 +803,128 @@ final class _NativeTextToSpeech
 /// its own function.
 void _checked(int Function(Pointer<Pointer<Char>> error) call) =>
     checkNativeStatus(call, tts.freeError);
+
+/// An open stream's input on the calling isolate. Before the stream is
+/// listened to, text waits here and joins its initial text; from then until
+/// the worker ends the request, it goes through the native input guard,
+/// which hands it to Google's stream, or holds it until the stream opens.
+final class _NativeInput implements TextToSpeechInput {
+  _NativeInput(String initialText) {
+    _text.write(initialText);
+  }
+
+  /// Every piece of text accepted, in order: the text Google's word offsets
+  /// count into.
+  final _text = StringBuffer();
+  Pointer<Void>? _guard;
+  var _finished = false;
+  var _ended = false;
+  Int32List? _indices;
+  var _indexed = -1;
+
+  /// The text so far and the guard, made as the request is sent.
+  (String, Pointer<Void>) open() {
+    final made = guard.inputNew(
+      Native.addressOf<
+            NativeFunction<
+              Int32 Function(
+                Pointer<Void>,
+                Pointer<Char>,
+                Pointer<Pointer<Char>>,
+              )
+            >
+          >(tts.streamPushText)
+          .cast(),
+      Native.addressOf<
+            NativeFunction<
+              Int32 Function(Pointer<Void>, Pointer<Pointer<Char>>)
+            >
+          >(tts.streamFinishInput)
+          .cast(),
+    );
+    if (made == nullptr) throw const TaskException('Out of memory.');
+    _guard = made;
+    if (_finished) _call((error) => guard.inputFinish(made, error));
+    return (_text.toString(), made);
+  }
+
+  @override
+  bool pushText(String text) {
+    if (_ended) return false;
+    if (_guard case final open?) {
+      final accepted = using(
+        (arena) => _call(
+          (error) => guard.inputPush(
+            open,
+            text.toNativeUtf8(allocator: arena).cast(),
+            error,
+          ),
+        ),
+      );
+      if (!accepted) return false;
+    }
+    _text.write(text);
+    return true;
+  }
+
+  @override
+  bool finishInput() {
+    if (_ended) return false;
+    _finished = true;
+    if (_guard case final open?) {
+      return _call((error) => guard.inputFinish(open, error));
+    }
+    return true;
+  }
+
+  /// Once the worker has ended the request: frees the guard.
+  void end() {
+    _ended = true;
+    if (_guard case final open?) guard.inputFree(open);
+    _guard = null;
+  }
+
+  /// [chunk] with its word offsets, Google's UTF-8 byte offsets into the
+  /// text pushed, as UTF-16 indices into it.
+  TextToSpeechResult located(TextToSpeechResult chunk) {
+    if (chunk.wordTimestamps.isEmpty) return chunk;
+    if (_indexed != _text.length) {
+      _indices = utf16Indices(_text.toString());
+      _indexed = _text.length;
+    }
+    final indices = _indices!;
+    int at(int offset) => indices[offset.clamp(0, indices.length - 1)];
+    return TextToSpeechResult(
+      samples: chunk.samples,
+      sampleRateHz: chunk.sampleRateHz,
+      chunkIndex: chunk.chunkIndex,
+      isFinal: chunk.isFinal,
+      wordTimestamps: [
+        for (final word in chunk.wordTimestamps)
+          WordTimestamp(
+            word: word.word,
+            start: at(word.start),
+            end: at(word.end),
+            startSeconds: word.startSeconds,
+            endSeconds: word.endSeconds,
+          ),
+      ],
+    );
+  }
+
+  /// Runs a guard call: false when the stream has ended, and Google's
+  /// failure as a [TaskException].
+  bool _call(int Function(Pointer<Pointer<Char>> error) call) {
+    var open = true;
+    _checked((error) {
+      final status = call(error);
+      if (status == guard.inputNoMemory) {
+        throw const TaskException('Out of memory.');
+      }
+      if (status != guard.inputClosed) return status;
+      open = false;
+      return 0;
+    });
+    return open;
+  }
+}

@@ -182,6 +182,28 @@ external int streamReadNext(
   Pointer<Pointer<Char>> error,
 );
 
+/// Appends text to a stream started with finishInput false; the calling
+/// isolate pushes through the input guard while the worker's read waits.
+@Native<Int32 Function(Pointer<Void>, Pointer<Char>, Pointer<Pointer<Char>>)>(
+  symbol: 'MpTextToSpeechStreamPushText',
+  assetId: _asset,
+)
+external int streamPushText(
+  Pointer<Void> stream,
+  Pointer<Char> textDelta,
+  Pointer<Pointer<Char>> error,
+);
+
+/// Ends a stream's input, flushing the partial sentence left.
+@Native<Int32 Function(Pointer<Void>, Pointer<Pointer<Char>>)>(
+  symbol: 'MpTextToSpeechStreamFinishInput',
+  assetId: _asset,
+)
+external int streamFinishInput(
+  Pointer<Void> stream,
+  Pointer<Pointer<Char>> error,
+);
+
 /// Lock-free; safe from any thread while a read blocks on another.
 @Native<Void Function(Pointer<Void>)>(
   symbol: 'MpTextToSpeechStreamCancel',

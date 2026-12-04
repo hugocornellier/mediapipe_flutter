@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -97,4 +98,122 @@ void MpFlutterTtsGuardCancelStream(MpFlutterTtsGuard* guard, int64_t request) {
   Lock();
   if (guard->running == request && guard->stream) guard->stream_cancel(guard->stream);
   Unlock();
+}
+
+// The input's lock is its own, so a push that waits inside Google's library
+// holds up neither the guards nor other streams; the worker's reads take no
+// lock, so they drain what a waiting push needs drained.
+struct MpFlutterTtsInput {
+#if defined(_WIN32)
+  SRWLOCK lock;
+#else
+  pthread_mutex_t lock;
+#endif
+  MpFlutterTtsPushText push;
+  MpFlutterTtsFinishInput finish;
+  void* stream;    // Published while the worker's stream is open.
+  bool closed;     // Withdrawn: the stream is closing or closed.
+  bool finished;   // The caller ended the input before the stream opened.
+  char* pending;   // Text the caller pushed before the stream opened,
+  size_t length;   // without its terminator.
+};
+
+static void InputLock(MpFlutterTtsInput* input) {
+#if defined(_WIN32)
+  AcquireSRWLockExclusive(&input->lock);
+#else
+  pthread_mutex_lock(&input->lock);
+#endif
+}
+
+static void InputUnlock(MpFlutterTtsInput* input) {
+#if defined(_WIN32)
+  ReleaseSRWLockExclusive(&input->lock);
+#else
+  pthread_mutex_unlock(&input->lock);
+#endif
+}
+
+MpFlutterTtsInput* MpFlutterTtsInputNew(MpFlutterTtsPushText push,
+                                        MpFlutterTtsFinishInput finish) {
+  MpFlutterTtsInput* input = calloc(1, sizeof(*input));
+  if (!input) return NULL;
+#if defined(_WIN32)
+  InitializeSRWLock(&input->lock);
+#else
+  if (pthread_mutex_init(&input->lock, NULL) != 0) {
+    free(input);
+    return NULL;
+  }
+#endif
+  input->push = push;
+  input->finish = finish;
+  return input;
+}
+
+void MpFlutterTtsInputFree(MpFlutterTtsInput* input) {
+  if (!input) return;
+#if !defined(_WIN32)
+  pthread_mutex_destroy(&input->lock);
+#endif
+  free(input->pending);
+  free(input);
+}
+
+int MpFlutterTtsInputPush(MpFlutterTtsInput* input, const char* text, char** error) {
+  int status = 0;
+  InputLock(input);
+  if (input->closed) {
+    status = kMpFlutterTtsInputClosed;
+  } else if (input->stream) {
+    status = input->push(input->stream, text, error);
+  } else {
+    const size_t added = strlen(text);
+    char* grown = realloc(input->pending, input->length + added + 1);
+    if (!grown) {
+      status = kMpFlutterTtsInputNoMemory;
+    } else {
+      memcpy(grown + input->length, text, added + 1);
+      input->pending = grown;
+      input->length += added;
+    }
+  }
+  InputUnlock(input);
+  return status;
+}
+
+int MpFlutterTtsInputFinish(MpFlutterTtsInput* input, char** error) {
+  int status = 0;
+  InputLock(input);
+  if (input->closed) {
+    status = kMpFlutterTtsInputClosed;
+  } else if (input->stream) {
+    status = input->finish(input->stream, error);
+  } else {
+    input->finished = true;
+  }
+  InputUnlock(input);
+  return status;
+}
+
+int MpFlutterTtsInputAttach(MpFlutterTtsInput* input, void* stream, char** error) {
+  int status = 0;
+  InputLock(input);
+  if (input->pending) {
+    status = input->push(stream, input->pending, error);
+    free(input->pending);
+    input->pending = NULL;
+    input->length = 0;
+  }
+  if (status == 0 && input->finished) status = input->finish(stream, error);
+  if (status == 0) input->stream = stream;
+  InputUnlock(input);
+  return status;
+}
+
+void MpFlutterTtsInputDetach(MpFlutterTtsInput* input) {
+  InputLock(input);
+  input->stream = NULL;
+  input->closed = true;
+  InputUnlock(input);
 }

@@ -8,7 +8,12 @@ abstract interface class AudioTranscriberRunner
   Future<void> dispose()
   Future<void> prewarm()
   new AudioTranscriberRunner()
+abstract interface class TextToSpeechInput
+  bool finishInput()
+  bool pushText(String text)
+  new TextToSpeechInput()
 abstract interface class TextToSpeechRunner
+  (Stream<TextToSpeechResult>, TextToSpeechInput) openStream(String initialText, String? voiceId, String? locale)
   Future<List<TextToSpeechVoice>> listVoices()
   Future<TextToSpeechResult> synthesize(String text, String? voiceId, String? locale)
   Future<void> dispose()

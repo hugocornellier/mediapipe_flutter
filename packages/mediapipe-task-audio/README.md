@@ -428,6 +428,25 @@ Future<void> speakAsReady(
 }
 ```
 
+To speak text while it is still being written, for example a language
+model's reply, use `openStream`, Google's incremental input (`openStream` on
+Android and iOS, `open_stream` in Python). Push each piece with `pushText`
+and end with `finishInput`: Google speaks each sentence once it is complete,
+and the rest when the input finishes. Word timestamps index into all the text
+given, joined. Until `finishInput` the stream waits for more text, so call it
+(or cancel the subscription) when the reply ends; `dispose()` finishes any
+open input itself. Browsers throw a `RuntimeUnavailableException`: Google's
+1.2.3 web runtime takes no text after a stream starts.
+
+```dart
+final speech = tts.openStream(voiceId: 'freya');
+speech.listen((chunk) => play(chunk.samples, chunk.sampleRateHz));
+await for (final delta in replyDeltas) {
+  speech.pushText(delta);
+}
+speech.finishInput();
+```
+
 - `listVoices()` names the model's voices: Phonon has `freya`, `claire`,
   `lukas`, `sofia` and `lucas`. Google's guide says Phonon speaks US English
   only, though Google's 1.2.3 runtime, and so `listVoices()`, labels `claire`

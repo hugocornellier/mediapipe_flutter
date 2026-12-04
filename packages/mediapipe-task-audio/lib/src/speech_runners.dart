@@ -47,10 +47,28 @@ abstract interface class TextToSpeechRunner {
     String? locale,
   );
 
+  /// A stream that speaks [initialText] and the text [TextToSpeechInput]
+  /// pushes, until its input is finished; its request is sent when listened
+  /// to, as [synthesizeStream]'s is.
+  (Stream<TextToSpeechResult>, TextToSpeechInput) openStream(
+    String initialText,
+    String? voiceId,
+    String? locale,
+  );
+
   /// Cancels every accepted synthesis not yet finished; a no-op with none,
   /// and once disposed.
   void cancel();
 
   /// Waits for accepted requests, then closes Google's task once.
   Future<void> dispose();
+}
+
+/// Where an open stream's text goes, from the calling isolate.
+abstract interface class TextToSpeechInput {
+  /// Appends [text]: false, doing nothing, once the stream has ended.
+  bool pushText(String text);
+
+  /// Ends the input: false, doing nothing, once the stream has ended.
+  bool finishInput();
 }

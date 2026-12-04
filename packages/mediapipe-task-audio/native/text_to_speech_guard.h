@@ -49,4 +49,48 @@ MP_FLUTTER_EXPORT void MpFlutterTtsGuardCancel(MpFlutterTtsGuard* guard, int64_t
 MP_FLUTTER_EXPORT void MpFlutterTtsGuardCancelStream(MpFlutterTtsGuard* guard,
                                                      int64_t request);
 
+// Text the calling isolate pushes into a stream its worker reads, for
+// Google's incremental input (MpTextToSpeechStartStream with finish_input
+// false): Google's push and finish run on the calling isolate's thread while
+// the worker's read waits for text on its own, as Google's header allows.
+// Text pushed before the worker opens the stream waits here, in order, and
+// the worker hands it to Google when it publishes the stream. The worker
+// withdraws the stream under the lock before closing it, so a push never
+// reaches a closed stream; one after that reports
+// kMpFlutterTtsInputClosed.
+typedef struct MpFlutterTtsInput MpFlutterTtsInput;
+
+// MpTextToSpeechStreamPushText and MpTextToSpeechStreamFinishInput, which
+// live in Google's library rather than this one.
+typedef int (*MpFlutterTtsPushText)(void* stream, const char* text, char** error);
+typedef int (*MpFlutterTtsFinishInput)(void* stream, char** error);
+
+// Returned in place of Google's status once the worker has withdrawn the
+// stream; Google's statuses are never negative.
+#define kMpFlutterTtsInputClosed (-1)
+
+// Null when out of memory.
+MP_FLUTTER_EXPORT MpFlutterTtsInput* MpFlutterTtsInputNew(MpFlutterTtsPushText push,
+                                                         MpFlutterTtsFinishInput finish);
+// Once nothing calls the input any more: after the worker has withdrawn the
+// stream, or when no worker ever received it.
+MP_FLUTTER_EXPORT void MpFlutterTtsInputFree(MpFlutterTtsInput* input);
+// The caller appends [text]: Google's status when the stream is open, 0 when
+// the text waits for it, or kMpFlutterTtsInputClosed. Google's message, if
+// any, goes to [error], for MpTextToSpeechFreeError; out of memory reports
+// kMpFlutterTtsInputNoMemory.
+#define kMpFlutterTtsInputNoMemory (-2)
+MP_FLUTTER_EXPORT int MpFlutterTtsInputPush(MpFlutterTtsInput* input, const char* text,
+                                           char** error);
+// The caller ends the input, as MpFlutterTtsInputPush reports.
+MP_FLUTTER_EXPORT int MpFlutterTtsInputFinish(MpFlutterTtsInput* input, char** error);
+// The worker publishes [stream] after handing Google the text that waited,
+// and the finish if one came: Google's first failing status, with its
+// message in [error], leaving the stream unpublished, or 0.
+MP_FLUTTER_EXPORT int MpFlutterTtsInputAttach(MpFlutterTtsInput* input, void* stream,
+                                             char** error);
+// The worker withdraws the stream before closing it; later pushes and
+// finishes report kMpFlutterTtsInputClosed.
+MP_FLUTTER_EXPORT void MpFlutterTtsInputDetach(MpFlutterTtsInput* input);
+
 #endif

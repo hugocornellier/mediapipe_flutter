@@ -1,3 +1,13 @@
+## Unreleased
+
+- Text to Speech takes text as it arrives: `openStream` returns a
+  `TextToSpeechStream` of audio chunks with `pushText` and `finishInput`,
+  Google's incremental streaming input from MediaPipe 1.3.0
+  (`MpTextToSpeechStreamPushText` and `MpTextToSpeechStreamFinishInput`),
+  as `openStream` on Android and iOS and `open_stream` in Python. Native
+  platforms only: browsers keep Google's 1.2.3 web runtime, which has no
+  such input, and throw a `RuntimeUnavailableException`.
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together, so this package now

@@ -159,6 +159,22 @@ final class _WebTextToSpeech implements TextToSpeechRunner {
         .map((chunk) => _audio(chunk, text.length));
   }
 
+  /// Google's 1.2.3 browser runtime, which the web plugin pins, takes no
+  /// text after a stream starts; its 1.3.0 one does (TextToSpeechStream's
+  /// pushText and finishInput in text_to_speech.ts).
+  @override
+  (Stream<TextToSpeechResult>, TextToSpeechInput) openStream(
+    String initialText,
+    String? voiceId,
+    String? locale,
+  ) => throw RuntimeUnavailableException(
+    "Text to Speech's openStream is unavailable in browsers.",
+    fix:
+        "Google's 1.2.3 browser runtime, which this package pins, takes no "
+        'text after a stream starts. Use synthesizeStream with the whole '
+        'text, or a native platform.',
+  );
+
   /// The worker reads a cancel only when it yields: between a stream's
   /// chunks, but not during Google's synthesize, which runs to its end.
   /// There it cancels Google's stream, and a request still queued is marked

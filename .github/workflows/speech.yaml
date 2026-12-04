@@ -40,7 +40,7 @@ jobs:
         packages/mediapipe-task-audio/models/phonon_int8.litertlm
         packages/mediapipe-task-audio/models/pocket_tts_en_int8.litertlm
       download-models: parakeet_tdt_v3 phonon pocket_tts_en
-      test-paths: test/speech_test.dart
+      test-paths: test/speech_test.dart test/text_to_speech_open_stream_test.dart
       prepare-reference: prepare_speech_reference.py
       reference-env: MEDIAPIPE_SPEECH_REFERENCE_DIR
       web-delegate: cpu

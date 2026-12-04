@@ -76,6 +76,7 @@ final class TextToSpeech
   Future<TextToSpeechResult> synthesize(String text, {String? voiceId, String? locale})
   Future<void> dispose()
   Stream<TextToSpeechResult> synthesizeStream(String text, {String? voiceId, String? locale})
+  TextToSpeechStream openStream({String initialText = '', String? voiceId, String? locale})
   static Future<TextToSpeech> create(TextToSpeechOptions options)
   void cancel()
 final class TextToSpeechOptions extends TaskOptions
@@ -100,6 +101,46 @@ final class TextToSpeechResult
   int get chunkIndex
   int get sampleRateHz
   new TextToSpeechResult({required Float32List samples, required int sampleRateHz, List<WordTimestamp> wordTimestamps = const [], int chunkIndex = 0, bool isFinal = true})
+final class TextToSpeechStream extends StreamView<TextToSpeechResult>
+  Future<E> drain<E>([E? futureValue])
+  Future<List<TextToSpeechResult>> toList()
+  Future<S> fold<S>(S initialValue, S Function(S, TextToSpeechResult) combine)
+  Future<Set<TextToSpeechResult>> toSet()
+  Future<String> join([String separator = ""])
+  Future<TextToSpeechResult> elementAt(int index)
+  Future<TextToSpeechResult> firstWhere(bool Function(TextToSpeechResult) test, {TextToSpeechResult Function()? orElse})
+  Future<TextToSpeechResult> get first
+  Future<TextToSpeechResult> get last
+  Future<TextToSpeechResult> get single
+  Future<TextToSpeechResult> lastWhere(bool Function(TextToSpeechResult) test, {TextToSpeechResult Function()? orElse})
+  Future<TextToSpeechResult> reduce(TextToSpeechResult Function(TextToSpeechResult, TextToSpeechResult) combine)
+  Future<TextToSpeechResult> singleWhere(bool Function(TextToSpeechResult) test, {TextToSpeechResult Function()? orElse})
+  Future<bool> any(bool Function(TextToSpeechResult) test)
+  Future<bool> contains(Object? needle)
+  Future<bool> every(bool Function(TextToSpeechResult) test)
+  Future<bool> get isEmpty
+  Future<dynamic> pipe(StreamConsumer<TextToSpeechResult> streamConsumer)
+  Future<int> get length
+  Future<void> forEach(void Function(TextToSpeechResult) action)
+  Stream<E> asyncExpand<E>(Stream<E>? Function(TextToSpeechResult) convert)
+  Stream<E> asyncMap<E>(FutureOr<E> Function(TextToSpeechResult) convert)
+  Stream<R> cast<R>()
+  Stream<S> expand<S>(Iterable<S> Function(TextToSpeechResult) convert)
+  Stream<S> map<S>(S Function(TextToSpeechResult) convert)
+  Stream<S> transform<S>(StreamTransformer<TextToSpeechResult, S> streamTransformer)
+  Stream<TextToSpeechResult> asBroadcastStream({void Function(StreamSubscription<TextToSpeechResult>)? onListen, void Function(StreamSubscription<TextToSpeechResult>)? onCancel})
+  Stream<TextToSpeechResult> distinct([bool Function(TextToSpeechResult, TextToSpeechResult)? equals])
+  Stream<TextToSpeechResult> handleError(Function onError, {bool Function(dynamic)? test})
+  Stream<TextToSpeechResult> skip(int count)
+  Stream<TextToSpeechResult> skipWhile(bool Function(TextToSpeechResult) test)
+  Stream<TextToSpeechResult> take(int count)
+  Stream<TextToSpeechResult> takeWhile(bool Function(TextToSpeechResult) test)
+  Stream<TextToSpeechResult> timeout(Duration timeLimit, {void Function(EventSink<TextToSpeechResult>)? onTimeout})
+  Stream<TextToSpeechResult> where(bool Function(TextToSpeechResult) test)
+  StreamSubscription<TextToSpeechResult> listen(void Function(TextToSpeechResult)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError})
+  bool get isBroadcast
+  void finishInput()
+  void pushText(String text)
 final class TextToSpeechVoice
   String get displayName
   String get locale

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/platform_interface.dart';
 
@@ -84,6 +86,40 @@ final class TextToSpeech {
     return _runner.synthesizeStream(text, voiceId, locale);
   }
 
+  /// A stream that speaks text as it arrives, for example from a language
+  /// model: [initialText], then each [TextToSpeechStream.pushText], until
+  /// [TextToSpeechStream.finishInput]. Google speaks each sentence once it
+  /// is complete and the rest when the input finishes, as its
+  /// `openStream` does on Android, iOS and Python (`open_stream`).
+  ///
+  /// The stream works as [synthesizeStream]'s does: one subscription, sent
+  /// when listened to, holding the task until it ends; cancelling it
+  /// cancels Google's stream. Word timestamps index into all the text
+  /// given, [initialText] and the pushed pieces joined. Until the input is
+  /// finished the stream waits for more, so [dispose] finishes it first.
+  ///
+  /// Native platforms only: Google's 1.2.3 browser runtime, which the web
+  /// plugin pins, cannot take text after a stream starts, and throws a
+  /// [RuntimeUnavailableException].
+  ///
+  /// ```dart
+  /// final speech = task.openStream();
+  /// speech.listen((chunk) => play(chunk.samples, chunk.sampleRateHz));
+  /// await for (final delta in llmTokens) {
+  ///   speech.pushText(delta);
+  /// }
+  /// speech.finishInput();
+  /// ```
+  TextToSpeechStream openStream({
+    String initialText = '',
+    String? voiceId,
+    String? locale,
+  }) {
+    _check();
+    final (stream, input) = _runner.openStream(initialText, voiceId, locale);
+    return TextToSpeechStream._(stream, input);
+  }
+
   /// Cancels every synthesis accepted and not yet finished, running or
   /// waiting, unary or streamed, as Google's `TextToSpeech.cancel()` does.
   /// A cancelled [synthesize] fails with a [TaskException] whose
@@ -108,5 +144,35 @@ final class TextToSpeech {
     if (_disposing != null) {
       throw StateError('TextToSpeech has been disposed.');
     }
+  }
+}
+
+/// The audio of [TextToSpeech.openStream], and where its text goes.
+final class TextToSpeechStream extends StreamView<TextToSpeechResult> {
+  TextToSpeechStream._(super.stream, this._input);
+
+  final TextToSpeechInput _input;
+  var _finished = false;
+
+  /// Appends [text], any piece of it: Google speaks each sentence once it
+  /// is complete. Ignored when empty or once the stream has ended
+  /// (cancelled, failed or done), as Google's Python `push_text` is.
+  ///
+  /// Throws [StateError] after [finishInput], and a [TaskException] when
+  /// Google refuses the text.
+  void pushText(String text) {
+    if (_finished) {
+      throw StateError('TextToSpeechStream input is already finished.');
+    }
+    if (text.isEmpty) return;
+    _input.pushText(text);
+  }
+
+  /// Ends the input: Google speaks what remains, then the stream closes.
+  /// Repeated calls, and calls once the stream has ended, do nothing.
+  void finishInput() {
+    if (_finished) return;
+    _finished = true;
+    _input.finishInput();
   }
 }
