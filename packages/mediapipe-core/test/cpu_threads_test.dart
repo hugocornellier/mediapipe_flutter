@@ -1,6 +1,5 @@
 import 'package:mediapipe_core/mediapipe_core.dart';
-import 'package:mediapipe_core/platform_interface.dart'
-    show CpuThreadProfile, checkCpuNumThreads, defaultCpuNumThreads;
+import 'package:mediapipe_core/platform_interface.dart' show checkCpuNumThreads;
 import 'package:test/test.dart';
 
 final class _Options extends TaskOptions {
@@ -13,8 +12,8 @@ final class _Options extends TaskOptions {
 }
 
 void main() {
-  group('defaultCpuNumThreads', () {
-    // Processors on the machine -> threads sent for each profile.
+  group('recommendedCpuNumThreads', () {
+    // Processors on the machine -> threads recommended for each profile.
     const table = {
       1: (runtime: 0, small: 1, large: 1),
       2: (runtime: 0, small: 1, large: 1),
@@ -30,21 +29,21 @@ void main() {
         '$processors processors: half of them, at least 1, at most the cap',
         () {
           expect(
-            defaultCpuNumThreads(
+            recommendedCpuNumThreads(
               CpuThreadProfile.runtime,
               processors: processors,
             ),
             want.runtime,
           );
           expect(
-            defaultCpuNumThreads(
+            recommendedCpuNumThreads(
               CpuThreadProfile.small,
               processors: processors,
             ),
             want.small,
           );
           expect(
-            defaultCpuNumThreads(
+            recommendedCpuNumThreads(
               CpuThreadProfile.large,
               processors: processors,
             ),
@@ -54,19 +53,11 @@ void main() {
       );
     }
 
-    test('an app value is passed as is, for every profile', () {
-      for (final profile in CpuThreadProfile.values) {
-        for (final requested in [0, 1, 3, 64]) {
-          expect(
-            defaultCpuNumThreads(profile, processors: 8, requested: requested),
-            requested,
-          );
-        }
-      }
-    });
-
     test('no processors reported still gives one thread', () {
-      expect(defaultCpuNumThreads(CpuThreadProfile.large, processors: 0), 1);
+      expect(
+        recommendedCpuNumThreads(CpuThreadProfile.large, processors: 0),
+        1,
+      );
     });
 
     test('the caps are the measured ones', () {
@@ -91,7 +82,7 @@ void main() {
       }
     });
 
-    test('defaults to null, the package policy', () {
+    test('defaults to null, Google\'s runtime default', () {
       expect(_Options().cpuNumThreads, isNull);
     });
   });

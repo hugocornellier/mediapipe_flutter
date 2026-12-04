@@ -5,10 +5,11 @@
   libraries (Google's build #12 of December 2, 2026). MediaPipe moves from
   1.2.3 to 1.3.0 on Android, iOS, macOS, Linux and Windows; browsers keep
   Google's 1.2.3 web runtime, the newest on npm.
-- Every task's options take `cpuNumThreads`. By default Audio Classifier
-  runs on half the processors, at most 2 threads; Audio Transcriber and
-  Text to Speech leave the count to Google's runtime. Pass
-  `cpuNumThreads: 0` to keep one thread.
+- Every task's options take `cpuNumThreads`. By default every task leaves
+  the count to Google's runtime, as before. Audio Classifier measured
+  fastest on half the processors, at most 2 threads:
+  `cpuNumThreads: recommendedCpuNumThreads(CpuThreadProfile.small,
+  processors: Platform.numberOfProcessors)`.
 
 ## 0.5.0
 

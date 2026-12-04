@@ -38,6 +38,17 @@ final class ConfidenceMask
   int get height
   int get width
   new ConfidenceMask({required int width, required int height, required Float32List confidence})
+enum CpuThreadProfile extends Enum
+  int get cap
+  int get index
+  new CpuThreadProfile(int cap)
+  static CpuThreadProfile large
+  static CpuThreadProfile runtime
+  static CpuThreadProfile small
+  static List<CpuThreadProfile> values
+  value CpuThreadProfile.large
+  value CpuThreadProfile.runtime
+  value CpuThreadProfile.small
 enum Delegate extends Enum
   int get index
   new Delegate()
@@ -193,3 +204,4 @@ final class TaskPlatform
   String? get version
   bool get simulator
   new TaskPlatform({required String operatingSystem, required String architecture, String? version, String? gpu, bool simulator = false, BrowserEngine? browserEngine})
+function int recommendedCpuNumThreads(CpuThreadProfile profile, {required int processors})

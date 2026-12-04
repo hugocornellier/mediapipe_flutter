@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
-import 'package:mediapipe_core/platform_interface.dart' show CpuThreadProfile;
 import 'package:mediapipe_core/task_worker.dart';
 
 import '../third_party/mediapipe/vision_bindings.dart' as mp;
@@ -36,12 +35,7 @@ final class NativeInteractiveSegmenter
     }
     using((arena) {
       final native = arena<mp.MpInteractiveSegmenterOptions>();
-      setVisionBaseOptions(
-        arena,
-        native.ref.base_options,
-        options,
-        threads: CpuThreadProfile.runtime,
-      );
+      setVisionBaseOptions(arena, native.ref.base_options, options);
       final output = arena<mp.MpInteractiveSegmenterPtr>();
       checkVisionCall(
         (error) => mp.MpInteractiveSegmenterCreate(native, output, error),

@@ -41,7 +41,7 @@ Pointer<Void> openNativeTask(
     arena,
     modelPath: options.modelPath,
     modelBytes: options.modelBytes,
-    cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.small),
+    cpuNumThreads: nativeCpuNumThreads(options),
   );
   fillClassifierOptions(native.ref.classifierOptions, arena, options);
   native.ref

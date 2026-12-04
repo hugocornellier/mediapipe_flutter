@@ -7,6 +7,7 @@ library;
 
 export 'src/capabilities/task_capabilities.dart'
     show BrowserEngine, RuntimeTargets, TaskCapabilities, TaskPlatform;
+export 'src/cpu_threads.dart' show CpuThreadProfile, recommendedCpuNumThreads;
 export 'src/delegate.dart';
 export 'src/download_asset.dart' show DownloadAsset, DownloadFailure;
 export 'src/exceptions.dart';

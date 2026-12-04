@@ -67,7 +67,7 @@ final class NativeDecisionMaker
         arena,
         modelPath: options.modelPath,
         modelBytes: options.modelBytes,
-        cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.runtime),
+        cpuNumThreads: nativeCpuNumThreads(options),
       );
       // 0 keeps the model's budget, as Google's header defines it.
       native.ref.maxNumTokens = options.maxNumTokens;

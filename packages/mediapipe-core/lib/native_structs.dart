@@ -12,7 +12,6 @@
 library;
 
 import 'dart:ffi';
-import 'dart:io' show Platform;
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
@@ -282,17 +281,10 @@ void fillBaseOptions(
 }
 
 /// The `cpu_num_threads` a task built from [options] sends Google:
-/// [TaskOptions.cpuNumThreads] when the app set it, otherwise the task's
-/// [profile] default for this machine's processors; 0 on the GPU, which
-/// ignores it.
-int nativeCpuNumThreads(TaskOptions options, CpuThreadProfile profile) =>
-    options.delegate == Delegate.gpu
-    ? 0
-    : defaultCpuNumThreads(
-        profile,
-        processors: Platform.numberOfProcessors,
-        requested: options.cpuNumThreads,
-      );
+/// [TaskOptions.cpuNumThreads] when the app set it, otherwise 0, which
+/// leaves the count to Google's runtime; 0 on the GPU, which ignores it.
+int nativeCpuNumThreads(TaskOptions options) =>
+    options.delegate == Delegate.gpu ? 0 : options.cpuNumThreads ?? 0;
 
 /// Fills Google's classifier options from [settings], every string in
 /// [arena].

@@ -17,11 +17,12 @@
   it. Upgrade all mediapipe packages to 0.6.0 together.
 - `TaskOptions` takes `cpuNumThreads`, MediaPipe 1.3.0's `cpu_num_threads`:
   the CPU threads Google's runtime runs a task's model on. Null, the
-  default, picks the task's measured default: half the processors, at
-  least 1 and at most the task's cap (`defaultCpuNumThreads`). 0 leaves
-  the count to Google's runtime, which runs most tasks on one thread, as
-  every task did before; a positive count is passed as it is, and a
-  negative one throws. The GPU and browsers ignore it.
+  default, sends 0, which leaves the count to Google's runtime, as before
+  and as Google's Python API does; on desktops it runs most tasks on one
+  thread. A positive count is passed as it is, and a negative one throws.
+  The GPU and browsers ignore it. `recommendedCpuNumThreads` gives the
+  count measured fastest for a task's `CpuThreadProfile`: half the
+  processors, at least 1 and at most 4 (or 2 for small models).
 - Downloads read the `MEDIAPIPE_RATE_LIMIT_PATIENCE` environment variable, a
   number of seconds: the last URL keeps being retried for that long while
   its host answers HTTP 429, instead of three attempts. Without it nothing

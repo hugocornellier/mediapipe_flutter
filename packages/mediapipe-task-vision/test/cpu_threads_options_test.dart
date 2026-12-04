@@ -3,8 +3,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
-import 'package:mediapipe_core/platform_interface.dart'
-    show CpuThreadProfile, defaultCpuNumThreads;
 import 'package:mediapipe_vision/mediapipe_vision.dart';
 import 'package:mediapipe_vision/src/io/native_face_detector.dart';
 import 'package:mediapipe_vision/src/io/native_gesture_recognizer.dart';
@@ -14,13 +12,10 @@ import 'package:mediapipe_vision/src/third_party/mediapipe/vision_bindings.dart'
     as mp;
 import 'package:test/test.dart';
 
-// Each task's options reach Google's base_options.cpu_num_threads: the
-// task's measured profile when the app leaves cpuNumThreads null, the app's
-// value otherwise, and 0 on the GPU.
+// Each task's options reach Google's base_options.cpu_num_threads: 0,
+// Google's runtime default, when the app leaves cpuNumThreads null, the
+// app's value otherwise, and 0 on the GPU.
 final _model = Uint8List.fromList([1, 2, 3]);
-
-int _policy(CpuThreadProfile profile) =>
-    defaultCpuNumThreads(profile, processors: Platform.numberOfProcessors);
 
 int _faceDetector({int? threads, Delegate delegate = Delegate.cpu}) =>
     using((arena) {
@@ -68,15 +63,28 @@ int _holisticLandmarker({int? threads}) => using((arena) {
 });
 
 void main() {
-  test('null sends the task profile of this machine '
+  test('null sends 0, Google\'s runtime default', () {
+    expect(_faceDetector(), 0);
+    expect(_handLandmarker(), 0);
+    expect(_gestureRecognizer(), 0);
+    expect(_holisticLandmarker(), 0);
+  });
+
+  test('the recommended count is sent when the app opts in '
       '(${Platform.numberOfProcessors} processors)', () {
-    expect(_faceDetector(), _policy(CpuThreadProfile.small));
-    expect(_handLandmarker(), _policy(CpuThreadProfile.large));
-    expect(_gestureRecognizer(), _policy(CpuThreadProfile.large));
-    expect(_holisticLandmarker(), _policy(CpuThreadProfile.large));
+    final small = recommendedCpuNumThreads(
+      CpuThreadProfile.small,
+      processors: Platform.numberOfProcessors,
+    );
+    final large = recommendedCpuNumThreads(
+      CpuThreadProfile.large,
+      processors: Platform.numberOfProcessors,
+    );
+    expect(_faceDetector(threads: small), small);
+    expect(_handLandmarker(threads: large), large);
     // Never more than the cap, never fewer than one.
-    expect(_faceDetector(), inInclusiveRange(1, 2));
-    expect(_handLandmarker(), inInclusiveRange(1, 4));
+    expect(small, inInclusiveRange(1, 2));
+    expect(large, inInclusiveRange(1, 4));
   });
 
   test('an app value is sent as is', () {

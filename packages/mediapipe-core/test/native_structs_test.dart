@@ -11,6 +11,15 @@ import 'package:mediapipe_core/platform_interface.dart'
     show ClassifierSettings, mpAppId, mpAppVersion, mpHostSystem, mpHostVersion;
 import 'package:test/test.dart';
 
+final class _Options extends TaskOptions {
+  _Options({super.cpuNumThreads, super.delegate})
+    : super(
+        modelPath: 'models/x.task',
+        family: 'mediapipe_test',
+        registry: const {},
+      );
+}
+
 void main() {
   group('checkNativeStatus', () {
     late List<Pointer<Char>> freed;
@@ -186,6 +195,22 @@ void main() {
       );
     });
   });
+
+  test(
+    'nativeCpuNumThreads sends the app value, 0 when unset or on the GPU',
+    () {
+      expect(nativeCpuNumThreads(_Options()), 0);
+      for (final threads in [0, 1, 3, 64]) {
+        expect(nativeCpuNumThreads(_Options(cpuNumThreads: threads)), threads);
+        expect(
+          nativeCpuNumThreads(
+            _Options(cpuNumThreads: threads, delegate: Delegate.gpu),
+          ),
+          0,
+        );
+      }
+    },
+  );
 
   test('mpHostVersion names the OS, Dart and Flutter like a user agent', () {
     expect(

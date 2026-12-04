@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:mediapipe_vision/mediapipe_vision.dart';
 import 'package:test/test.dart';
 
-// The CPU thread default (null: half this machine's processors, at most the
-// task's cap) and the largest default any task asks for (4) give the results
-// of one thread. Three tasks are bit identical at any thread count on
+// The CPU thread default (null: 0, Google's runtime default) and the counts
+// recommendedCpuNumThreads can ask for (2, and 4, the largest) give the
+// results of one thread. Three tasks are bit identical at any thread count on
 // MediaPipe 1.3.0; the landmark tasks and the Object Detector change in the
 // low bits with more than one thread, so they keep CPU tolerances of the
 // reference tests: object_detector_test's (boxes within 1 pixel, scores
@@ -297,12 +297,12 @@ double _compare(List<_Value> reference, List<_Value> measured, bool exact) {
 void main() {
   final processors = Platform.numberOfProcessors;
   for (final c in _cases) {
-    test('${c.name}: the default and 4 threads give the results of 1 thread '
+    test('${c.name}: the default, 2 and 4 threads give the results of 1 thread '
         '(${c.exact ? 'bit identical' : 'within the CPU tolerances'}, '
         '$processors processors)', () async {
       final one = await c.run(1);
       expect(one, isNotEmpty);
-      for (final threads in [null, 4]) {
+      for (final threads in [null, 2, 4]) {
         final largest = _compare(one, await c.run(threads), c.exact);
         // Recorded in the CI log for the README's table.
         print(

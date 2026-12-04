@@ -1,8 +1,18 @@
-/// The CPU thread count each task asks Google's runtime for by default.
+/// The CPU thread count an app may ask Google's runtime for.
 library;
 
 /// How many CPU threads a task's model gains from, measured on MediaPipe
-/// 1.3.0 (Linux and Windows x64 and arm64, macOS arm64; Dec 2026).
+/// 1.3.0 (Linux and Windows x64 and arm64, macOS arm64; Dec 2026). Only
+/// [recommendedCpuNumThreads] reads it: a task sends nothing but the app's
+/// own `cpuNumThreads`.
+///
+/// The measured profile of each task:
+/// - [large]: Face Landmarker, Gesture Recognizer, Hand Landmarker,
+///   Holistic Landmarker, Image Classifier, Object Detector, Pose Landmarker
+///   and Text Embedder.
+/// - [small]: Audio Classifier, Face Detector, Image Embedder and Text
+///   Classifier.
+/// - [runtime]: every other task.
 enum CpuThreadProfile {
   /// Leave the count to Google's runtime (0). For tasks that gain nothing
   /// from more threads (Image Segmenter, Decision Maker), tasks whose tiny
@@ -22,7 +32,7 @@ enum CpuThreadProfile {
 
   const CpuThreadProfile(this.cap);
 
-  /// The most threads the default asks for; 0 leaves it to Google.
+  /// The most threads the recommendation asks for; 0 leaves it to Google.
   final int cap;
 }
 
@@ -37,16 +47,17 @@ void checkCpuNumThreads(int? threads) {
   }
 }
 
-/// The `cpu_num_threads` a task sends Google: [requested] when the app set
-/// one, otherwise half the [processors] (the physical cores on most
-/// machines, and room for the app's own threads and a second task), at
-/// least 1 and at most the [profile]'s cap; 0 for [CpuThreadProfile.runtime].
-int defaultCpuNumThreads(
+/// A `cpuNumThreads` measured to run a task with [profile] faster than
+/// Google's runtime default on desktops: half the [processors] (the
+/// physical cores on most machines, and room for the app's own threads and
+/// a second task), at least 1 and at most the [profile]'s cap; 0, Google's
+/// default, for [CpuThreadProfile.runtime]. Opt in per task, for example
+/// `HandLandmarkerOptions(cpuNumThreads: recommendedCpuNumThreads(
+/// CpuThreadProfile.large, processors: Platform.numberOfProcessors), ...)`.
+int recommendedCpuNumThreads(
   CpuThreadProfile profile, {
   required int processors,
-  int? requested,
 }) {
-  if (requested != null) return requested;
   if (profile.cap == 0) return 0;
   final half = processors ~/ 2;
   return half < 1 ? 1 : (half > profile.cap ? profile.cap : half);

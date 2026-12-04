@@ -69,13 +69,15 @@
   with per-host tolerances measured on GitHub's runners, since 1.3.0's
   XNNPACK kernels differ between AVX2 and AVX512 CPUs
   (`test/fixtures/interactive_segmentation/mediapipe-1.3.0/goldens.json`).
-- Every task's options take `cpuNumThreads`. By default Face Landmarker,
-  Gesture Recognizer, Hand, Pose and Holistic Landmarker, Object Detector
-  and Image Classifier run on half the processors, at most 4 threads, and
-  Face Detector and Image Embedder on at most 2. On GitHub's 4-core
-  runners most tasks run 20 to 46% faster than on one thread, with outputs
-  identical to one thread's. Image Segmenter and Interactive Segmenter leave the count to
-  Google's runtime. Pass `cpuNumThreads: 0` to keep one thread.
+- Every task's options take `cpuNumThreads`. By default every task leaves
+  the count to Google's runtime, as before. Face Landmarker, Gesture
+  Recognizer, Hand, Pose and Holistic Landmarker, Object Detector and
+  Image Classifier measured fastest on half the processors, at most 4
+  threads (`CpuThreadProfile.large`), and Face Detector and Image Embedder
+  on at most 2 (`CpuThreadProfile.small`): on GitHub's 4-core runners
+  20 to 46% faster than one thread, with outputs identical to one
+  thread's. Opt in with `cpuNumThreads: recommendedCpuNumThreads(profile,
+  processors: Platform.numberOfProcessors)`.
 
 ## 0.5.0
 

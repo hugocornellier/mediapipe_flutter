@@ -114,6 +114,6 @@ function void checkNativeStatus(int Function(Pointer<Pointer<Char>>) call, void 
 function List<Classifications> copyClassifications(MpClassificationResult result)
 function void fillBaseOptions(MpBaseOptions target, Arena arena, {String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int cpuNumThreads = 0})
 function void fillClassifierOptions(MpClassifierOptions target, Arena arena, ClassifierSettings settings)
-function int nativeCpuNumThreads(TaskOptions options, CpuThreadProfile profile)
+function int nativeCpuNumThreads(TaskOptions options)
 function String? nativeString(Pointer<Char> value, {bool emptyIsNull = false})
 function Pointer<Pointer<Char>> nativeStrings(Arena arena, List<String> values)

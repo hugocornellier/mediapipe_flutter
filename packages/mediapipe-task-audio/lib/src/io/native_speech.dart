@@ -160,8 +160,7 @@ typedef _TranscriberSettings = ({
 _TranscriberSettings _transcriberSettings(AudioTranscriberOptions options) => (
   modelPath: _modelFile(options),
   delegate: options.delegate,
-  // Not measured yet: Google's own choice unless the app sets a count.
-  cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.runtime),
+  cpuNumThreads: nativeCpuNumThreads(options),
   sampleRateHz: options.sampleRateHz,
   enableInterimResults: options.enableInterimResults,
   modelArchitecture: options.modelArchitecture.index,
@@ -187,8 +186,7 @@ _TextToSpeechSettings _textToSpeechSettings(
 ) => (
   modelPath: _modelFile(options),
   delegate: options.delegate,
-  // Not measured yet: Google's own choice unless the app sets a count.
-  cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.runtime),
+  cpuNumThreads: nativeCpuNumThreads(options),
   defaultVoiceId: options.defaultVoiceId,
   defaultLocale: options.defaultLocale,
   speakingRate: options.speakingRate,

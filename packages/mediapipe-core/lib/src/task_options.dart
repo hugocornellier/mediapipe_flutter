@@ -65,11 +65,13 @@ abstract base class TaskOptions {
   final Delegate delegate;
 
   /// The CPU threads Google's runtime runs the model on when [delegate] is
-  /// [Delegate.cpu]: MediaPipe 1.3.0's `cpu_num_threads`. Null picks the
-  /// task's measured default (see `defaultCpuNumThreads`); 0 leaves the
-  /// choice to Google's runtime, which runs most tasks on one thread; a
-  /// positive count is passed as it is. Ignored for [Delegate.gpu] and in
-  /// browsers, whose runtime has no such option.
+  /// [Delegate.cpu]: MediaPipe 1.3.0's `cpu_num_threads`. Null, the
+  /// default, sends 0, which leaves the count to Google's runtime, as
+  /// Google's own Python API always does; on desktops that runtime runs most
+  /// tasks on one thread. A positive count is passed as it is;
+  /// [recommendedCpuNumThreads] gives the count measured fastest for each
+  /// task. Ignored for [Delegate.gpu] and in browsers, whose runtime has no
+  /// such option.
   final int? cpuNumThreads;
 
   final String _family;

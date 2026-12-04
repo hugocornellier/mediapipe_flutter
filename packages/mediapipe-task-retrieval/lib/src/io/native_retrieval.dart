@@ -69,7 +69,7 @@ final class NativeUniversalEmbedder
         arena,
         modelPath: options.modelPath,
         modelBytes: options.modelBytes,
-        cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.runtime),
+        cpuNumThreads: nativeCpuNumThreads(options),
       );
       native.ref
         ..l2Normalize = options.l2Normalize
