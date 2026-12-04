@@ -91,7 +91,8 @@ file also names the two results that differed in which candidate came back
 by rule and report as `MEDIAPIPE_RANK_TIE` and `MEDIAPIPE_CANDIDATE_TIE`.
 
 The reference wheel does not run Hand Landmarker, Gesture Recognizer, Pose
-Landmarker or Face Detector on Linux's GPU. `--c-api-tasks` builds
+Landmarker, Holistic Landmarker, Face Detector or Image Embedder on Linux's
+GPU. `--c-api-tasks` builds
 `tool/android_gpu_reference/android_gpu_reference.c` against the pinned Linux
 library and runs it on the CPU and the GPU of the same host, and
 `test/linux_c_api_gpu_test.dart` compares the package with that output: the

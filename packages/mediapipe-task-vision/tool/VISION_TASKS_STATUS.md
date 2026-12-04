@@ -36,7 +36,7 @@ have no home in `tool/coverage/matrix.json` yet, so they are kept by hand.
 | Hand Landmarker | WebGL | Metal | GPU [l] | Metal [h] | GL ES [k] | CPU |
 | Pose Landmarker | WebGL | Metal | GPU [l] | Metal [h] | GL ES [k] | CPU |
 | Gesture Recognizer | WebGL | Metal | GPU [l] | Metal [h] | GL ES [k] | CPU |
-| Holistic Landmarker | WebGL | CPU [e] | CPU [e] | CPU [e] | CPU [e] | CPU |
+| Holistic Landmarker | WebGL | CPU [e] | CPU [e] | CPU [e] | GL ES [e] | CPU |
 | Object Detector | WebGL | Metal | GPU | Metal [h] | GL ES | CPU |
 | Image Classifier | WebGL | Metal | GPU | Metal [h] | GL ES | CPU |
 | Image Embedder | WebGL | Metal | GPU | Metal [h] | GL ES [f] | CPU |
@@ -109,8 +109,15 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
 - [d] Google's desktop GPU paths give no float Pose masks
   (Metal fails; OpenGL ES returns 8-bit RGBA images), so the package refuses
   masks on those GPUs with the reason; landmarks run, and masks run on CPU.
-- [e] Neither desktop runtime nor Google's iOS library opens
-  Holistic's face blendshapes model on the GPU delegate.
+- [e] Google's iOS library does not open Holistic's face blendshapes
+  model on the GPU delegate. Google's 1.3.0 Linux library (its build of
+  December 2, 2026) does, on LiteRT's GPU accelerator, and the tests compare
+  Holistic with Google's C API on the same runner the way [i] says for Face
+  Detector. Google's 1.3.0 macOS library opens it on Metal too, but no test
+  covers Holistic's GPU on macOS yet. Holistic's hand tracking carries the
+  previous image's hand landmarks into the next call even in image mode, so
+  a hand can appear or vanish with the calls before it, on the CPU and the
+  GPU alike; the tests compare first calls only.
 - [f] Google's earlier Linux runtimes aborted the Image Embedder on
   OpenGL ES. Google's 1.3.0 Linux library (its build of December 2, 2026)
   runs it on LiteRT's GPU accelerator, and the tests compare it with Google's

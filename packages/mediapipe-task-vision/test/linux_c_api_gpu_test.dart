@@ -5,8 +5,8 @@ import 'dart:math' as math;
 import 'package:mediapipe_vision/mediapipe_vision.dart';
 import 'package:test/test.dart';
 
-// Hand Landmarker, Gesture Recognizer, Pose Landmarker, Face Detector and
-// Image Embedder on Linux's GPU, which Google's 1.3.0 Linux library runs on
+// Hand Landmarker, Gesture Recognizer, Pose Landmarker, Face Detector, Image
+// Embedder and Holistic Landmarker on Linux's GPU, which Google's 1.3.0 Linux library runs on
 // its statically linked LiteRT GPU accelerator (OpenGL ES). Google's reference
 // wheel does not run these on the Linux GPU, so each delegate is compared with Google's
 // own output from its C API on the same host, library and decoder
@@ -116,6 +116,82 @@ List<double> _landmarkNumbers(Object? list) => [
 List<double> _points(List<NormalizedLandmark> points) => [
   for (final p in points) ...[p.x, p.y, p.z],
 ];
+
+List<double> _worldPoints(List<Landmark> points) => [
+  for (final p in points) ...[p.x, p.y, p.z],
+];
+
+/// Holistic's landmark groups, in the order its C result lists them.
+const _holisticGroups = [
+  'face',
+  'pose',
+  'pose_world',
+  'left_hand',
+  'right_hand',
+  'left_hand_world',
+  'right_hand_world',
+];
+
+/// Holistic Landmarker on [sample] (a file under test/fixtures), with face
+/// blendshapes when [blendshapes]: every landmark group, and the blendshape
+/// scores and names. A group's length is part of the comparison, so a hand
+/// found on one side only fails it.
+_Subject _holistic(String name, String sample, {bool blendshapes = false}) =>
+    _Subject(
+      name: name,
+      read: (json) {
+        final map = json! as Map;
+        return _Values(
+          [
+            for (final group in _holisticGroups) ...[
+              (map[group] as List).length.toDouble(),
+              ..._landmarkNumbers(map[group]),
+            ],
+            for (final c in map['blendshapes'] as List)
+              ((c as Map)['score'] as num).toDouble(),
+          ],
+          const [],
+          [
+            for (final c in map['blendshapes'] as List)
+              (c as Map)['name'] as String,
+          ],
+        );
+      },
+      run: (delegate) async {
+        final task = await HolisticLandmarker.create(
+          HolisticLandmarkerOptions(
+            modelPath: 'models/holistic_landmarker.task',
+            delegate: delegate,
+            outputFaceBlendshapes: blendshapes,
+          ),
+        );
+        try {
+          final r = await task.detect(
+            VisionImage.fromFile('$_fixtures/$sample'),
+          );
+          final groups = [
+            _points(r.faceLandmarks),
+            _points(r.poseLandmarks),
+            _worldPoints(r.poseWorldLandmarks),
+            _points(r.leftHandLandmarks),
+            _points(r.rightHandLandmarks),
+            _worldPoints(r.leftHandWorldLandmarks),
+            _worldPoints(r.rightHandWorldLandmarks),
+          ];
+          final shapes = r.faceBlendshapes ?? const <MediaPipeCategory>[];
+          return _Values(
+            [
+              for (final group in groups) ...[group.length / 3, ...group],
+              for (final c in shapes) c.score,
+            ],
+            const [],
+            [for (final c in shapes) c.categoryName ?? ''],
+          );
+        } finally {
+          await task.dispose();
+        }
+      },
+    );
 
 final _subjects = [
   _Subject(
@@ -336,5 +412,14 @@ final _subjects = [
         await task.dispose();
       }
     },
+  ),
+  // The body with both hands; the portrait for the face and its
+  // blendshapes, whose model opens on Linux's GPU with Google's 1.3.0
+  // library.
+  _holistic('holistic', 'landmark_tasks/pose.jpg'),
+  _holistic(
+    'holistic_face',
+    'face_detection/landmark-ex1.jpg',
+    blendshapes: true,
   ),
 ];

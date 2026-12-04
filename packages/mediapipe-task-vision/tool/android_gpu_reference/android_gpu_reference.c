@@ -1,6 +1,6 @@
 // Google's own outputs for Hand Landmarker, Gesture Recognizer, Pose
 // Landmarker and Face Detector on an Android device or emulator, or on a
-// Linux host, where it adds Image Embedder, through Google's C API alone (no
+// Linux host, where it adds Image Embedder and Holistic Landmarker, through Google's C API alone (no
 // Dart, no package code), on the CPU or the GPU. The Android GPU references
 // in test/fixtures/android_gpu/ come from it; see
 // prepare_android_gpu_reference.sh and that folder's README. On Linux,
@@ -20,6 +20,7 @@
 #include "vision/hand_landmarker/hand_landmarker.h"
 #include "vision/pose_landmarker/pose_landmarker.h"
 #ifndef __ANDROID__
+#include "vision/holistic_landmarker/holistic_landmarker.h"
 #include "vision/image_embedder/image_embedder.h"
 #endif
 
@@ -237,6 +238,61 @@ static void embedder(const char* models, const char* samples, int gpu) {
   MpImageEmbedderClose(task, NULL);
   MpImageFree(image);
 }
+
+static void world_landmarks(const struct MpLandmarks* list) {
+  printf("[");
+  for (uint32_t i = 0; i < list->landmarks_count; ++i) {
+    const struct MpLandmark* p = &list->landmarks[i];
+    printf("%s[%.9g,%.9g,%.9g]", i ? "," : "", p->x, p->y, p->z);
+  }
+  printf("]");
+}
+
+// Linux only: Holistic Landmarker with the package's defaults (the C
+// header's suggested ones) on [sample], with face blendshapes when
+// [blendshapes], under the JSON key [key]. No segmentation mask.
+static void holistic(const char* models, const char* samples, int gpu,
+                     const char* key, const char* sample, int blendshapes) {
+  char path[1024];
+  char* err = NULL;
+  MpImagePtr image = load(samples, sample);
+  struct MpHolisticLandmarkerOptions o;
+  memset(&o, 0, sizeof o);
+  base_options(&o.base_options, models, "holistic_landmarker.task", gpu, path,
+               sizeof path);
+  o.running_mode = MP_RUNNING_MODE_IMAGE;
+  o.min_face_detection_confidence = o.min_face_presence_confidence =
+      o.min_hand_landmarks_confidence = o.min_pose_detection_confidence =
+          o.min_pose_presence_confidence = 0.5f;
+  o.min_face_suppression_threshold = o.min_pose_suppression_threshold = 0.3f;
+  o.output_face_blendshapes = blendshapes;
+  MpHolisticLandmarkerPtr task = NULL;
+  int s = MpHolisticLandmarkerCreate(&o, &task, &err);
+  if (s) fail("holistic create", s, err);
+  MpHolisticLandmarkerResult r;
+  s = MpHolisticLandmarkerDetectImage(task, image, NULL, &r, &err);
+  if (s) fail("holistic detect", s, err);
+  printf("\"%s\":{\"sample\":\"%s\",\"face\":", key, sample);
+  landmarks(&r.face_landmarks);
+  printf(",\"pose\":");
+  landmarks(&r.pose_landmarks);
+  printf(",\"pose_world\":");
+  world_landmarks(&r.pose_world_landmarks);
+  printf(",\"left_hand\":");
+  landmarks(&r.left_hand_landmarks);
+  printf(",\"right_hand\":");
+  landmarks(&r.right_hand_landmarks);
+  printf(",\"left_hand_world\":");
+  world_landmarks(&r.left_hand_world_landmarks);
+  printf(",\"right_hand_world\":");
+  world_landmarks(&r.right_hand_world_landmarks);
+  printf(",\"blendshapes\":");
+  categories(&r.face_blendshapes);
+  printf("}");
+  MpHolisticLandmarkerCloseResult(&r);
+  MpHolisticLandmarkerClose(task, NULL);
+  MpImageFree(image);
+}
 #endif
 
 int main(int argc, char** argv) {
@@ -260,6 +316,10 @@ int main(int argc, char** argv) {
 #ifndef __ANDROID__
   printf(",");
   embedder(argv[2], argv[3], gpu);
+  printf(",");
+  holistic(argv[2], argv[3], gpu, "holistic", "pose.jpg", 0);
+  printf(",");
+  holistic(argv[2], argv[3], gpu, "holistic_face", "portrait.jpg", 1);
 #endif
   printf("}\n");
   return 0;

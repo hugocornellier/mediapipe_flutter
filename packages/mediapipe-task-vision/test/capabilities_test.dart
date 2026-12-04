@@ -132,7 +132,7 @@ void main() {
       holisticLandmarkerCapabilitiesForPlatform(
         mac,
       ).unavailableReasons[Delegate.gpu],
-      contains('face blendshapes model'),
+      contains('No test covers its GPU on macOS'),
     );
     expect(
       interactiveSegmenterCapabilitiesForPlatform(mac).supportedDelegates,
@@ -289,8 +289,9 @@ void main() {
       // Google's 1.3.0 Linux library runs the embedder on LiteRT's GPU
       // accelerator; its 1.0.1 runtime aborted there.
       (imageEmbedderCapabilitiesForPlatform, true),
-      // Neither runtime opens Holistic's blendshapes model on GPU.
-      (holisticLandmarkerCapabilitiesForPlatform, false),
+      // Google's 1.3.0 Linux library opens Holistic's blendshapes model on
+      // LiteRT's GPU accelerator.
+      (holisticLandmarkerCapabilitiesForPlatform, true),
       // Face Detector's GPU inference runs on LiteRT too, as theirs does.
       (faceDetectorCapabilitiesForPlatform, true),
       (faceLandmarkerCapabilitiesForPlatform, true),
@@ -304,9 +305,9 @@ void main() {
     }
     expect(
       holisticLandmarkerCapabilitiesForPlatform(
-        linux,
+        macos,
       ).unavailableReasons[Delegate.gpu],
-      contains('face blendshapes model'),
+      contains('No test covers its GPU on macOS'),
     );
   });
 
@@ -495,7 +496,7 @@ void main() {
 
   test("an iPhone offers Holistic's CPU only", () {
     // Google's iOS library cannot open Holistic's face blendshapes model on
-    // Metal, as on the desktop GPUs; the other landmark tasks keep the GPU.
+    // Metal; the other landmark tasks keep the GPU.
     const device = TaskPlatform(
       operatingSystem: 'ios',
       architecture: 'arm64',
