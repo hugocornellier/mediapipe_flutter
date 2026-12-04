@@ -106,9 +106,13 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   stroke takes about 25 s on GitHub's Windows runner against 0.3 s on its
   Linux runner, and Google's Windows Python wheel lacks the API. The package
   does not offer the task on Windows.
-- [d] Google's desktop GPU paths give no float Pose masks
-  (Metal fails; OpenGL ES returns 8-bit RGBA images), so the package refuses
-  masks on those GPUs with the reason; landmarks run, and masks run on CPU.
+- [d] Google's Linux GPU path gives no float Pose masks (OpenGL ES returns
+  8-bit RGBA images), so the package refuses masks on that GPU with the
+  reason; landmarks run, and masks run on CPU. Metal returns float masks
+  since Google's 1.3.0 library (its 1.1 and 1.2 libraries failed to
+  initialize the mask upsampler); on an M4 Max they overlap the CPU's at
+  IoU 0.968 (IMAGE mode) and 0.961 (VIDEO mode), as Google's 1.3.0 wheel's
+  do (0.968).
 - [e] Neither desktop runtime nor Google's iOS library opens
   Holistic's face blendshapes model on the GPU delegate.
 - [f] Google's Linux runtime aborts the Image Embedder on OpenGL ES.

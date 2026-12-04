@@ -1,3 +1,10 @@
+## Unreleased
+
+- Pose Landmarker returns segmentation masks on macOS's GPU (Metal), as
+  Google's 1.3.0 library does. The package refused them there because
+  Google's earlier libraries failed to initialize the mask upsampler on
+  Metal. Linux's GPU still refuses them.
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together, so this package now
