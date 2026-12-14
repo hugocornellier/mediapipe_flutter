@@ -73,11 +73,12 @@ def sample_blocks(doc):
 
 
 def sample_files():
-    """The Dart files under samples/, apps/ and tool output aside."""
+    """The Dart files under samples/, apps/, the tests that run them and
+    tool output aside."""
     found = []
     for path in SAMPLES.rglob('*.dart'):
         parts = path.relative_to(SAMPLES).parts
-        if parts[0] not in ('apps', 'build') and not any(
+        if parts[0] not in ('apps', 'assets', 'build', 'test') and not any(
                 part.startswith('.') for part in parts):
             found.append(path.relative_to(REPO).as_posix())
     return sorted(found)

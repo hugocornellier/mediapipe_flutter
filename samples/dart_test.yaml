@@ -1,0 +1,3 @@
+# The first test to use a large model copies it out of the bundle (Parakeet,
+# Laya and EmbeddingGemma are hundreds of MB) and loads it on a CPU runner.
+timeout: 10m

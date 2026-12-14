@@ -1,0 +1,57 @@
+name: Samples run
+
+permissions:
+  contents: read
+
+# Runs every doc sample in samples/ against Google's models on the host, one
+# test per sample file (samples/test/). The models, 2.8 GB in all, are
+# bundled the way an app bundles them, by `dart run
+# mediapipe_core:bundle_models`. builder.yaml analyzes and formats the same
+# package and tool/check_docs.py keeps each sample equal to its doc block.
+on:
+  push:
+    branches: ['ci/samplerun-**']
+  workflow_dispatch:
+
+concurrency:
+  group: samples-run-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run:
+    name: 'Samples run / ${{ matrix.os }} #${{ matrix.attempt }}'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2025, windows-11-arm]
+        # More than one attempt runs the same suite on as many fresh runners.
+        attempt: [1]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: samples
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+        with:
+          python: 'false'
+          linux-profile: ${{ runner.os == 'Linux' && 'gallery' || 'none' }}
+      # Windows has no Interactive Segmenter, and its build fails when the
+      # hook is asked for one (doc/platform_setup.md); its test is skipped
+      # there.
+      - name: Leave out the Interactive Segmenter (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          sed -i '/^        - interactive_segmenter$/d' pubspec.yaml
+          if grep -q interactive_segmenter pubspec.yaml; then exit 1; fi
+      - run: flutter pub get
+      # Downloads each model from Google and checks it against its pinned
+      # SHA-256, retrying failed transfers (verified_download.dart).
+      - name: Bundle the models
+        run: dart run mediapipe_core:bundle_models
+      # Two test files at a time: the largest models take over 1 GB each
+      # while they are copied out of the bundle and loaded.
+      - name: Run every sample
+        run: flutter test --concurrency=2 --reporter expanded

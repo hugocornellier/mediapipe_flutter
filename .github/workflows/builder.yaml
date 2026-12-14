@@ -56,7 +56,7 @@ jobs:
         run: |
           flutter pub get
           flutter analyze --fatal-infos
-          dart format --output=none --set-exit-if-changed audio core decision retrieval text vision
+          dart format --output=none --set-exit-if-changed audio core decision retrieval test text vision
       # What pub.dev would receive: every package, copied outside the
       # repository, must pass `flutter pub publish --dry-run` with zero
       # warnings. Nothing is published

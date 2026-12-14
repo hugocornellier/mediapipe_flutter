@@ -1,0 +1,36 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mediapipe_vision/mediapipe_vision.dart';
+
+import '../../../../vision/object_detector/guide/run_live_stream.dart';
+import '../../../harness.dart';
+import '_dog.dart';
+
+void main() {
+  setUpSamples();
+
+  test('detects the dog in a camera frame, on detector.results', () async {
+    final dog = await decodeImage(dogPhoto);
+    final detector = await ObjectDetector.create(
+      ObjectDetectorOptions(
+        model: VisionModels.objectDetector,
+        runningMode: RunningMode.liveStream,
+        maxResults: 5,
+      ),
+    );
+    final result = detector.results.first;
+    try {
+      detectCameraFrame(
+        detector,
+        VisionImage.fromPixels(
+          pixels: dog.rgba,
+          width: dog.width,
+          height: dog.height,
+          format: VisionPixelFormat.rgba,
+        ),
+      );
+      expectDog(await result.timeout(const Duration(minutes: 1)));
+    } finally {
+      await detector.dispose();
+    }
+  });
+}

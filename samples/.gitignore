@@ -1,0 +1,5 @@
+# Written by `dart run mediapipe_core:bundle_models`; the folder stays so
+# that pubspec.yaml's asset entry resolves before the models are bundled.
+/assets/mediapipe/*
+!/assets/mediapipe/.gitkeep
+/build/

@@ -1,5 +1,5 @@
 name: mediapipe_samples
-description: The docs' Dart samples, one file each. Analyzed only.
+description: The docs' Dart samples, one file each, and the tests that run them.
 publish_to: none
 
 environment:
@@ -22,8 +22,68 @@ dependencies:
     path: ../packages/mediapipe-task-vision
   web: ^1.1.1
 
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
 # The families depend on mediapipe_core from pub.dev; the samples compile
 # against this checkout's copy.
 dependency_overrides:
   mediapipe_core:
     path: ../packages/mediapipe-core
+
+# test/ runs every sample against Google's models, bundled the way an app
+# bundles them: `dart run mediapipe_core:bundle_models` writes the models
+# listed here into assets/mediapipe/, and the hooks bundle the tasks' libraries.
+hooks:
+  user_defines:
+    mediapipe_vision:
+      tasks:
+        - face_detector
+        - face_landmarker
+        - gesture_recognizer
+        - hand_landmarker
+        - holistic_landmarker
+        - image_classifier
+        - image_embedder
+        - image_segmenter
+        - interactive_segmenter
+        - object_detector
+        - pose_landmarker
+      models:
+        - face_detector
+        - face_landmarker
+        - gesture_recognizer
+        - hand_landmarker
+        - holistic_landmarker
+        - image_classifier
+        - image_embedder
+        - image_segmenter
+        - interactive_segmenter
+        - object_detector
+        - pose_landmarker
+    mediapipe_text:
+      models:
+        - bert_classifier
+        - universal_sentence_encoder
+        - language_detector
+        - embedding_gemma
+        - proofreader
+        - summarizer
+    mediapipe_audio:
+      models:
+        - yamnet
+        - parakeet_tdt_v3
+        - phonon
+    mediapipe_decision:
+      models:
+        - laya_s256
+        - embedding_gemma_2_text
+    mediapipe_retrieval:
+      models:
+        - embedding_gemma_2_text_vision
+        - embedding_gemma_2
+
+flutter:
+  assets:
+    - assets/mediapipe/
