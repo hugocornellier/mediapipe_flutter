@@ -11,12 +11,12 @@ Every target uses Google's official runtime, with no rebuild of MediaPipe:
 
 | Target | Runtime |
 | --- | --- |
-| Web | `@mediapipe/tasks-vision` 1.4.0 JavaScript/WASM through `mediapipe_vision` |
-| iOS arm64 and simulator | Google's 1.4.0 vision library (`MediaPipeTasksVisionC`), which this package's hook bundles |
-| Android arm64, x86_64 and 32-bit armeabi-v7a (CPU) | Google's 1.4.0 vision library (`libmediapipe_tasks_vision.so`), which this package's hook bundles |
-| macOS arm64 | Google's 1.4.0 vision library (`libmediapipe_tasks_vision`) |
-| Linux x64 and arm64 | Google's 1.4.0 vision library |
-| Windows x64 and arm64 | Google's 1.4.0 vision library |
+| Web | `@mediapipe/tasks-vision` 1.5.0 JavaScript/WASM through `mediapipe_vision` |
+| iOS arm64 and simulator | Google's 1.5.0 vision library (`MediaPipeTasksVisionC`), which this package's hook bundles |
+| Android arm64, x86_64 and 32-bit armeabi-v7a (CPU) | Google's 1.5.0 vision library (`libmediapipe_tasks_vision.so`), which this package's hook bundles |
+| macOS arm64 | Google's 1.5.0 vision library (`libmediapipe_tasks_vision`) |
+| Linux x64 and arm64 | Google's 1.5.0 vision library |
+| Windows x64 and arm64 | Google's 1.5.0 vision library |
 
 ## Support
 
@@ -103,9 +103,10 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
 
 ## Upstream limits
 
-0.7.0 moved the libraries from MediaPipe 1.3.0 to 1.4.0. Each limit below
+0.7.0 moved the libraries from MediaPipe 1.3.0 to 1.4.0, and 0.8.0 from 1.4.0
+to 1.5.0. Each limit below
 names the release it was last tested with; none was tested again with 1.4.0
-unless it says so.
+or 1.5.0 unless it says so.
 
 - [b] Google's Windows library exports the stateful Interactive
   Segmenter and its masks agree with the macOS wheel's within 0.045, but a
@@ -166,7 +167,7 @@ unless it says so.
     Pose Landmarker does exactly the same, and its landmarks inside the
     frame and visible are within 0.043. On `pose.jpg` the largest difference
     is 0.0095. No physical GPU has run it.
-  - macOS, iOS and Android: not tested on 1.3.0 or 1.4.0; the package offers
+  - macOS, iOS and Android: not tested on 1.3.0, 1.4.0 or 1.5.0; the package offers
     the CPU only.
 - [f] Image Embedder on Linux's GPU. Google's 1.0.1 Linux wheel aborted the
   process during its first embeds on OpenGL ES (September 25, 2026; glibc

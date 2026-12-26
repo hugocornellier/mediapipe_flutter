@@ -1423,8 +1423,7 @@ void main() {
   });
 
   test('struct layouts match the C headers', () {
-    // The 1.4.0 header's 176 bytes and `language`, which Google added after
-    // 1.4.0: the bundled library does not read it, MediaPipe at head does.
+    // 184 bytes with `language`, which is in Google's header since 1.5.0.
     expect(sizeOf<asr.MpAudioTranscriberOptions>(), 184);
     expect(sizeOf<asr.MpTranscriptionSegment>(), 32);
     expect(sizeOf<asr.MpAudioTranscriberResult>(), 16);

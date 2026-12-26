@@ -65,9 +65,14 @@ from warmed inference. The report includes all samples, median and p95.
 ## Official reference provenance
 
 `fixtures/options-reference.json.gz` is lossless JSON generated through the
-official Python API of Google's macOS arm64 1.4.0 wheel (core's
-`releaseReferenceWheels`, `mediapipe` 1.4.0), on a GitHub-hosted macOS 15
-runner. From 1.2.3, 1.4.0 changed the over-capacity errors' status from
+official Python API of Google's macOS arm64 1.5.0 wheel (core's
+`releaseReferenceWheels`, `mediapipe` 1.5.0), on a GitHub-hosted macOS 15
+runner. Two runs on two such runners wrote the same file, byte for byte.
+From 1.4.0, 1.5.0 changed the embedding values (by up to 6.7e-3; the
+quantized bytes by one step) and the Summarizer's short key points, which
+went from two bullets to one; the errors, the Proofreader's text and the
+Summarizer's TL;DR text are the same.
+From 1.2.3, 1.4.0 changed the over-capacity errors' status from
 `INVALID_ARGUMENT` to `RESOURCE_EXHAUSTED`, and the embedding values on
 arm64. From 1.2.2, 1.2.3 changed only the
 Summarizer's long key points past their first 98 characters, which change

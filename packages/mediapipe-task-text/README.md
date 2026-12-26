@@ -21,9 +21,9 @@ models are bundled with your app at build time.
 | Summarizer 200M | `TextSummarizer` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
 
 All text tasks run on the CPU. The runtimes are Google's: its MediaPipe
-1.4.0 text library on Android 9+, iOS 15+ (devices and the arm64 simulator),
+1.5.0 text library on Android 9+, iOS 15+ (devices and the arm64 simulator),
 macOS 14+, Linux and Windows, which this package's hook bundles, and
-`@mediapipe/tasks-text` 1.4.0 in browsers.
+`@mediapipe/tasks-text` 1.5.0 in browsers.
 
 Proofreader and Summarizer are not yet available on the web, matching the
 MediaPipe Tasks Web SDK. Their capability queries report this in browsers.
@@ -41,7 +41,7 @@ Add the package from pub.dev, from your app's root:
 flutter pub add mediapipe_text
 ```
 
-This adds `mediapipe_text: ^0.7.0` to your app's `pubspec.yaml`. `mediapipe_core`
+This adds `mediapipe_text: ^0.8.0` to your app's `pubspec.yaml`. `mediapipe_core`
 comes with it, and `mediapipe_text.dart` exports its types, so you do not add or
 import core yourself.
 
@@ -395,7 +395,7 @@ version and inputs: 26 cases for the classic tasks, 17 for EmbeddingGemma, 9
 for Proofreader and 10 for Summarizer. Generated text must match byte for
 byte, and Google's releases generate different text, so each platform is
 compared with Google's wheel of its own version: the checked-in macOS
-references (Google's 1.4.0 wheel), references generated on the Linux and
+references (Google's 1.5.0 wheel), references generated on the Linux and
 Windows runners (`tool/test_modern_text.py`) and for the gallery's emulator
 and simulator builds (`tool/prepare_modern_text_reference.py`), and Google's
 JavaScript on the same page for EmbeddingGemma in browsers. Fresh Flutter apps built from the packages as pub.dev ships them run

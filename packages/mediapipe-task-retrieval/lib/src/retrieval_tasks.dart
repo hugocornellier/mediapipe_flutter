@@ -154,7 +154,7 @@ final class UniversalEmbedder {
       await _run({
         'method': 'embedAudio',
         'audioData': Float32List.fromList(audioData),
-        if (sampleRateHz != null) 'sampleRateHz': sampleRateHz,
+        'sampleRateHz': ?sampleRateHz,
         if (sampleRateHz != null) 'numChannels': numChannels ?? 1,
       }),
     );

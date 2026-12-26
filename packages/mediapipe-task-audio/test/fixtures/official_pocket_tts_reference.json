@@ -1,5 +1,5 @@
 {
-  "runtime": "mediapipe==1.4.0",
+  "runtime": "mediapipe==1.5.0",
   "source": "official Python TextToSpeech, macOS arm64 wheel, CPU",
   "models": {"pocket_tts_en_int8.litertlm": "465e0083cd61188772aed76160b07af0dcf59057497d7659f43f3f2b13a174a1"},
   "envelope": "RMS of each 0.1 s window, the last one partial",

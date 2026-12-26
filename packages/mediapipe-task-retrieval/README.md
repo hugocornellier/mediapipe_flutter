@@ -15,16 +15,16 @@ pipeline.
 | Universal Embedder | `UniversalEmbedder` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Semantic Retriever | `SemanticRetriever` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-The runtimes are Google's MediaPipe 1.4.0: its per-family retrieval C
+The runtimes are Google's MediaPipe 1.5.0: its per-family retrieval C
 library, which this package's build hook downloads and checks against its
 SHA-256 on Android 9+, iOS 15+, macOS 14+, Linux and Windows, on the CPU; and
-`@mediapipe/tasks-retrieval` 1.4.0 in browsers, on WebGPU (when a hardware
+`@mediapipe/tasks-retrieval` 1.5.0 in browsers, on WebGPU (when a hardware
 adapter is available) and on CPU (no WebGPU required). The capability queries
 list `Delegate.gpu` before `Delegate.cpu` on the web so `supportedDelegates.first`
 prefers hardware WebGPU where available and falls back to CPU elsewhere
 (including Safari/WebKit, where `Delegate.gpu` stays withheld because Google's
 runtime returned zeros for every input on 1.2.0 nightlies; WebGPU has not been
-re-tested in Safari/WebKit on 1.3.0 or 1.4.0). Two more differences the browser runtime imposes:
+re-tested in Safari/WebKit on 1.3.0, 1.4.0 or 1.5.0). Two more differences the browser runtime imposes:
 images and audio go in as bytes and samples there, never as file paths, and the
 index stays in memory, so `databasePath` is for the native platforms. In
 browsers the package fetches the model itself, since Google's task reads a
@@ -38,7 +38,7 @@ Add the package from pub.dev, from your app's root:
 flutter pub add mediapipe_retrieval
 ```
 
-This adds `mediapipe_retrieval: ^0.7.0` to your app's `pubspec.yaml`. `mediapipe_core`
+This adds `mediapipe_retrieval: ^0.8.0` to your app's `pubspec.yaml`. `mediapipe_core`
 comes with it, and `mediapipe_retrieval.dart` exports its types, so you do not add or
 import core yourself.
 
@@ -424,7 +424,7 @@ in WebKit its WebGPU path returned zeros when last checked (above).
 `dart tool/download_models.dart`, the native suite, which compares every
 embedding and retrieval with the answers Google's own Python API gave, as
 `tool/generate_reference.py` records them: text and images from the official
-mediapipe 1.4.0 wheel for macOS arm64, on a GitHub-hosted macOS 15 runner
+mediapipe 1.5.0 wheel for macOS arm64, on a GitHub-hosted macOS 15 runner
 (`test/fixtures/embedding_gemma_2_text_vision_reference.json`), and audio,
 whose embeddings Google changed in 1.2.0, from its `mediapipe-nightly`
 1.2.0rc20261018 wheel, the pinned build

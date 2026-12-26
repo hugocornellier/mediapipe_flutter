@@ -1,7 +1,7 @@
 # Official MediaPipe text references
 
 `official_reference.json` records the unmodified macOS arm64 CPU outputs of
-Google's 1.4.0 wheel (`mediapipe` 1.4.0 for macOS arm64, core's
+Google's 1.5.0 wheel (`mediapipe` 1.5.0 for macOS arm64, core's
 `releaseReferenceWheels`) for the version-1 BERT classifier, Universal Sentence
 Encoder and language detector, generated on a GitHub-hosted macOS 15 runner
 (macOS 15.8.3). Moving from Google's 1.1.0 wheel to 1.2.2 changed
@@ -17,7 +17,9 @@ classifier and language values agree within 1.2e-7 and the embedder's within
 5.2e-6. One value moved further: the classifier's `negative` score for the
 Spanish sentence of the repeated-request sequence went from 0.1525 to 0.1431,
 and the same wheel gives 0.1472 on GitHub's Linux x64 runner. Which part of
-that is the release and which the host was not measured. 1.2.3's Python names
+that is the release and which the host was not measured. Moving from 1.4.0 to
+1.5.0 on the same kind of runner changed no classifier or language value; the
+embedder's moved by up to 3.1e-6. 1.2.3's Python names
 the detections
 `languages`; the generator keeps the fixture's `detections`. Model SHA-256 pins also appear in `lib/models.dart`; the reference
 generator checks both those models and the original Google library digest.
@@ -33,7 +35,7 @@ Hosted macOS 15 runners differed from that macOS 26 physical-Mac baseline: both
 the package and fresh Flutter consumer first differed in USE greeting vector
 element 4 by `1.2814998626708984e-6`. CI therefore generates an independent
 reference using the checksum-pinned official wheel for each test runner
-(core's `releaseReferenceWheels`). The 1.4.0 baseline comes from a hosted
+(core's `releaseReferenceWheels`). The 1.5.0 baseline comes from a hosted
 runner, so a physical Mac may differ from it by more than the tests' 1e-6;
 that was not measured.
 The `1e-6` tolerance and exact quantized-byte comparisons remain unchanged.

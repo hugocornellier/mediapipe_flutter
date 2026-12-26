@@ -1,3 +1,18 @@
+## 0.8.0
+
+- Upgrade every mediapipe package to 0.8.0 together, so this package now
+  requires `mediapipe_core` ^0.8.0, which pins Google's MediaPipe 1.5.0
+  libraries (its release build of December 18, 2026). MediaPipe moves from
+  1.4.0 to 1.5.0 on Android, iOS, macOS, Linux and Windows, and browsers load
+  `@mediapipe/tasks-decision` 1.5.0.
+- In browsers, a choice's `scoringMode` now reaches Google's JavaScript by
+  name (`AUTO`, `SINGLE_TOKEN`, `FULL_OPTION`). Google's 1.5.0 web runtime
+  takes the name and throws "Unsupported scoringMode" on the number that
+  1.4.0 took, which every choice question sent.
+- The questions' documentation no longer says Google's browser runtime
+  ignores `normalizePrior` and `scoringMode`: Google's 1.5.0 JavaScript
+  passes both to its engine. Their effect in browsers is not tested.
+
 ## 0.7.0
 
 - Upgrade every mediapipe package to 0.7.0 together, so this package now

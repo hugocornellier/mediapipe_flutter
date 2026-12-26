@@ -140,6 +140,64 @@ void main() {
     }
   });
 
+  test('mediapipe_audio builds from 0.7.0 and mediapipe_retrieval from 0.8.0 '
+      'only: MediaPipe 1.5.0 changed the layout of their options', () {
+    Uri family(String name, String version) {
+      final directory = Directory(
+        '${root.path}/Pub/Cache/hosted/pub.dev/$name-$version',
+      )..createSync(recursive: true);
+      File(
+        '${directory.path}/pubspec.yaml',
+      ).writeAsStringSync('name: $name\nversion: $version\n');
+      return directory.uri;
+    }
+
+    for (final (name, minimum, tooOld, newEnough) in [
+      (
+        'mediapipe_audio',
+        '0.7.0',
+        ['0.6.0', '0.6.1', '0.5.0'],
+        ['0.7.0', '0.8.0', '1.0.0'],
+      ),
+      (
+        'mediapipe_retrieval',
+        '0.8.0',
+        ['0.7.0', '0.6.1', '0.6.0'],
+        ['0.8.0', '0.8.1', '1.0.0'],
+      ),
+    ]) {
+      for (final old in tooOld) {
+        expect(
+          () => checkFamilyRelease(
+            name,
+            family(name, old),
+            coreRoot: core('0.8.0'),
+          ),
+          throwsA(
+            isA<UnsupportedError>().having(
+              (error) => error.message,
+              'message',
+              allOf(
+                startsWith(
+                  '$name $old does not work with mediapipe_core 0.8.0, ',
+                ),
+                contains('Upgrade $name to $minimum or later'),
+              ),
+            ),
+          ),
+          reason: '$name $old',
+        );
+      }
+      for (final version in newEnough) {
+        expect(
+          () => checkFamilyRelease(name, family(name, version)),
+          returnsNormally,
+          reason: '$name $version',
+        );
+      }
+    }
+  });
+
   test('path and git checkouts build whatever their pubspec says', () {
     for (final checkout in [
       // A path dependency, such as this repository's own packages.

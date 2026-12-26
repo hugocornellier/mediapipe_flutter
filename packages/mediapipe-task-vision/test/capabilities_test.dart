@@ -5,7 +5,7 @@ const _arm32 = TaskPlatform(operatingSystem: 'android', architecture: 'arm');
 
 // Google's pinned C libraries, named so tool/pin_nightly.py moves it with
 // the pin.
-const _nativeRuntimeVersion = '1.4.0';
+const _nativeRuntimeVersion = '1.5.0';
 
 void main() {
   test('32-bit Android runs the vision tasks on the CPU only', () {

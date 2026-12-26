@@ -1,7 +1,7 @@
 """Records Google's own answers for the retrieval test cases.
 
 Runs Google's Python Universal Embedder and Semantic Retriever from the
-official mediapipe wheel (core's `releaseReferenceWheels`, 1.4.0 for the
+official mediapipe wheel (core's `releaseReferenceWheels`, 1.5.0 for the
 checked-in file) over the texts and images below and writes
 them with the wheel's and model's digests, plus the sizes of Google's C
 structs:

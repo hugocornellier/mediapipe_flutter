@@ -145,15 +145,15 @@ TaskCapabilities holisticLandmarkerCapabilitiesForPlatform(
   desktopGpuGap:
       'Google\'s macOS runtime failed to open its face blendshapes model on '
       'the GPU when last tested (MediaPipe 1.1.0), and macOS was not tested '
-      'again with 1.3.0 or 1.4.0.',
+      'again with 1.3.0, 1.4.0 or 1.5.0.',
   iosGpuGap:
       'Google\'s iOS library failed to open its face blendshapes model on '
       'the GPU when last tested (a MediaPipe 1.1.0 pre-release), and iOS was '
-      'not tested again with 1.3.0 or 1.4.0.',
+      'not tested again with 1.3.0, 1.4.0 or 1.5.0.',
   androidGpuGap:
       'Google\'s Android library failed to open its face blendshapes model on '
       'the GPU when last tested (a Pixel 8a, October 2026), and Android was '
-      'not tested again with 1.3.0 or 1.4.0.',
+      'not tested again with 1.3.0, 1.4.0 or 1.5.0.',
 );
 
 /// CPU on Google's vision library (Android, iOS, macOS arm64, Linux x64 and
@@ -333,8 +333,8 @@ TaskCapabilities interactiveSegmenterCapabilitiesForPlatform(
           'The official MediaPipe macOS GPU stroke shader requested GLSL 330 '
               'in an OpenGL 2.1 context and failed to compile in the 1.0.0, '
               '1.0.1 and 1.1.0 runtimes; the 1.2.3 wheel returned a 4-channel '
-              '8-bit image instead of a mask. Not tested with 1.3.0 or '
-              '1.4.0. Metal itself is fine; only GL-shader calculators are '
+              '8-bit image instead of a mask. Not tested with 1.3.0, 1.4.0 '
+              'or 1.5.0. Metal itself is fine; only GL-shader calculators are '
               'affected. This task supports CPU only.',
         'linux' =>
           'Interactive Segmenter GPU runs in browsers only; elsewhere it '
