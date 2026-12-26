@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:meta/meta.dart';
 
+import 'mask_tracker_types.dart';
 import 'vision_types.dart';
 
 /// What every vision task's result reports about its input: the decoded
@@ -350,6 +351,33 @@ final class ImageSegmenterResult extends VisionResult {
   @override
   String toString() =>
       'ImageSegmenterResult(${confidenceMasks?.length ?? 0} confidence masks, '
+      '${categoryMask == null ? 'no' : 'a'} category mask, '
+      '$imageWidth x $imageHeight, timestamp: $timestampMilliseconds)';
+}
+
+/// The tracked objects in one video frame.
+@immutable
+final class MaskTrackerResult extends VisionResult {
+  /// Owns an unmodifiable copy of [objects].
+  MaskTrackerResult({
+    required List<TrackedObject> objects,
+    this.categoryMask,
+    required super.imageWidth,
+    required super.imageHeight,
+    required int super.timestampMilliseconds,
+  }) : objects = List.unmodifiable(objects);
+
+  /// Every tracked object, in the order they were added, lost ones included.
+  final List<TrackedObject> objects;
+
+  /// Every object in one color-coded image, with
+  /// `MaskTrackerMaskType.categoryMask` while an object is tracked; else
+  /// null.
+  final ColorMask? categoryMask;
+
+  @override
+  String toString() =>
+      'MaskTrackerResult(${objects.length} objects, '
       '${categoryMask == null ? 'no' : 'a'} category mask, '
       '$imageWidth x $imageHeight, timestamp: $timestampMilliseconds)';
 }

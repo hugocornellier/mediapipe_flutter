@@ -73,6 +73,22 @@ jobs:
           delegate: cpu
           tasks: face_detector,face_landmarker,gesture_recognizer,hand_landmarker,holistic_landmarker,image_classifier,image_embedder,image_segmenter,interactive_segmenter,object_detector,pose_landmarker
           outcome: ${{ steps.linux_cpu.outcome }}
+      # Mask Tracker against references made on this runner: one with Google's
+      # 1.5.0 wheel's Python API and one with Google's C API, which the
+      # package must repeat exactly (tool/MASK_TRACKER.md).
+      - name: Mask Tracker against Google's Linux wheel
+        id: linux_mask_tracker
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: python3 -B packages/mediapipe-task-vision/tool/test_mask_tracker.py
+      - name: Record ${{ env.COVERAGE_PLATFORM }} CPU Mask Tracker coverage
+        if: always() && runner.os == 'Linux'
+        uses: ./.github/actions/record-coverage
+        with:
+          suite: ${{ env.COVERAGE_PLATFORM }}-mask-tracker
+          platform: ${{ env.COVERAGE_PLATFORM }}
+          delegate: cpu
+          tasks: mask_tracker
+          outcome: ${{ steps.linux_mask_tracker.outcome }}
       # Core's shared runtime here is the vision package's wheel library; the
       # suites compare with Google's Python on this runner.
       - name: Text and audio against Google's Linux wheel
@@ -166,6 +182,9 @@ jobs:
             build/modern-text-reference/*.log
             build/audio-reference/*.json
             build/audio-reference/*.log
+            build/ci-tmp/mask-tracker/*.log
+            build/ci-tmp/mask-tracker/report.json
+            build/mask-tracker-reference/*.json
           if-no-files-found: error
 
   # Windows versions disagree on an MP4 edit list in Media Foundation's MPEG-4

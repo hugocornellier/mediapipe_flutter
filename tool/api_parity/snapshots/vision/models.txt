@@ -9,6 +9,7 @@ abstract final class VisionModels
   static DownloadAsset imageEmbedder
   static DownloadAsset imageSegmenter
   static DownloadAsset interactiveSegmenter
+  static DownloadAsset maskTracker
   static DownloadAsset objectDetector
   static DownloadAsset poseLandmarker
   static Map<String, DownloadAsset> byName

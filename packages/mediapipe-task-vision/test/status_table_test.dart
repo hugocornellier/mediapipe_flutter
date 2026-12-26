@@ -23,6 +23,7 @@ final _claims = <String, TaskCapabilities Function(TaskPlatform)>{
   'Image Segmenter': imageSegmenterCapabilitiesForPlatform,
   'Interactive Segmenter (strokes)':
       interactiveSegmenterCapabilitiesForPlatform,
+  'Mask Tracker': maskTrackerCapabilitiesForPlatform,
 };
 
 /// The table's columns: the platform each describes and what its GPU path is

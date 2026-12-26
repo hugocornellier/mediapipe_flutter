@@ -26,7 +26,9 @@ describes, runs until the stream ends and disposes the task. In an app, create
 a task once and keep it for the whole video or camera session.
 
 The Interactive Segmenter works on one image with editing strokes and has no
-video or live stream mode.
+video or live stream mode. Mask Tracker has video mode only; the vision
+README shows it under
+[Mask Tracker](../../../packages/mediapipe-task-vision/README.md#mask-tracker).
 
 [Face Detector](#face-detector) ·
 [Face Landmarker](#face-landmarker) ·

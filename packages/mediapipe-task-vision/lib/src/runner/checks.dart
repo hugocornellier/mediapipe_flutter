@@ -71,6 +71,10 @@ final class VisionTaskChecks {
   /// segmentation.
   void open() => _open();
 
+  /// Forgets the last timestamp, for a task whose reset starts a new clip:
+  /// the next frame may have any timestamp.
+  void restartTimestamps() => _lastTimestamp = null;
+
   void _open() {
     if (_disposing) throw StateError('$name has been disposed.');
     if (failure case final error?) throw error;

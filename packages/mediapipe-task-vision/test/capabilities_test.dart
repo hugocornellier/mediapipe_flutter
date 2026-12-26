@@ -1,4 +1,6 @@
 import 'package:mediapipe_vision/mediapipe_vision.dart';
+import 'package:mediapipe_vision/platform_interface.dart'
+    show maskTrackerBackendFactory;
 import 'package:test/test.dart';
 
 const _arm32 = TaskPlatform(operatingSystem: 'android', architecture: 'arm');
@@ -17,6 +19,8 @@ void main() {
     ]) {
       expect(capabilities.supportedDelegates, {Delegate.cpu});
     }
+    // Mask Tracker is not offered on Android: the package has not tested it.
+    expect(maskTrackerCapabilitiesForPlatform(_arm32).isSupported, isFalse);
     expect(
       faceDetectorCapabilitiesForPlatform(
         _arm32,
@@ -99,6 +103,82 @@ void main() {
     expect(result.runtimeVersion, _nativeRuntimeVersion);
   });
 
+  test('Mask Tracker: the CPU where the package offers it, and why not '
+      'elsewhere', () {
+    TaskPlatform platform(String os, String architecture, [String? version]) =>
+        TaskPlatform(
+          operatingSystem: os,
+          architecture: architecture,
+          version: version,
+        );
+    // The desktop hosts whose CI job compares it with Google's Python API
+    // (tool/MASK_TRACKER.md).
+    for (final offered in [
+      platform('linux', 'x64'),
+      platform('linux', 'arm64'),
+      platform('macos', 'arm64', '14.0'),
+    ]) {
+      final capabilities = maskTrackerCapabilitiesForPlatform(offered);
+      expect(capabilities.supportedDelegates, {
+        Delegate.cpu,
+      }, reason: '$offered');
+      expect(capabilities.runtimeVersion, _nativeRuntimeVersion);
+      // No GPU anywhere, and the reason is the package's, not Google's.
+      expect(
+        capabilities.unavailableReasons[Delegate.gpu],
+        allOf(
+          contains('CPU only in this package'),
+          contains('has not tested its GPU delegate'),
+        ),
+        reason: '$offered',
+      );
+    }
+    expect(
+      maskTrackerCapabilitiesForPlatform(
+        platform('macos', 'arm64', '13.6'),
+      ).isSupported,
+      isFalse,
+    );
+    // Android, iOS and Windows: not tested by this package, so refused, on
+    // both delegates, with that reason.
+    for (final (untested, name) in [
+      (platform('android', 'arm64'), 'Android'),
+      (platform('android', 'x64'), 'Android'),
+      (_arm32, 'Android'),
+      (platform('ios', 'arm64', '15.0'), 'iOS'),
+      (platform('windows', 'x64'), 'Windows'),
+      (platform('windows', 'arm64'), 'Windows'),
+    ]) {
+      final capabilities = maskTrackerCapabilitiesForPlatform(untested);
+      expect(capabilities.isSupported, isFalse, reason: '$untested');
+      for (final delegate in Delegate.values) {
+        expect(
+          capabilities.unavailableReasons[delegate],
+          allOf(
+            contains('not offered by this package on $name yet'),
+            contains('has not tested it there'),
+          ),
+          reason: '$untested',
+        );
+      }
+    }
+    // Browsers: Google has the task there, as a runtime of its own that the
+    // package does not load yet. A registered backend changes nothing.
+    maskTrackerBackendFactory = (_) => throw UnimplementedError();
+    addTearDown(() => maskTrackerBackendFactory = null);
+    final web = maskTrackerCapabilitiesForPlatform(platform('web', 'unknown'));
+    expect(web.isSupported, isFalse);
+    for (final delegate in Delegate.values) {
+      expect(
+        web.unavailableReasons[delegate],
+        allOf(
+          contains('not offered by this package in browsers yet'),
+          contains('separate WebAssembly runtime'),
+        ),
+      );
+    }
+  });
+
   test("MagicTouch stays off Google's Windows library, with the reason", () {
     final windows = interactiveSegmenterCapabilitiesForPlatform(
       const TaskPlatform(operatingSystem: 'windows', architecture: 'x64'),
@@ -170,6 +250,7 @@ void main() {
       imageEmbedderCapabilitiesForPlatform,
       imageSegmenterCapabilitiesForPlatform,
       interactiveSegmenterCapabilitiesForPlatform,
+      maskTrackerCapabilitiesForPlatform,
       objectDetectorCapabilitiesForPlatform,
       poseLandmarkerCapabilitiesForPlatform,
     ]) {
@@ -206,6 +287,7 @@ void main() {
       imageEmbedderCapabilitiesForPlatform,
       imageSegmenterCapabilitiesForPlatform,
       interactiveSegmenterCapabilitiesForPlatform,
+      maskTrackerCapabilitiesForPlatform,
       objectDetectorCapabilitiesForPlatform,
       poseLandmarkerCapabilitiesForPlatform,
     ]) {

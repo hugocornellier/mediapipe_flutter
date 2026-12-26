@@ -277,6 +277,22 @@ jobs:
           delegate: gpu
           tasks: face_landmarker,gesture_recognizer,hand_landmarker,image_classifier,image_embedder,image_segmenter,object_detector,pose_landmarker
           outcome: ${{ steps.official.outcome }}
+      # Mask Tracker against references made on this runner: one with Google's
+      # 1.5.0 wheel's Python API and one with Google's C API, which the
+      # package must repeat exactly (tool/MASK_TRACKER.md).
+      - name: Mask Tracker against Google's macOS wheel
+        id: mask_tracker
+        if: ${{ !cancelled() }}
+        run: python3 -B packages/mediapipe-task-vision/tool/test_mask_tracker.py
+      - name: Record macos CPU Mask Tracker coverage (macos-mask-tracker)
+        if: always()
+        uses: ./.github/actions/record-coverage
+        with:
+          suite: macos-mask-tracker
+          platform: macos
+          delegate: cpu
+          tasks: mask_tracker
+          outcome: ${{ steps.mask_tracker.outcome }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -284,4 +300,7 @@ jobs:
           path: |
             packages/mediapipe-task-vision/build/macos-reference-validation/*.log
             packages/mediapipe-task-vision/build/macos-reference-validation/gpu/**/*.json
+            build/ci-tmp/mask-tracker/*.log
+            build/ci-tmp/mask-tracker/report.json
+            build/mask-tracker-reference/*.json
           if-no-files-found: warn

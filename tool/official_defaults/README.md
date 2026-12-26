@@ -29,7 +29,9 @@ built by `generate.py` from what still states them:
    the generative text tasks' log severity).
 2. **`supplement.json`**: the defaults those headers leave unsaid, each one
    quoted from Google's C++ or Python source at a97a872c or from a 1.5.0
-   header's prose. `generate.py` fails if a quote is no longer at its source.
+   header's prose; Mask Tracker's, which 1.5.0 adds, from Google's Python
+   source at the v1.5.0 tag (e8d09278), which its JavaScript source and the
+   C header's notes on a zeroed struct agree with. `generate.py` fails if a quote is no longer at its source.
    `nested_in` applies an entry to every struct that nests that struct (the
    C++ `ClassifierOptions` initializers apply to `classifier_options` in the
    image, text and audio classifiers and the language detector, and to both

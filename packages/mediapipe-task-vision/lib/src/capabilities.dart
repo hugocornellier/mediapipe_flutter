@@ -350,6 +350,61 @@ TaskCapabilities interactiveSegmenterCapabilitiesForPlatform(
   );
 }
 
+/// Describe the package's Mask Tracker support on this process platform.
+Future<TaskCapabilities> queryMaskTrackerCapabilities() async =>
+    maskTrackerCapabilitiesForPlatform(await currentTaskPlatform());
+
+/// Why Mask Tracker is refused in browsers: Google ships it for the web as a
+/// WebAssembly runtime of its own, beside the one its other vision tasks
+/// share, and this package's browser plugin loads only the shared one.
+const _maskTrackerWebGap =
+    'Mask Tracker is not offered by this package in browsers yet: Google '
+    'ships it for the web as a separate WebAssembly runtime, which this '
+    "package's browser plugin does not load.";
+
+/// Why Mask Tracker is refused on Android, iOS and Windows: this package has
+/// not tested it there.
+String _maskTrackerUntested(String platform) =>
+    'Mask Tracker is not offered by this package on $platform yet: this '
+    'package has not tested it there.';
+
+/// Mask Tracker support on an explicit process platform snapshot: the CPU on
+/// Google's vision library on Linux x64 and arm64 and on macOS arm64, the
+/// hosts whose CI job compares it with Google's Python API
+/// (tool/MASK_TRACKER.md). It is refused in browsers ([_maskTrackerWebGap]),
+/// on Android, iOS and Windows ([_maskTrackerUntested]) and on every GPU,
+/// which this package has not tested either. None of these is a limit of
+/// Google's that the package has found.
+TaskCapabilities maskTrackerCapabilitiesForPlatform(TaskPlatform platform) {
+  final gap = switch (platform.operatingSystem) {
+    'web' => _maskTrackerWebGap,
+    'android' => _maskTrackerUntested('Android'),
+    'ios' => _maskTrackerUntested('iOS'),
+    'windows' => _maskTrackerUntested('Windows'),
+    _ => null,
+  };
+  return TaskCapabilities.onTargets(
+    platform: platform,
+    delegates: {
+      Delegate.cpu: {
+        'linux/x64': null,
+        'linux/arm64': null,
+        'macos/arm64': '14.0',
+      },
+      Delegate.gpu: const {},
+    },
+    runtimeVersion: tasksRuntimeVersionOn(platform),
+    unavailableReasons: {
+      Delegate.cpu:
+          gap ?? 'MaskTracker requires Linux x64 or arm64, or macOS arm64.',
+      Delegate.gpu:
+          gap ??
+          'Mask Tracker runs on the CPU only in this package: this package '
+              'has not tested its GPU delegate on any platform.',
+    },
+  );
+}
+
 /// Describe the package's Object Detector support on this process platform.
 Future<TaskCapabilities> queryObjectDetectorCapabilities() async =>
     objectDetectorCapabilitiesForPlatform(await currentTaskPlatform());

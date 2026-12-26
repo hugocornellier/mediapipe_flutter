@@ -156,15 +156,22 @@ const webTasks = {
 /// browser tasks run on Google's JavaScript runtime.
 const webHostTestTasks = {'face_detector', 'face_landmarker'};
 
+/// Vision tasks the package offers that the gallery has no page for yet, so
+/// no gallery build bundles them or their models.
+const tasksWithoutPage = {'mask_tracker'};
+
 /// The tasks each target can bundle: on a native target every vision task
 /// the vision package validates there ([visionRuntimeTasks], from
-/// `vision_tasks.dart`), plus text and audio, whose packages bundle their own
-/// Google libraries; in browsers, [webTasks].
+/// `vision_tasks.dart`) that the gallery has a page for, plus text and audio,
+/// whose packages bundle their own Google libraries; in browsers, [webTasks].
 Map<String, Set<String>> galleryTargets(
   Map<String, Set<String>> visionRuntimeTasks,
 ) => {
   for (final target in nativeTargets)
-    target: {...visionRuntimeTasks[target]!, ...nonVisionTasks},
+    target: {
+      ...visionRuntimeTasks[target]!.difference(tasksWithoutPage),
+      ...nonVisionTasks,
+    },
   'web': webTasks,
 };
 

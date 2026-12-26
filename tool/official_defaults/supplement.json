@@ -3,7 +3,7 @@
     "Google's defaults the 1.5.0 C headers do not state as 'Suggested default'.",
     "Each entry quotes the text it comes from; generate.py fails if the quote is no longer at its source.",
     "'nested_in' applies an entry to every options struct that nests that struct, under its field name.",
-    "Sources: google-ai-edge/mediapipe at a97a872c (the commit that removed the C initializers) and the 1.5.0 prebuilt headers."
+    "Sources: google-ai-edge/mediapipe at a97a872c (the commit that removed the C initializers) and, for Mask Tracker, at e8d09278 (the v1.5.0 tag), and the 1.5.0 prebuilt headers."
   ],
   "entries": [
     {
@@ -217,6 +217,38 @@
       "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_proofreader.py",
       "quote": "max_num_tokens: Optional[int] = None",
       "meaning": "None: unset, about 4000 tokens; 0 in C"
+    },
+    {
+      "struct": "MpMaskTrackerOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_VIDEO",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/e8d09278e6b868635011a1c95f2863772be20606/mediapipe/tasks/python/vision/mask_tracker.py",
+      "quote": "running_mode: _RunningMode = _RunningMode.VIDEO",
+      "meaning": "The C header: 0 is invalid; VIDEO or LIVE_STREAM must be set."
+    },
+    {
+      "struct": "MpMaskTrackerOptions",
+      "field": "mask_type",
+      "value": "MP_MASK_TRACKER_MASK_TYPE_OBJECT_MASKS",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/e8d09278e6b868635011a1c95f2863772be20606/mediapipe/tasks/python/vision/mask_tracker.py",
+      "quote": "mask_type: MaskTrackerMaskType = MaskTrackerMaskType.OBJECT_MASKS",
+      "meaning": "The C header: a zeroed struct's NONE differs from the C++ default. Google's JavaScript: \"Defaults to 'OBJECT_MASKS'.\""
+    },
+    {
+      "struct": "MpMaskTrackerOptions",
+      "field": "mask_colors",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/e8d09278e6b868635011a1c95f2863772be20606/mediapipe/tasks/python/vision/mask_tracker.py",
+      "quote": "mask_colors: Sequence[tuple[float, float, float, float]] = ()",
+      "meaning": "No colors: Google's palette (white, red, green, blue, yellow, cyan, magenta)."
+    },
+    {
+      "struct": "MpMaskTrackerOptions",
+      "field": "enable_roi_tracking",
+      "value": true,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/e8d09278e6b868635011a1c95f2863772be20606/mediapipe/tasks/python/vision/mask_tracker.py",
+      "quote": "enable_roi_tracking: bool = True",
+      "meaning": "The C header: \"Recommended\"; a zeroed struct's false differs from the C++ default. Google's JavaScript: \"Defaults to true.\""
     }
   ]
 }

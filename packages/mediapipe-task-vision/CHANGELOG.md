@@ -5,6 +5,26 @@
   libraries (its release build of December 18, 2026). MediaPipe moves from
   1.4.0 to 1.5.0 on Android, iOS, macOS, Linux and Windows, and browsers load
   `@mediapipe/tasks-vision` 1.5.0.
+- New: `MaskTracker`, Google's Mask Tracker task from MediaPipe 1.5.0. Choose
+  objects in a video with points, a box or strokes (`addObject`,
+  `addObjectFromStrokes`, `updateObject`, `updateObjectFromStrokes`,
+  `removeObject`, `reset`), then call `trackForVideo` for each frame to get
+  every object's score, box and mask (`MaskTrackerOptions.maskType`: a binary
+  mask per object, one color-coded image, or none). The model is
+  `VisionModels.maskTracker` (`mask_tracker` in the pubspec's `models` list),
+  Google's EdgeTAM `edgetam_S512_m2_fp16.task`. What this first version
+  offers, and what has been run
+  ([tool/MASK_TRACKER.md](https://github.com/google/flutter-mediapipe/blob/main/packages/mediapipe-task-vision/tool/MASK_TRACKER.md)):
+  - The CPU on Linux x64 and arm64 and macOS arm64, where CI compares the
+    package with Google's Python API on the runner. Its defaults are
+    Google's.
+  - Not on Android, iOS or Windows, and not on any GPU: the package has not
+    tested it there yet. `queryMaskTrackerCapabilities()` says so and
+    `create` throws `RuntimeUnavailableException`.
+  - Not in browsers yet: Google ships the browser task as a WebAssembly
+    runtime of its own, which the package's web plugin does not load.
+  - Video mode only; no live stream mode yet. Mask prompts, the tracking
+    region, packed masks and raw logits of Google's C API are not exposed.
 
 ## 0.7.0
 

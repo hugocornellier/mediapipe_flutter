@@ -42,6 +42,7 @@ have no home in `tool/coverage/matrix.json` yet, so they are kept by hand.
 | Image Embedder | WebGL | Metal | GPU | Metal [h] | GL ES [f] | CPU |
 | Image Segmenter | WebGL | Metal | CPU [j] | Metal [h] | GL ES | CPU |
 | Interactive Segmenter (strokes) | WebGL | CPU | CPU | CPU [g] | CPU [g] | ✗ [b] |
+| Mask Tracker | ✗ [m] | ✗ [m] | ✗ [m] | CPU [m] | CPU [m] | ✗ [m] |
 
 Pose and Holistic segmentation masks are returned on every target. Android
 GPU is declared for arm64 devices only, and withdrawn on any emulator, whose
@@ -88,6 +89,10 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   runners (`tool/test_macos_references.py`, and the checked-in M4 Metal
   references in the package suites). Pose's Metal masks have no reference
   to compare with and are checked without one [d].
+- **Mask Tracker**, new in 0.8.0, is not covered by the entries above. The
+  Linux and macOS jobs compare it with Google's Python API on the runner
+  (`tool/test_mask_tracker.py`) and with Google's C API, and require every
+  value to be equal [m].
 - **Linux and Windows:** `tool/test_desktop.py` compares every task with
   references the pinned wheel generates on the same runner, then builds and
   runs a Flutter app. Linux GPU is checked on CI runners, x64 and arm64,
@@ -240,6 +245,22 @@ or 1.5.0 unless it says so.
   `test/fixtures/android_gpu/`. That software GPU is 3 to 50 times slower
   than the emulator's CPU, so the package keeps emulators on the CPU; no
   physical phone has run 1.3.0 yet.
+- [m] Mask Tracker, which Google's 1.5.0 library adds. None of this is a
+  limit of Google's that the package has found; it is what the package has
+  tested so far (`MASK_TRACKER.md`).
+  - Linux x64 and arm64 and macOS arm64 offer the CPU. `tool/test_mask_tracker.py`,
+    which the desktop and macOS workflows run, generates a reference with
+    Google's 1.5.0 Python API on the runner and holds the package to it
+    (`test/mask_tracker_test.dart`). On GitHub's Linux x64, Linux arm64 and
+    macOS arm64 runners (December 25, 2026) the package repeats that
+    reference, and Google's C API called without the package, bit for bit,
+    for every score, box and mask of a six-tracker scenario.
+  - Android, iOS and Windows: the package has not tested it there, so it
+    refuses it.
+  - No GPU has been tested, so every target offers the CPU only.
+  - Browsers: Google's `@mediapipe/tasks-vision` 1.5.0 has the task with
+    WebAssembly files of its own, which the package's browser plugin does not
+    load, so the package refuses it there.
 - [j] Google's Android Image Segmenter aborts the app when
   it reads a GPU mask: its C library on a Pixel 3 (Adreno 630), and its Java
   SDK before it on PowerVR GPUs (Galaxy A12, Pixel 10, Pixel 11). No caller
