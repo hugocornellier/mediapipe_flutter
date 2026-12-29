@@ -81,7 +81,8 @@ final class TextPart extends ContentPart
   new TextPart(String text)
 final class UniversalEmbedder
   Delegate get delegate
-  Future<UniversalEmbedderResult> embedAudio(Float32List audioData)
+  Future<UniversalEmbedderResult> embedAudio(Float32List audioData, {double? sampleRateHz, int? numChannels})
+  Future<UniversalEmbedderResult> embedAudioBytes(Uint8List audioBytes)
   Future<UniversalEmbedderResult> embedImage(Uint8List imageBytes)
   Future<UniversalEmbedderResult> embedText(String text)
   Future<void> dispose()

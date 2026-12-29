@@ -1,8 +1,8 @@
 {
- "mediapipe": "1.4.0",
+ "mediapipe": "1.5.0",
  "platform": "darwin/arm64",
  "library": "libmediapipe.dylib",
- "librarySha256": "59c8a27a3509a0cb788c17adc39fe5774a85f477536770cba67922980e5cff0a",
+ "librarySha256": "8050b7a778be4664b28c7eb8127d34c676e37e4882a168aeac1d6db5a866f480",
  "model": "embeddinggemma-2-text-vision-440m.litertlm",
  "modelSha256": "92dcbea108899e5d6e30d919b0744f90d9967e80c67a4ab5503ac16d54f62eb0",
  "cases": [
@@ -22,35 +22,35 @@
    "results": [
     {
      "value": true,
-     "probabilityTrue": 0.8512704968452454,
-     "confidence": 0.7025409936904907
+     "probabilityTrue": 0.8564777374267578,
+     "confidence": 0.7129554748535156
     },
     {
      "value": false,
-     "probabilityTrue": 0.16609521210193634,
-     "confidence": 0.6678096055984497
+     "probabilityTrue": 0.18408362567424774,
+     "confidence": 0.6318327188491821
     },
     {
      "value": false,
-     "probabilityTrue": 0.11968136578798294,
-     "confidence": 0.7606372833251953
+     "probabilityTrue": 0.12261485308408737,
+     "confidence": 0.7547702789306641
     }
    ],
    "batch": [
     {
      "value": true,
-     "probabilityTrue": 0.8512704968452454,
-     "confidence": 0.7025409936904907
+     "probabilityTrue": 0.8564777374267578,
+     "confidence": 0.7129554748535156
     },
     {
      "value": false,
-     "probabilityTrue": 0.16609521210193634,
-     "confidence": 0.6678096055984497
+     "probabilityTrue": 0.18408362567424774,
+     "confidence": 0.6318327188491821
     },
     {
      "value": false,
-     "probabilityTrue": 0.11968136578798294,
-     "confidence": 0.7606372833251953
+     "probabilityTrue": 0.12261485308408737,
+     "confidence": 0.7547702789306641
     }
    ]
   },
@@ -70,35 +70,35 @@
    "results": [
     {
      "value": false,
-     "probabilityTrue": 0.8512704968452454,
-     "confidence": 0.05414386838674545
+     "probabilityTrue": 0.8564777374267578,
+     "confidence": 0.048358045518398285
     },
     {
      "value": false,
-     "probabilityTrue": 0.16609521210193634,
-     "confidence": 0.8154497742652893
+     "probabilityTrue": 0.18408362567424774,
+     "confidence": 0.7954626083374023
     },
     {
      "value": false,
-     "probabilityTrue": 0.11968136578798294,
-     "confidence": 0.8670207262039185
+     "probabilityTrue": 0.12261485308408737,
+     "confidence": 0.8637612462043762
     }
    ],
    "batch": [
     {
      "value": false,
-     "probabilityTrue": 0.8512704968452454,
-     "confidence": 0.05414386838674545
+     "probabilityTrue": 0.8564777374267578,
+     "confidence": 0.048358045518398285
     },
     {
      "value": false,
-     "probabilityTrue": 0.16609521210193634,
-     "confidence": 0.8154497742652893
+     "probabilityTrue": 0.18408362567424774,
+     "confidence": 0.7954626083374023
     },
     {
      "value": false,
-     "probabilityTrue": 0.11968136578798294,
-     "confidence": 0.8670207262039185
+     "probabilityTrue": 0.12261485308408737,
+     "confidence": 0.8637612462043762
     }
    ]
   },
@@ -118,35 +118,35 @@
    "results": [
     {
      "value": false,
-     "probabilityTrue": 0.0728294849395752,
-     "confidence": 0.8543410301208496
+     "probabilityTrue": 0.07099702209234238,
+     "confidence": 0.858005940914154
     },
     {
      "value": false,
-     "probabilityTrue": 0.03678923100233078,
-     "confidence": 0.9264215230941772
+     "probabilityTrue": 0.03498293086886406,
+     "confidence": 0.9300341606140137
     },
     {
      "value": false,
-     "probabilityTrue": 0.06582125276327133,
-     "confidence": 0.8683574795722961
+     "probabilityTrue": 0.06756139546632767,
+     "confidence": 0.8648772239685059
     }
    ],
    "batch": [
     {
      "value": false,
-     "probabilityTrue": 0.0728294849395752,
-     "confidence": 0.8543410301208496
+     "probabilityTrue": 0.07099702209234238,
+     "confidence": 0.858005940914154
     },
     {
      "value": false,
-     "probabilityTrue": 0.03678923100233078,
-     "confidence": 0.9264215230941772
+     "probabilityTrue": 0.03498293086886406,
+     "confidence": 0.9300341606140137
     },
     {
      "value": false,
-     "probabilityTrue": 0.06582125276327133,
-     "confidence": 0.8683574795722961
+     "probabilityTrue": 0.06756139546632767,
+     "confidence": 0.8648772239685059
     }
    ]
   },
@@ -171,12 +171,12 @@
     {
      "selectedKey": "shipping",
      "probabilities": {
-      "billing": 0.2605088949203491,
-      "shipping": 0.6956090331077576,
-      "other": 0.008232688531279564,
-      "account": 0.0356493704020977
+      "shipping": 0.6542224884033203,
+      "account": 0.036462366580963135,
+      "billing": 0.30204516649246216,
+      "other": 0.007269970141351223
      },
-     "confidence": 0.45086079835891724,
+     "confidence": 0.425998330116272,
      "predictionSet": [
       "shipping",
       "billing"
@@ -185,12 +185,12 @@
     {
      "selectedKey": "shipping",
      "probabilities": {
-      "other": 0.3159721791744232,
-      "account": 0.060241978615522385,
-      "shipping": 0.5780282616615295,
-      "billing": 0.045757558196783066
+      "other": 0.3013836443424225,
+      "shipping": 0.587621808052063,
+      "billing": 0.048466045409440994,
+      "account": 0.06252848356962204
      },
-     "confidence": 0.2849675118923187,
+     "confidence": 0.2830299735069275,
      "predictionSet": [
       "shipping",
       "other",
@@ -200,12 +200,12 @@
     {
      "selectedKey": "account",
      "probabilities": {
-      "other": 0.017031533643603325,
-      "account": 0.9782928824424744,
-      "shipping": 0.000249271048232913,
-      "billing": 0.004426336847245693
+      "shipping": 0.00022502921638078988,
+      "account": 0.9780750870704651,
+      "other": 0.017213579267263412,
+      "billing": 0.004486307967454195
      },
-     "confidence": 0.9156790375709534,
+     "confidence": 0.9150601625442505,
      "predictionSet": [
       "account"
      ]
@@ -215,12 +215,12 @@
     {
      "selectedKey": "shipping",
      "probabilities": {
-      "billing": 0.2605088949203491,
-      "shipping": 0.6956090331077576,
-      "other": 0.008232688531279564,
-      "account": 0.0356493704020977
+      "account": 0.036462366580963135,
+      "other": 0.007269970141351223,
+      "shipping": 0.6542224884033203,
+      "billing": 0.30204516649246216
      },
-     "confidence": 0.45086079835891724,
+     "confidence": 0.425998330116272,
      "predictionSet": [
       "shipping",
       "billing"
@@ -229,12 +229,12 @@
     {
      "selectedKey": "shipping",
      "probabilities": {
-      "other": 0.3159721791744232,
-      "account": 0.060241978615522385,
-      "shipping": 0.5780282616615295,
-      "billing": 0.045757558196783066
+      "other": 0.3013836443424225,
+      "billing": 0.048466045409440994,
+      "account": 0.06252848356962204,
+      "shipping": 0.587621808052063
      },
-     "confidence": 0.2849675118923187,
+     "confidence": 0.2830299735069275,
      "predictionSet": [
       "shipping",
       "other",
@@ -244,12 +244,12 @@
     {
      "selectedKey": "account",
      "probabilities": {
-      "account": 0.9782928824424744,
-      "shipping": 0.000249271048232913,
-      "billing": 0.004426336847245693,
-      "other": 0.017031533643603325
+      "other": 0.017213579267263412,
+      "account": 0.9780750870704651,
+      "billing": 0.004486307967454195,
+      "shipping": 0.00022502921638078988
      },
-     "confidence": 0.9156790375709534,
+     "confidence": 0.9150601625442505,
      "predictionSet": [
       "account"
      ]
@@ -276,11 +276,11 @@
     {
      "selectedKey": "question",
      "probabilities": {
-      "complaint": 0.4930967390537262,
-      "question": 0.5030646324157715,
-      "praise": 0.003838620614260435
+      "praise": 0.00397597998380661,
+      "question": 0.5466600656509399,
+      "complaint": 0.44936397671699524
      },
-     "confidence": 0.348613977432251,
+     "confidence": 0.3522949516773224,
      "predictionSet": [
       "question",
       "complaint"
@@ -289,11 +289,11 @@
     {
      "selectedKey": "praise",
      "probabilities": {
-      "question": 0.03766070678830147,
-      "complaint": 0.005070040002465248,
-      "praise": 0.9572692513465881
+      "question": 0.033444516360759735,
+      "complaint": 0.004097316414117813,
+      "praise": 0.9624581933021545
      },
-     "confidence": 0.8251509666442871,
+     "confidence": 0.842535138130188,
      "predictionSet": [
       "praise"
      ]
@@ -301,11 +301,11 @@
     {
      "selectedKey": "question",
      "probabilities": {
-      "complaint": 0.21377064287662506,
-      "question": 0.6464883685112,
-      "praise": 0.139740988612175
+      "question": 0.6806220412254333,
+      "complaint": 0.17608904838562012,
+      "praise": 0.14328891038894653
      },
-     "confidence": 0.19278168678283691,
+     "confidence": 0.2298571914434433,
      "predictionSet": [
       "question",
       "complaint",
@@ -317,11 +317,11 @@
     {
      "selectedKey": "question",
      "probabilities": {
-      "question": 0.5030646324157715,
-      "complaint": 0.4930967390537262,
-      "praise": 0.003838620614260435
+      "complaint": 0.44936397671699524,
+      "question": 0.5466600656509399,
+      "praise": 0.00397597998380661
      },
-     "confidence": 0.348613977432251,
+     "confidence": 0.3522949516773224,
      "predictionSet": [
       "question",
       "complaint"
@@ -330,11 +330,11 @@
     {
      "selectedKey": "praise",
      "probabilities": {
-      "praise": 0.9572692513465881,
-      "question": 0.03766070678830147,
-      "complaint": 0.005070040002465248
+      "question": 0.033444516360759735,
+      "praise": 0.9624581933021545,
+      "complaint": 0.004097316414117813
      },
-     "confidence": 0.8251509666442871,
+     "confidence": 0.842535138130188,
      "predictionSet": [
       "praise"
      ]
@@ -342,11 +342,11 @@
     {
      "selectedKey": "question",
      "probabilities": {
-      "complaint": 0.21377064287662506,
-      "question": 0.6464883685112,
-      "praise": 0.139740988612175
+      "praise": 0.14328891038894653,
+      "question": 0.6806220412254333,
+      "complaint": 0.17608904838562012
      },
-     "confidence": 0.19278168678283691,
+     "confidence": 0.2298571914434433,
      "predictionSet": [
       "question",
       "complaint",
@@ -375,41 +375,41 @@
    ],
    "results": [
     {
-     "expectedScore": 0.8479011654853821,
-     "probabilities": [0.18837162852287292, 0.7938776016235352, 0.004496072418987751, 0.007987309247255325, 0.005267375148832798],
-     "confidence": 0.6345217227935791,
+     "expectedScore": 0.8451891541481018,
+     "probabilities": [0.18818116188049316, 0.7950816750526428, 0.004871415439993143, 0.007098261266946793, 0.004767469596117735],
+     "confidence": 0.6376410126686096,
      "selectedKey": "2"
     },
     {
-     "expectedScore": 3.482459545135498,
-     "probabilities": [0.00134863646235317, 0.003248194931074977, 0.006776259280741215, 0.48884889483451843, 0.49977803230285645],
-     "confidence": 0.5291037559509277,
+     "expectedScore": 3.484614849090576,
+     "probabilities": [0.0012496570125222206, 0.003231892129406333, 0.007448505610227585, 0.48579370975494385, 0.5022762417793274],
+     "confidence": 0.5277963280677795,
      "selectedKey": "5"
     },
     {
-     "expectedScore": 1.8641424179077148,
-     "probabilities": [0.08342475444078445, 0.34434449672698975, 0.286125123500824, 0.19687481224536896, 0.08923082053661346],
-     "confidence": 0.08791486918926239,
+     "expectedScore": 1.8039629459381104,
+     "probabilities": [0.08418890833854675, 0.3709350526332855, 0.2857268154621124, 0.17502257227897644, 0.08412665873765945],
+     "confidence": 0.10066113620996475,
      "selectedKey": "2"
     }
    ],
    "batch": [
     {
-     "expectedScore": 0.8479011654853821,
-     "probabilities": [0.18837162852287292, 0.7938776016235352, 0.004496072418987751, 0.007987309247255325, 0.005267375148832798],
-     "confidence": 0.6345217227935791,
+     "expectedScore": 0.8451891541481018,
+     "probabilities": [0.18818116188049316, 0.7950816750526428, 0.004871415439993143, 0.007098261266946793, 0.004767469596117735],
+     "confidence": 0.6376410126686096,
      "selectedKey": "2"
     },
     {
-     "expectedScore": 3.482459545135498,
-     "probabilities": [0.00134863646235317, 0.003248194931074977, 0.006776259280741215, 0.48884889483451843, 0.49977803230285645],
-     "confidence": 0.5291037559509277,
+     "expectedScore": 3.484614849090576,
+     "probabilities": [0.0012496570125222206, 0.003231892129406333, 0.007448505610227585, 0.48579370975494385, 0.5022762417793274],
+     "confidence": 0.5277963280677795,
      "selectedKey": "5"
     },
     {
-     "expectedScore": 1.8641424179077148,
-     "probabilities": [0.08342475444078445, 0.34434449672698975, 0.286125123500824, 0.19687481224536896, 0.08923082053661346],
-     "confidence": 0.08791486918926239,
+     "expectedScore": 1.8039629459381104,
+     "probabilities": [0.08418890833854675, 0.3709350526332855, 0.2857268154621124, 0.17502257227897644, 0.08412665873765945],
+     "confidence": 0.10066113620996475,
      "selectedKey": "2"
     }
    ]
@@ -432,41 +432,41 @@
    ],
    "results": [
     {
-     "expectedScore": 0.8513777256011963,
-     "probabilities": [0.19844108819961548, 0.751740038394928, 0.04981883987784386],
-     "confidence": 0.3765987753868103,
+     "expectedScore": 0.8684679269790649,
+     "probabilities": [0.17325884103775024, 0.7850143909454346, 0.04172678291797638],
+     "confidence": 0.42993319034576416,
      "selectedKey": "2"
     },
     {
-     "expectedScore": 0.32289236783981323,
-     "probabilities": [0.7450125813484192, 0.1870824098587036, 0.06790497899055481],
-     "confidence": 0.3486996293067932,
+     "expectedScore": 0.3343261778354645,
+     "probabilities": [0.7295801639556885, 0.20651350915431976, 0.06390633434057236],
+     "confidence": 0.3341212272644043,
      "selectedKey": "1"
     },
     {
-     "expectedScore": 0.48837757110595703,
-     "probabilities": [0.5989995002746582, 0.3136235177516937, 0.08737701922655106],
-     "confidence": 0.19568227231502533,
+     "expectedScore": 0.5284637212753296,
+     "probabilities": [0.5433530211448669, 0.3848302364349365, 0.07181674987077713],
+     "confidence": 0.19163724780082703,
      "selectedKey": "1"
     }
    ],
    "batch": [
     {
-     "expectedScore": 0.8513777256011963,
-     "probabilities": [0.19844108819961548, 0.751740038394928, 0.04981883987784386],
-     "confidence": 0.3765987753868103,
+     "expectedScore": 0.8684679269790649,
+     "probabilities": [0.17325884103775024, 0.7850143909454346, 0.04172678291797638],
+     "confidence": 0.42993319034576416,
      "selectedKey": "2"
     },
     {
-     "expectedScore": 0.32289236783981323,
-     "probabilities": [0.7450125813484192, 0.1870824098587036, 0.06790497899055481],
-     "confidence": 0.3486996293067932,
+     "expectedScore": 0.3343261778354645,
+     "probabilities": [0.7295801639556885, 0.20651350915431976, 0.06390633434057236],
+     "confidence": 0.3341212272644043,
      "selectedKey": "1"
     },
     {
-     "expectedScore": 0.48837757110595703,
-     "probabilities": [0.5989995002746582, 0.3136235177516937, 0.08737701922655106],
-     "confidence": 0.19568227231502533,
+     "expectedScore": 0.5284637212753296,
+     "probabilities": [0.5433530211448669, 0.3848302364349365, 0.07181674987077713],
+     "confidence": 0.19163724780082703,
      "selectedKey": "1"
     }
    ]

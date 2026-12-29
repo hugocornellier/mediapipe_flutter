@@ -35,10 +35,9 @@ final class MpAudioTranscriberOptions extends Struct {
 
   /// Nullable. Optional BCP-47 language tag; mutually exclusive with [prompt].
   ///
-  /// Google added it after MediaPipe 1.4.0, so core's `native/include` header
-  /// does not have it, and the 1.4.0 library the hooks bundle never reads
-  /// these 8 bytes. It is declared for builds against MediaPipe at head,
-  /// which read it. The package leaves it null.
+  /// In Google's header since MediaPipe 1.5.0; an older `mediapipe_audio`
+  /// that does not allocate it is refused by core's `checkFamilyRelease`. The
+  /// package leaves it null.
   external Pointer<Char> language;
 }
 

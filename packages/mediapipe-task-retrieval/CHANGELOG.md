@@ -1,3 +1,19 @@
+## 0.8.0
+
+- Upgrade every mediapipe package to 0.8.0 together, so this package now
+  requires `mediapipe_core` ^0.8.0, which pins Google's MediaPipe 1.5.0
+  libraries (its release build of December 18, 2026). MediaPipe moves from
+  1.4.0 to 1.5.0 on Android, iOS, macOS, Linux and Windows, and browsers load
+  `@mediapipe/tasks-retrieval` 1.5.0.
+- New on pub.dev with the 1.5.0 libraries, which they need:
+  `UniversalEmbedder.embedAudioBytes` embeds encoded audio (WAV, FLAC or
+  MP3), and `embedAudio` takes `sampleRateHz` and `numChannels`, with which
+  Google's runtime downmixes interleaved PCM to mono and resamples it.
+- The native Semantic Retriever options follow Google's 1.5.0 layout, which
+  drops the two embedder fields 1.4.0 had. The Dart API does not change.
+  `mediapipe_core` 0.8.0 refuses older releases of this package, whose
+  options have the 1.4.0 layout.
+
 ## 0.7.0
 
 - Upgrade every mediapipe package to 0.7.0 together, so this package now

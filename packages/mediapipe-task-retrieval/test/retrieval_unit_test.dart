@@ -56,7 +56,7 @@ const _arm32 = TaskPlatform(operatingSystem: 'android', architecture: 'arm');
 
 // Google's pinned C libraries, named so tool/pin_nightly.py moves it with
 // the pin.
-const _nativeRuntimeVersion = '1.4.0';
+const _nativeRuntimeVersion = '1.5.0';
 
 void main() {
   test(
@@ -274,12 +274,11 @@ void main() {
         ),
         throwsArgumentError,
       );
-      await embedder.embedAudioBytes(Uint8List.fromList([0x52, 0x49, 0x46, 0x46]));
-      expect(backend.requests.last['method'], 'embedAudioBytes');
-      expect(
-        () => embedder.embedAudioBytes(Uint8List(0)),
-        throwsArgumentError,
+      await embedder.embedAudioBytes(
+        Uint8List.fromList([0x52, 0x49, 0x46, 0x46]),
       );
+      expect(backend.requests.last['method'], 'embedAudioBytes');
+      expect(() => embedder.embedAudioBytes(Uint8List(0)), throwsArgumentError);
       expect(
         UniversalEmbedder.cosineSimilarity(
           result.embeddings.single,

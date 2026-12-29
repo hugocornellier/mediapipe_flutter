@@ -12,7 +12,7 @@ const _arm32 = TaskPlatform(operatingSystem: 'android', architecture: 'arm');
 
 // Google's pinned C libraries, named so tool/pin_nightly.py moves it with
 // the pin.
-const _nativeRuntimeVersion = '1.4.0';
+const _nativeRuntimeVersion = '1.5.0';
 
 void main() {
   test('32-bit Android refuses Decision Maker, its models need 64-bit', () {
@@ -148,9 +148,11 @@ void main() {
     expect(() => task.prewarmChoice(choice), throwsStateError);
   });
 
-  // The native and browser runtimes both receive toJson's scoringMode, which
-  // must be Google's ScoringMode number: SCORING_AUTO 0, SCORING_SINGLE_TOKEN
-  // 1 and SCORING_FULL_OPTION 2 in its Python decision_maker.py (1.1.0).
+  // The native runtime receives toJson's scoringMode, which must be Google's
+  // ScoringMode number: SCORING_AUTO 0, SCORING_SINGLE_TOKEN 1 and
+  // SCORING_FULL_OPTION 2 in its Python decision_maker.py (1.1.0). The browser
+  // worker turns the number into the name Google's JavaScript takes from 1.5.0
+  // (AUTO, SINGLE_TOKEN, FULL_OPTION, in this order).
   test(
     'a choice sends every option, its scoring mode as Google numbers it',
     () {

@@ -22,13 +22,13 @@ initializer. Google's commit
 removed them, so from 1.3.0 on the C structs carry no defaults. The table is
 built by `generate.py` from what still states them:
 
-1. **The 1.4.0 C headers** (Google's prebuilt archive,
-   `gs://mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/`): each field's
+1. **The 1.5.0 C headers** (Google's prebuilt archive,
+   `gs://mediapipe-assets/prebuilts/mediapipe_tasks_c/1.5.0/`): each field's
    `// Suggested default: X.` comment, which a97a872c added in place of the
    initializers, and the `(default N)` comments (semantic retriever chunking,
    the generative text tasks' log severity).
 2. **`supplement.json`**: the defaults those headers leave unsaid, each one
-   quoted from Google's C++ or Python source at a97a872c or from a 1.4.0
+   quoted from Google's C++ or Python source at a97a872c or from a 1.5.0
    header's prose. `generate.py` fails if a quote is no longer at its source.
    `nested_in` applies an entry to every struct that nests that struct (the
    C++ `ClassifierOptions` initializers apply to `classifier_options` in the

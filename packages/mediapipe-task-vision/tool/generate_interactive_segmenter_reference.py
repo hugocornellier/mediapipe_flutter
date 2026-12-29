@@ -1,11 +1,11 @@
 """Generate masks and ABI facts through Google's unmodified Python API.
 
 It runs Google's release wheel pinned for this host (core's
-`releaseReferenceWheels`, 1.4.0 since 0.7.0, through tool/official_wheels.py).
+`releaseReferenceWheels`, 1.5.0 since 0.8.0, through tool/official_wheels.py).
 The checked-in fixtures were generated with the macOS arm64 1.2.3 wheel,
 whose masks differ from those of the 1.1.0 wheel the other vision references
 come from, most of all for lassos and the blank image; they were not
-generated again with 1.4.0. The package's suite does not compare with them:
+generated again with 1.4.0 or 1.5.0. The package's suite does not compare with them:
 it compares with the goldens that tool/pack_interactive_segmenter_goldens.py
 packs from the library's own masks. --python-package-root may point at an extracted,
 checksum-verified copy of that wheel.

@@ -11,12 +11,12 @@ Every target uses Google's official runtime, with no rebuild of MediaPipe:
 
 | Target | Runtime |
 | --- | --- |
-| Web | `@mediapipe/tasks-vision` 1.4.0 JavaScript/WASM through `mediapipe_vision` |
-| iOS arm64 and simulator | Google's 1.4.0 vision library (`MediaPipeTasksVisionC`), which this package's hook bundles |
-| Android arm64, x86_64 and 32-bit armeabi-v7a (CPU) | Google's 1.4.0 vision library (`libmediapipe_tasks_vision.so`), which this package's hook bundles |
-| macOS arm64 | Google's 1.4.0 vision library (`libmediapipe_tasks_vision`) |
-| Linux x64 and arm64 | Google's 1.4.0 vision library |
-| Windows x64 and arm64 | Google's 1.4.0 vision library |
+| Web | `@mediapipe/tasks-vision` 1.5.0 JavaScript/WASM through `mediapipe_vision` |
+| iOS arm64 and simulator | Google's 1.5.0 vision library (`MediaPipeTasksVisionC`), which this package's hook bundles |
+| Android arm64, x86_64 and 32-bit armeabi-v7a (CPU) | Google's 1.5.0 vision library (`libmediapipe_tasks_vision.so`), which this package's hook bundles |
+| macOS arm64 | Google's 1.5.0 vision library (`libmediapipe_tasks_vision`) |
+| Linux x64 and arm64 | Google's 1.5.0 vision library |
+| Windows x64 and arm64 | Google's 1.5.0 vision library |
 
 ## Support
 
@@ -103,9 +103,10 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
 
 ## Upstream limits
 
-0.7.0 moved the libraries from MediaPipe 1.3.0 to 1.4.0. Each limit below
+0.7.0 moved the libraries from MediaPipe 1.3.0 to 1.4.0, and 0.8.0 from 1.4.0
+to 1.5.0. Each limit below
 names the release it was last tested with; none was tested again with 1.4.0
-unless it says so.
+or 1.5.0 unless it says so.
 
 - [b] Google's Windows library exports the stateful Interactive
   Segmenter and its masks agree with the macOS wheel's within 0.045, but a
@@ -166,8 +167,18 @@ unless it says so.
     Pose Landmarker does exactly the same, and its landmarks inside the
     frame and visible are within 0.043. On `pose.jpg` the largest difference
     is 0.0095. No physical GPU has run it.
-  - macOS, iOS and Android: not tested on 1.3.0 or 1.4.0; the package offers
+  - macOS and iOS: not tested on 1.3.0, 1.4.0 or 1.5.0; the package offers
     the CPU only.
+  - Android: with 1.5.0 and the package's refusal lifted in a test build, the
+    graph opened on the GPU of a Pixel 9a (Mali-G715, Android 16, December
+    29, 2026) and ran on LiteRT's GPU accelerator. On `pose.jpg` its 33 pose
+    and 21 + 21 hand landmarks were within 0.0044 of Google's reference
+    (0.0049 rotated) and within 0.010 of the CPU's. The test got no face
+    points from that image on either delegate and asked for no blendshapes,
+    so face landmarks and blendshapes, the outputs of the model that failed,
+    were not exercised; video mode and the pose mask ran on the CPU only. One phone,
+    and not the Pixel 8a of the failure. Not tested on 1.3.0 or 1.4.0. The
+    package still offers the CPU only.
 - [f] Image Embedder on Linux's GPU. Google's 1.0.1 Linux wheel aborted the
   process during its first embeds on OpenGL ES (September 25, 2026; glibc
   reported a corrupted heap). Google's 1.3.0 library runs the embedder on
@@ -200,6 +211,12 @@ unless it says so.
     context and failed to compile (1.0.0, 1.0.1 and the 1.1.0 wheel), and
     the 1.2.3 wheel answered with a 4-channel 8-bit image. Not tested on
     1.3.0; the package offers the CPU only.
+  - Android: with 1.5.0 and the package's refusal lifted in a test build,
+    Google's library took the GPU delegate on a Pixel 9a (Mali-G715, Android
+    16, December 29, 2026), and for one tap on `animals.jpg` its mask agreed
+    with the CPU's on 99.96% of pixels. The strokes that differ on Linux's
+    GPU path (negative drags, lassos, a tap on a blank image) were not run
+    there, nor was any other GPU. The package offers the CPU only.
 - [h] Google's 1.1.1 to 1.2.3 macOS libraries gave wrong Metal results
   (no hands, a different top class), so the package offered the CPU only on
   macOS for those. 1.3.0 converts the image to RGBA before the GPU upload, and

@@ -133,7 +133,9 @@ Future<TaskCapabilities> queryHolisticLandmarkerCapabilities() async =>
 /// the same host. Its pose landmarks are Pose Landmarker's, delegate for
 /// delegate. Google's libraries failed to open its face blendshapes model on
 /// macOS, iPhone and Android GPUs when each was last tested, on October 7,
-/// 2026, and those were not tested again (footnote e of
+/// 2026. macOS and iPhone were not tested again. With 1.5.0 the graph opened
+/// on a Pixel 9a's GPU and gave Google's pose and hand landmarks, but its
+/// face output there is untested, so Android stays on the CPU (footnote e of
 /// tool/VISION_TASKS_STATUS.md).
 TaskCapabilities holisticLandmarkerCapabilitiesForPlatform(
   TaskPlatform platform,
@@ -145,15 +147,17 @@ TaskCapabilities holisticLandmarkerCapabilitiesForPlatform(
   desktopGpuGap:
       'Google\'s macOS runtime failed to open its face blendshapes model on '
       'the GPU when last tested (MediaPipe 1.1.0), and macOS was not tested '
-      'again with 1.3.0 or 1.4.0.',
+      'again with 1.3.0, 1.4.0 or 1.5.0.',
   iosGpuGap:
       'Google\'s iOS library failed to open its face blendshapes model on '
       'the GPU when last tested (a MediaPipe 1.1.0 pre-release), and iOS was '
-      'not tested again with 1.3.0 or 1.4.0.',
+      'not tested again with 1.3.0, 1.4.0 or 1.5.0.',
   androidGpuGap:
       'Google\'s Android library failed to open its face blendshapes model on '
-      'the GPU when last tested (a Pixel 8a, October 2026), and Android was '
-      'not tested again with 1.3.0 or 1.4.0.',
+      'the GPU on a Pixel 8a (October 2026). With 1.5.0 the graph opened on a '
+      'Pixel 9a\'s GPU and its pose and hand landmarks matched Google\'s '
+      '(December 2026), but its face landmarks and blendshapes on the GPU '
+      'are untested.',
 );
 
 /// CPU on Google's vision library (Android, iOS, macOS arm64, Linux x64 and
@@ -333,8 +337,8 @@ TaskCapabilities interactiveSegmenterCapabilitiesForPlatform(
           'The official MediaPipe macOS GPU stroke shader requested GLSL 330 '
               'in an OpenGL 2.1 context and failed to compile in the 1.0.0, '
               '1.0.1 and 1.1.0 runtimes; the 1.2.3 wheel returned a 4-channel '
-              '8-bit image instead of a mask. Not tested with 1.3.0 or '
-              '1.4.0. Metal itself is fine; only GL-shader calculators are '
+              '8-bit image instead of a mask. Not tested with 1.3.0, 1.4.0 '
+              'or 1.5.0. Metal itself is fine; only GL-shader calculators are '
               'affected. This task supports CPU only.',
         'linux' =>
           'Interactive Segmenter GPU runs in browsers only; elsewhere it '

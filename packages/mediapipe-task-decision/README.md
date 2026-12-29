@@ -13,11 +13,11 @@ generating text. Every call runs Google's official MediaPipe pipeline.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Decision Maker | `DecisionMaker` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-The runtimes are Google's MediaPipe 1.4.0: its per-family decision C
-library (its release build of December 11, 2026), which this package's build
+The runtimes are Google's MediaPipe 1.5.0: its per-family decision C
+library (its release build of December 18, 2026), which this package's build
 hook downloads and checks against its SHA-256 on Android 9+, iOS 15+, macOS
 14+, Linux and Windows, on the CPU; and `@mediapipe/tasks-decision`
-1.4.0 in browsers, on the GPU delegate. Google's
+1.5.0 in browsers, on the GPU delegate. Google's
 browser runtime fails every evaluation on the CPU delegate and on browsers
 without a hardware WebGPU adapter, so `queryDecisionMakerCapabilities()` offers
 browsers only the GPU, and only on such an adapter; there it answers as the
@@ -31,8 +31,9 @@ of Safari and of every browser on iOS, it embeds every text as zeros with
 both EmbeddingGemma 2 models, so every option scores the same; in every browser
 it aborts while it creates the task with either GLiNER2.5-Decide model.
 `queryDecisionMakerCapabilities(model)` reports both, and Laya runs in every
-browser with a hardware WebGPU adapter. The browser runtime also ignores
-`normalizePrior` and `scoringMode`.
+browser with a hardware WebGPU adapter. Google's 1.5.0 JavaScript passes
+`normalizePrior` and `scoringMode` to its engine; this package has not
+tested their effect in browsers.
 
 ## Installation
 
@@ -42,7 +43,7 @@ Add the package from pub.dev, from your app's root:
 flutter pub add mediapipe_decision
 ```
 
-This adds `mediapipe_decision: ^0.7.0` to your app's `pubspec.yaml`. `mediapipe_core`
+This adds `mediapipe_decision: ^0.8.0` to your app's `pubspec.yaml`. `mediapipe_core`
 comes with it, and `mediapipe_decision.dart` exports its types, so you do not add or
 import core yourself.
 

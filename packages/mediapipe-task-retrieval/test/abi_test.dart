@@ -24,8 +24,9 @@ final _sizes =
 
 /// Sizes from Google's headers (clang) for the structs Google changed after
 /// 1.1.0: 1.2.3 added the base options' NPU dispatch folder and 1.3.0 its
-/// CPU, GPU and LiteRT fields, 64 bytes more. The reference, from the 1.4.0
-/// wheel since 0.7.0, records the same sizes for the first three; the
+/// CPU, GPU and LiteRT fields, 64 bytes more. The reference, from the 1.5.0
+/// wheel since 0.8.0, records the same sizes for the first three (the 1.4.0
+/// wheel's Python declared 200 bytes for `MpSemanticRetrieverOptions`); the
 /// generator does not record `MpUniversalEmbedderPart`.
 const _since123 = {
   'MpUniversalEmbedderOptions': 184,

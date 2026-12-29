@@ -320,7 +320,7 @@ Future<Map<String, Object?>> _speech(String model) async {
     await faster.dispose();
   }
 
-  // A cache directory, which Google's 1.4.0 browser runtime has no option
+  // A cache directory, which Google's 1.5.0 browser runtime has no option
   // for: the package does not send it, and synthesis must still work.
   try {
     final cached = await TextToSpeech.create(

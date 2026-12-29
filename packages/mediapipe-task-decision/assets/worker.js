@@ -43,6 +43,15 @@ function withFittedHead(question) {
   return {...question, fittedHead: bytes};
 }
 
+// Google's JavaScript takes a choice's scoring mode by name from 1.5.0 and
+// throws on a number; Dart sends Google's number for it, as its C API takes.
+const scoringModes = ['AUTO', 'SINGLE_TOKEN', 'FULL_OPTION'];
+
+function withScoringModeName(question) {
+  if (typeof question.scoringMode !== 'number') return question;
+  return {...question, scoringMode: scoringModes[question.scoringMode]};
+}
+
 let task;
 installWorkerQueue(run);
 
@@ -65,5 +74,7 @@ async function run(type, input) {
   if (!task) throw new Error('MediaPipe Decision Maker is closed');
   const method = methods[input.method];
   if (!method) throw new Error('Unsupported Decision Maker request: ' + input.method);
-  return JSON.stringify(await method(task, input, withFittedHead(withoutNulls(input.question))));
+  return JSON.stringify(
+    await method(task, input, withScoringModeName(withFittedHead(withoutNulls(input.question)))),
+  );
 }

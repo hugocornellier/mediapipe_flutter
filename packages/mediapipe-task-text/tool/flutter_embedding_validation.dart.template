@@ -120,7 +120,7 @@ Future<Map<String, Object>> validateEmbedding() async {
     _check((await usePending).embeddings.first.length == 100, 'USE failed during coexistence.');
     _check((await languagePending).predictions.first.languageCode == 'es', 'Language detector failed during coexistence.');
     _check((await proofreadingPending).map((e) => e.chunk ?? '').join() == 'She went to the store yesterday and bought some apples.', 'Proofreader failed during coexistence.');
-    _check((await summaryPending).map((e) => e.chunk ?? '').join() == '* The library will close at six today for maintenance.\n* The library will reopen tomorrow morning.', 'Summarizer failed during coexistence.');
+    _check((await summaryPending).map((e) => e.chunk ?? '').join() == '* The library will close for maintenance and reopen tomorrow morning.', 'Summarizer failed during coexistence.');
     final mask = await maskPending;
     final expected = Uint8List.fromList(gzip.decode(await _asset('raw-dog.f32.gz'))).buffer.asFloat32List();
     _check(mask.confidence.length == expected.length, 'Wrong mask dimensions.');

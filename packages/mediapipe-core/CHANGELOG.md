@@ -1,3 +1,21 @@
+## 0.8.0
+
+- Upgrade every mediapipe package to 0.8.0 together. Each family's hook now
+  bundles Google's MediaPipe 1.5.0 libraries (its release build of December
+  18, 2026: build_date 20261218, revision 1047722888), pinned by SHA-256 as
+  before, on Android, iOS, macOS, Linux and Windows, and browsers load
+  Google's 1.5.0 web runtime. MediaPipe moves from 1.4.0 on both.
+- 1.5.0's C API keeps `MpBaseOptions` and changes the layout of two families'
+  options: `MpAudioTranscriberOptions` gains `language`, and
+  `MpSemanticRetrieverOptions` loses `text_embedder` and `image_embedder`.
+  The build therefore accepts `mediapipe_audio` releases from 0.7.0 only and
+  `mediapipe_retrieval` from 0.8.0 only; `mediapipe_text` stays at 0.7.0 and
+  the other families at 0.6.0.
+- The reference tools' release wheel (`releaseReferenceWheels`) moves from
+  Google's `mediapipe` 1.4.0 to 1.5.0, the wheel of the bundled libraries.
+- Google's 1.5.0 C API adds the Mask Tracker task. Its header is vendored
+  with the others; the packages do not offer the task yet.
+
 ## 0.7.0
 
 - Upgrade every mediapipe package to 0.7.0 together. Each family's hook now

@@ -78,8 +78,8 @@ final class BooleanQuestion {
   /// as Google's APIs read `temperature <= 0` (their default is 0.0).
   final double? temperature;
 
-  /// Whether to subtract the empty-context prior. Google's browser runtime
-  /// ignores it.
+  /// Whether to subtract the empty-context prior. In browsers Google's
+  /// JavaScript passes it to its engine; its effect there is not tested.
   final bool normalizePrior;
 
   /// Inputs for which the answer is true, to fit a classifier on.
@@ -210,11 +210,12 @@ final class ChoiceQuestion {
   /// as Google's APIs read `temperature <= 0` (their default is 0.0).
   final double? temperature;
 
-  /// How the options are scored. Google's browser runtime ignores it.
+  /// How the options are scored. In browsers Google's JavaScript passes it
+  /// to its engine; its effect there is not tested.
   final ChoiceScoringMode scoringMode;
 
-  /// Whether to subtract the empty-context prior. Google's browser runtime
-  /// ignores it.
+  /// Whether to subtract the empty-context prior. In browsers Google's
+  /// JavaScript passes it to its engine; its effect there is not tested.
   final bool normalizePrior;
 
   /// Each choice's example inputs, keyed as [criteria], or null.
