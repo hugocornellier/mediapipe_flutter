@@ -14,7 +14,8 @@
 - The reference tools' release wheel (`releaseReferenceWheels`) moves from
   Google's `mediapipe` 1.4.0 to 1.5.0, the wheel of the bundled libraries.
 - Google's 1.5.0 C API adds the Mask Tracker task. Its header is vendored
-  with the others; the packages do not offer the task yet.
+  with the others, and `mediapipe_vision` 0.8.0 offers the task on the CPU on
+  Linux and macOS.
 
 ## 0.7.0
 

@@ -314,6 +314,40 @@
         "gpu": "unsupported: Google builds the Windows runtime without GPU"
       }
     },
+    "mask_tracker": {
+      "web": {
+        "cpu": "pending: load Google's separate Mask Tracker WebAssembly runtime in the browser plugin; the package refuses the task in browsers until then",
+        "gpu": "pending: load Google's separate Mask Tracker WebAssembly runtime in the browser plugin; the package refuses the task in browsers until then"
+      },
+      "android": {
+        "cpu": "pending: this package has not tested Mask Tracker on Android; it refuses the task there until it has",
+        "gpu": "pending: this package has not tested Mask Tracker on Android; it refuses the task there until it has"
+      },
+      "ios": {
+        "cpu": "pending: this package has not tested Mask Tracker on iOS; it refuses the task there until it has",
+        "gpu": "pending: this package has not tested Mask Tracker on iOS; it refuses the task there until it has"
+      },
+      "macos": {
+        "cpu": "required",
+        "gpu": "pending: this package has not tested Mask Tracker on a GPU; it offers the CPU only"
+      },
+      "linux": {
+        "cpu": "required",
+        "gpu": "pending: this package has not tested Mask Tracker on a GPU; it offers the CPU only"
+      },
+      "linux-arm64": {
+        "cpu": "required",
+        "gpu": "pending: this package has not tested Mask Tracker on a GPU; it offers the CPU only"
+      },
+      "windows": {
+        "cpu": "pending: this package has not tested Mask Tracker on Windows; it refuses the task there until it has",
+        "gpu": "pending: this package has not tested Mask Tracker on Windows; it refuses the task there until it has"
+      },
+      "windows-arm64": {
+        "cpu": "pending: this package has not tested Mask Tracker on Windows; it refuses the task there until it has",
+        "gpu": "pending: this package has not tested Mask Tracker on Windows; it refuses the task there until it has"
+      }
+    },
     "object_detector": {
       "web": {
         "cpu": "required",

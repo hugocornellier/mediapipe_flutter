@@ -43,6 +43,7 @@ Future<void> reportVisionSupport() async {
     'Image Embedder': queryImageEmbedderCapabilities,
     'Image Segmenter': queryImageSegmenterCapabilities,
     'Interactive Segmenter': queryInteractiveSegmenterCapabilities,
+    'Mask Tracker': queryMaskTrackerCapabilities,
   };
   for (final MapEntry(key: task, value: query) in queries.entries) {
     final support = await query();

@@ -5,6 +5,7 @@ library;
 import 'package:mediapipe_core/platform_interface.dart'
     show ClassifierSettings, checkClassifierSettings, checkLabel;
 
+import 'mask_tracker_types.dart';
 import 'vision_types.dart';
 
 /// Options for the official Face Detector.
@@ -443,4 +444,39 @@ final class InteractiveSegmenterOptions extends VisionTaskOptions {
     super.delegate,
     super.cpuNumThreads,
   });
+}
+
+/// Options for Google's Mask Tracker, which follows chosen objects through
+/// the frames of a video.
+final class MaskTrackerOptions extends VisionTaskOptions {
+  /// The defaults are Google's, in its Python API (mask_tracker.py at the
+  /// v1.5.0 tag, lines 485 to 488) and its JavaScript API (mask_tracker.ts,
+  /// lines 299, 300 and 381): video mode, a binary mask per object, Google's
+  /// palette and region-of-interest tracking on. tool/official_defaults
+  /// checks them.
+  MaskTrackerOptions({
+    super.model,
+    super.modelPath,
+    super.modelBytes,
+    super.delegate,
+    super.cpuNumThreads,
+    this.maskType = MaskTrackerMaskType.objectMasks,
+    List<MaskColor> maskColors = const [],
+    this.enableRoiTracking = true,
+  }) : maskColors = List.unmodifiable(maskColors),
+       super(runningMode: RunningMode.video);
+
+  /// The masks each frame's result carries.
+  final MaskTrackerMaskType maskType;
+
+  /// The objects' colors in a [MaskTrackerMaskType.categoryMask], in the
+  /// order the objects were added; with fewer colors than objects the colors
+  /// repeat. Empty for Google's palette, which cycles through white, red,
+  /// green, blue, yellow, cyan and magenta (mask_tracker.h). Ignored with the
+  /// other mask types.
+  final List<MaskColor> maskColors;
+
+  /// Whether Google tracks a region of interest around the objects, which
+  /// its API recommends.
+  final bool enableRoiTracking;
 }

@@ -52,7 +52,7 @@ README_ROWS = {
     'Vision': ['face_detector', 'face_landmarker', 'gesture_recognizer',
                'hand_landmarker', 'holistic_landmarker', 'image_classifier',
                'image_embedder', 'image_segmenter', 'interactive_segmenter',
-               'object_detector', 'pose_landmarker'],
+               'mask_tracker', 'object_detector', 'pose_landmarker'],
     'Text (classify, embed, detect language)': ['language_detector', 'text_classifier',
                                                 'text_embedder'],
     'Text (EmbeddingGemma)': ['embedding_gemma'],

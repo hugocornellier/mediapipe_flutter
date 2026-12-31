@@ -421,6 +421,34 @@
       "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L39"
     },
     {
+      "struct": "MpMaskTrackerOptions",
+      "field": "enable_roi_tracking",
+      "value": true,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/e8d09278e6b868635011a1c95f2863772be20606/mediapipe/tasks/python/vision/mask_tracker.py#L488",
+      "meaning": "The C header: \"Recommended\"; a zeroed struct's false differs from the C++ default. Google's JavaScript: \"Defaults to true.\""
+    },
+    {
+      "struct": "MpMaskTrackerOptions",
+      "field": "mask_colors",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/e8d09278e6b868635011a1c95f2863772be20606/mediapipe/tasks/python/vision/mask_tracker.py#L487",
+      "meaning": "No colors: Google's palette (white, red, green, blue, yellow, cyan, magenta)."
+    },
+    {
+      "struct": "MpMaskTrackerOptions",
+      "field": "mask_type",
+      "value": "MP_MASK_TRACKER_MASK_TYPE_OBJECT_MASKS",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/e8d09278e6b868635011a1c95f2863772be20606/mediapipe/tasks/python/vision/mask_tracker.py#L486",
+      "meaning": "The C header: a zeroed struct's NONE differs from the C++ default. Google's JavaScript: \"Defaults to 'OBJECT_MASKS'.\""
+    },
+    {
+      "struct": "MpMaskTrackerOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_VIDEO",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/e8d09278e6b868635011a1c95f2863772be20606/mediapipe/tasks/python/vision/mask_tracker.py#L485",
+      "meaning": "The C header: 0 is invalid; VIDEO or LIVE_STREAM must be set."
+    },
+    {
       "struct": "MpObjectDetectorOptions",
       "field": "category_allowlist",
       "value": [],

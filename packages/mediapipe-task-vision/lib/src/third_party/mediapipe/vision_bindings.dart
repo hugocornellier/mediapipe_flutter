@@ -1214,6 +1214,295 @@ MpStatus MpInteractiveSegmenterSetImage(
 
 @ffi.Native<
   ffi.UnsignedInt Function(
+    MpMaskTrackerPtr,
+    ffi.Int,
+    ffi.Pointer<MpMaskTrackerObjectSelection>,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpMaskTrackerAddObject')
+external int _MpMaskTrackerAddObject(
+  MpMaskTrackerPtr tracker,
+  int id,
+  ffi.Pointer<MpMaskTrackerObjectSelection> selection,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerAddObject(
+  MpMaskTrackerPtr tracker,
+  int id,
+  ffi.Pointer<MpMaskTrackerObjectSelection> selection,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(
+    _MpMaskTrackerAddObject(tracker, id, selection, error_msg),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    MpMaskTrackerPtr,
+    ffi.Int,
+    MpImagePtr,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpMaskTrackerAddObjectFromMask')
+external int _MpMaskTrackerAddObjectFromMask(
+  MpMaskTrackerPtr tracker,
+  int id,
+  MpImagePtr mask,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerAddObjectFromMask(
+  MpMaskTrackerPtr tracker,
+  int id,
+  MpImagePtr mask,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(
+    _MpMaskTrackerAddObjectFromMask(tracker, id, mask, error_msg),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    MpMaskTrackerPtr,
+    ffi.Int,
+    ffi.Pointer<MpMaskTrackerStrokeSelection>,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpMaskTrackerAddObjectFromStrokes')
+external int _MpMaskTrackerAddObjectFromStrokes(
+  MpMaskTrackerPtr tracker,
+  int id,
+  ffi.Pointer<MpMaskTrackerStrokeSelection> strokes,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerAddObjectFromStrokes(
+  MpMaskTrackerPtr tracker,
+  int id,
+  ffi.Pointer<MpMaskTrackerStrokeSelection> strokes,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(
+    _MpMaskTrackerAddObjectFromStrokes(tracker, id, strokes, error_msg),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(MpMaskTrackerPtr, ffi.Pointer<ffi.Pointer<ffi.Char>>)
+>(symbol: 'MpMaskTrackerClose')
+external int _MpMaskTrackerClose(
+  MpMaskTrackerPtr tracker,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerClose(
+  MpMaskTrackerPtr tracker,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(_MpMaskTrackerClose(tracker, error_msg));
+}
+
+@ffi.Native<ffi.Void Function(ffi.Pointer<MpMaskTrackerResult>)>()
+external void MpMaskTrackerCloseResult(ffi.Pointer<MpMaskTrackerResult> result);
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<MpMaskTrackerOptions>,
+    ffi.Pointer<MpMaskTrackerPtr>,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpMaskTrackerCreate')
+external int _MpMaskTrackerCreate(
+  ffi.Pointer<MpMaskTrackerOptions> options,
+  ffi.Pointer<MpMaskTrackerPtr> tracker,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerCreate(
+  ffi.Pointer<MpMaskTrackerOptions> options,
+  ffi.Pointer<MpMaskTrackerPtr> tracker,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(_MpMaskTrackerCreate(options, tracker, error_msg));
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    MpMaskTrackerPtr,
+    ffi.Int,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpMaskTrackerRemoveObject')
+external int _MpMaskTrackerRemoveObject(
+  MpMaskTrackerPtr tracker,
+  int id,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerRemoveObject(
+  MpMaskTrackerPtr tracker,
+  int id,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(_MpMaskTrackerRemoveObject(tracker, id, error_msg));
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(MpMaskTrackerPtr, ffi.Pointer<ffi.Pointer<ffi.Char>>)
+>(symbol: 'MpMaskTrackerReset')
+external int _MpMaskTrackerReset(
+  MpMaskTrackerPtr tracker,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerReset(
+  MpMaskTrackerPtr tracker,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(_MpMaskTrackerReset(tracker, error_msg));
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    MpMaskTrackerPtr,
+    ffi.Pointer<ffi.Bool>,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpMaskTrackerSupportsStrokes')
+external int _MpMaskTrackerSupportsStrokes(
+  MpMaskTrackerPtr tracker,
+  ffi.Pointer<ffi.Bool> supports_strokes,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerSupportsStrokes(
+  MpMaskTrackerPtr tracker,
+  ffi.Pointer<ffi.Bool> supports_strokes,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(
+    _MpMaskTrackerSupportsStrokes(tracker, supports_strokes, error_msg),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    MpMaskTrackerPtr,
+    MpImagePtr,
+    ffi.Int64,
+    ffi.Pointer<MpMaskTrackerResult>,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpMaskTrackerTrackForVideo')
+external int _MpMaskTrackerTrackForVideo(
+  MpMaskTrackerPtr tracker,
+  MpImagePtr image,
+  int timestamp_ms,
+  ffi.Pointer<MpMaskTrackerResult> result,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerTrackForVideo(
+  MpMaskTrackerPtr tracker,
+  MpImagePtr image,
+  int timestamp_ms,
+  ffi.Pointer<MpMaskTrackerResult> result,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(
+    _MpMaskTrackerTrackForVideo(
+      tracker,
+      image,
+      timestamp_ms,
+      result,
+      error_msg,
+    ),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    MpMaskTrackerPtr,
+    ffi.Int,
+    ffi.Pointer<MpMaskTrackerObjectSelection>,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpMaskTrackerUpdateObject')
+external int _MpMaskTrackerUpdateObject(
+  MpMaskTrackerPtr tracker,
+  int id,
+  ffi.Pointer<MpMaskTrackerObjectSelection> selection,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerUpdateObject(
+  MpMaskTrackerPtr tracker,
+  int id,
+  ffi.Pointer<MpMaskTrackerObjectSelection> selection,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(
+    _MpMaskTrackerUpdateObject(tracker, id, selection, error_msg),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    MpMaskTrackerPtr,
+    ffi.Int,
+    MpImagePtr,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpMaskTrackerUpdateObjectFromMask')
+external int _MpMaskTrackerUpdateObjectFromMask(
+  MpMaskTrackerPtr tracker,
+  int id,
+  MpImagePtr mask,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerUpdateObjectFromMask(
+  MpMaskTrackerPtr tracker,
+  int id,
+  MpImagePtr mask,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(
+    _MpMaskTrackerUpdateObjectFromMask(tracker, id, mask, error_msg),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    MpMaskTrackerPtr,
+    ffi.Int,
+    ffi.Pointer<MpMaskTrackerStrokeSelection>,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpMaskTrackerUpdateObjectFromStrokes')
+external int _MpMaskTrackerUpdateObjectFromStrokes(
+  MpMaskTrackerPtr tracker,
+  int id,
+  ffi.Pointer<MpMaskTrackerStrokeSelection> strokes,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpMaskTrackerUpdateObjectFromStrokes(
+  MpMaskTrackerPtr tracker,
+  int id,
+  ffi.Pointer<MpMaskTrackerStrokeSelection> strokes,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(
+    _MpMaskTrackerUpdateObjectFromStrokes(tracker, id, strokes, error_msg),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
     MpObjectDetectorPtr,
     ffi.Pointer<ffi.Pointer<ffi.Char>>,
   )
@@ -2558,6 +2847,196 @@ final class MpLandmarks extends ffi.Struct {
   }) => $allocator<MpLandmarks>()
     ..ref.landmarks = landmarks
     ..ref.landmarks_count = landmarks_count;
+}
+
+final class MpMaskTrackerInternal extends ffi.Opaque {}
+
+final class MpMaskTrackerMaskColor extends ffi.Struct {
+  @ffi.Float()
+  external double r;
+
+  @ffi.Float()
+  external double g;
+
+  @ffi.Float()
+  external double b;
+
+  @ffi.Float()
+  external double a;
+
+  static ffi.Pointer<MpMaskTrackerMaskColor> $allocate(
+    ffi.Allocator $allocator, {
+    required double r,
+    required double g,
+    required double b,
+    required double a,
+  }) => $allocator<MpMaskTrackerMaskColor>()
+    ..ref.r = r
+    ..ref.g = g
+    ..ref.b = b
+    ..ref.a = a;
+}
+
+enum MpMaskTrackerMaskType {
+  MP_MASK_TRACKER_MASK_TYPE_NONE(0),
+  MP_MASK_TRACKER_MASK_TYPE_OBJECT_MASKS(1),
+  MP_MASK_TRACKER_MASK_TYPE_CATEGORY_MASK(2),
+  MP_MASK_TRACKER_MASK_TYPE_PACKED_BINARY_MASKS(3),
+  MP_MASK_TRACKER_MASK_TYPE_RAW_LOGITS(4);
+
+  final int value;
+  const MpMaskTrackerMaskType(this.value);
+
+  static MpMaskTrackerMaskType fromValue(int value) => switch (value) {
+    0 => MP_MASK_TRACKER_MASK_TYPE_NONE,
+    1 => MP_MASK_TRACKER_MASK_TYPE_OBJECT_MASKS,
+    2 => MP_MASK_TRACKER_MASK_TYPE_CATEGORY_MASK,
+    3 => MP_MASK_TRACKER_MASK_TYPE_PACKED_BINARY_MASKS,
+    4 => MP_MASK_TRACKER_MASK_TYPE_RAW_LOGITS,
+    _ => throw ArgumentError('Unknown value for MpMaskTrackerMaskType: $value'),
+  };
+}
+
+final class MpMaskTrackerObjectSelection extends ffi.Struct {
+  external ffi.Pointer<MpNormalizedKeypoint> positive_points;
+
+  @ffi.Uint32()
+  external int positive_points_count;
+
+  external ffi.Pointer<MpNormalizedKeypoint> negative_points;
+
+  @ffi.Uint32()
+  external int negative_points_count;
+
+  @ffi.Bool()
+  external bool has_box;
+
+  external MpRectF box;
+}
+
+final class MpMaskTrackerOptions extends ffi.Struct {
+  external MpBaseOptions base_options;
+
+  @ffi.UnsignedInt()
+  external int running_modeAsInt;
+
+  MpRunningMode get running_mode => MpRunningMode.fromValue(running_modeAsInt);
+  set running_mode(MpRunningMode value) => running_modeAsInt = value.value;
+
+  @ffi.UnsignedInt()
+  external int mask_typeAsInt;
+
+  MpMaskTrackerMaskType get mask_type =>
+      MpMaskTrackerMaskType.fromValue(mask_typeAsInt);
+  set mask_type(MpMaskTrackerMaskType value) => mask_typeAsInt = value.value;
+
+  external ffi.Pointer<MpMaskTrackerMaskColor> mask_colors;
+
+  @ffi.Uint32()
+  external int mask_colors_count;
+
+  @ffi.Bool()
+  external bool enable_roi_tracking;
+
+  external ffi.Pointer<ffi.Char> cache_dir;
+
+  external MpMaskTrackerResultCallback result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
+}
+
+typedef MpMaskTrackerPtr = ffi.Pointer<MpMaskTrackerInternal>;
+
+final class MpMaskTrackerResult extends ffi.Struct {
+  external ffi.Pointer<MpMaskTrackerTrackedObject> objects;
+
+  @ffi.Uint32()
+  external int objects_count;
+
+  external ffi.Pointer<MpImagePtr> masks;
+
+  @ffi.Uint32()
+  external int masks_count;
+
+  external MpRectF roi;
+
+  external MpRectF prev_roi;
+
+  @ffi.Int64()
+  external int timestamp_ms;
+}
+
+typedef MpMaskTrackerResultCallback =
+    ffi.Pointer<ffi.NativeFunction<MpMaskTrackerResultCallbackFunction>>;
+typedef MpMaskTrackerResultCallbackFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpMaskTrackerResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpMaskTrackerResultCallbackFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpMaskTrackerResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
+
+final class MpMaskTrackerStroke extends ffi.Struct {
+  external ffi.Pointer<MpNormalizedKeypoint> points;
+
+  @ffi.Uint32()
+  external int points_count;
+
+  static ffi.Pointer<MpMaskTrackerStroke> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<MpNormalizedKeypoint> points,
+    required int points_count,
+  }) => $allocator<MpMaskTrackerStroke>()
+    ..ref.points = points
+    ..ref.points_count = points_count;
+}
+
+final class MpMaskTrackerStrokeSelection extends ffi.Struct {
+  external ffi.Pointer<MpMaskTrackerStroke> positive_strokes;
+
+  @ffi.Uint32()
+  external int positive_strokes_count;
+
+  external ffi.Pointer<MpMaskTrackerStroke> negative_strokes;
+
+  @ffi.Uint32()
+  external int negative_strokes_count;
+
+  static ffi.Pointer<MpMaskTrackerStrokeSelection> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<MpMaskTrackerStroke> positive_strokes,
+    required int positive_strokes_count,
+    required ffi.Pointer<MpMaskTrackerStroke> negative_strokes,
+    required int negative_strokes_count,
+  }) => $allocator<MpMaskTrackerStrokeSelection>()
+    ..ref.positive_strokes = positive_strokes
+    ..ref.positive_strokes_count = positive_strokes_count
+    ..ref.negative_strokes = negative_strokes
+    ..ref.negative_strokes_count = negative_strokes_count;
+}
+
+final class MpMaskTrackerTrackedObject extends ffi.Struct {
+  @ffi.Int()
+  external int id;
+
+  @ffi.Float()
+  external double score;
+
+  @ffi.Float()
+  external double iou_prediction;
+
+  external MpRectF bounding_box;
 }
 
 final class MpMatrix extends ffi.Struct {

@@ -112,7 +112,8 @@ void main() {
     // The hook refuses any task missing from these rows, so widening them
     // without adding the task to a platform job would claim coverage nothing
     // proves. Google's Windows library runs the stateful Interactive
-    // Segmenter too slowly to offer.
+    // Segmenter too slowly to offer, and Mask Tracker is tested on Linux and
+    // macOS only.
     expect(
       visionRuntimeTasks.keys,
       unorderedEquals(familyRuntimes['vision']!.keys),
@@ -122,8 +123,10 @@ void main() {
       expect(
         tasks,
         target.startsWith('windows/')
-            ? visionTasks.difference({'interactive_segmenter'})
-            : visionTasks,
+            ? visionTasks.difference({'interactive_segmenter', 'mask_tracker'})
+            : target.startsWith('linux/') || target.startsWith('macos/')
+            ? visionTasks
+            : visionTasks.difference({'mask_tracker'}),
         reason: target,
       );
     }
@@ -143,6 +146,20 @@ void main() {
         ),
         failsWith<UnsupportedError>(
           allOf(contains('interactive_segmenter'), contains('pose_landmarker')),
+        ),
+      );
+      expect(
+        testCodeBuildHook(
+          mainMethod: hook.main,
+          targetOS: OS.windows,
+          targetArchitecture: architecture,
+          userDefines: defines({
+            'tasks': ['mask_tracker'],
+          }),
+          check: (_, _) => fail('Unvalidated task unexpectedly accepted'),
+        ),
+        failsWith<UnsupportedError>(
+          allOf(contains('mask_tracker'), contains('pose_landmarker')),
         ),
       );
     }

@@ -27,6 +27,8 @@ const _path = 'model.bin';
 /// A C enum constant's name for each Dart enum value the defaults use.
 String _token(Enum value) => switch (value) {
   RunningMode.image => 'MP_RUNNING_MODE_IMAGE',
+  RunningMode.video => 'MP_RUNNING_MODE_VIDEO',
+  MaskTrackerMaskType.objectMasks => 'MP_MASK_TRACKER_MASK_TYPE_OBJECT_MASKS',
   AudioRunningMode.audioClips => 'kMpAudioRunningModeAudioClips',
   TranscriberModelArchitecture.auto =>
     'MP_AUDIO_TRANSCRIBER_MODEL_ARCHITECTURE_AUTO',
@@ -99,6 +101,7 @@ Future<Map<String, Map<String, Object?>>> _dartDefaults() async {
   final images = ImageClassifierOptions(modelBytes: _bytes);
   final imageEmbedder = ImageEmbedderOptions(modelBytes: _bytes);
   final segmenter = ImageSegmenterOptions(modelBytes: _bytes);
+  final tracker = MaskTrackerOptions(modelBytes: _bytes);
   final texts = TextClassifierOptions(modelBytes: _bytes);
   final languages = LanguageDetectorOptions(modelBytes: _bytes);
   final textEmbedder = TextEmbedderOptions(modelBytes: _bytes);
@@ -194,6 +197,12 @@ Future<Map<String, Map<String, Object?>>> _dartDefaults() async {
       'running_mode': _token(imageEmbedder.runningMode),
       'embedder_options.l2_normalize': imageEmbedder.l2Normalize,
       'embedder_options.quantize': imageEmbedder.quantize,
+    },
+    'MpMaskTrackerOptions': {
+      'running_mode': _token(tracker.runningMode),
+      'mask_type': _token(tracker.maskType),
+      'mask_colors': tracker.maskColors,
+      'enable_roi_tracking': tracker.enableRoiTracking,
     },
     'MpImageSegmenterOptions': {
       'running_mode': _token(segmenter.runningMode),

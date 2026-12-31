@@ -22,6 +22,12 @@ final class ClassifierOptions implements ClassifierSettings
   double get scoreThreshold
   int get maxResults
   new ClassifierOptions({int maxResults = -1, double scoreThreshold = 0, String? displayNamesLocale, List<String>? categoryAllowlist, List<String>? categoryDenylist})
+final class ColorMask
+  String toString()
+  Uint8List get rgba
+  int get height
+  int get width
+  new ColorMask({required int width, required int height, required Uint8List rgba})
 final class FaceDetector implements VisionTask
   Delegate get delegate
   Future<FaceDetectorResult> detect(VisionImage image, {int rotationDegrees = 0})
@@ -320,6 +326,63 @@ final class InteractiveSegmenterOptions extends VisionTaskOptions
   Uint8List? get modelBytes
   int? get cpuNumThreads
   new InteractiveSegmenterOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads})
+final class MaskColor
+  String toString()
+  bool ==(Object other)
+  double get alpha
+  double get blue
+  double get green
+  double get red
+  int get hashCode
+  new MaskColor(double red, double green, double blue, [double alpha = 1])
+final class MaskTracker implements VisionTask
+  Delegate get delegate
+  Future<MaskTrackerResult> trackForVideo(VisionImage image, {required int timestampMilliseconds})
+  Future<bool> supportsStrokes()
+  Future<void> addObject(int id, ObjectSelection selection)
+  Future<void> addObjectFromStrokes(int id, StrokeSelection strokes)
+  Future<void> dispose()
+  Future<void> removeObject(int id)
+  Future<void> reset()
+  Future<void> updateObject(int id, ObjectSelection selection)
+  Future<void> updateObjectFromStrokes(int id, StrokeSelection strokes)
+  RunningMode get runningMode
+  static Future<MaskTracker> create(MaskTrackerOptions options)
+  static MaskTracker onBackend(MaskTrackerBackend backend, Delegate delegate)
+enum MaskTrackerMaskType extends Enum
+  int get index
+  int get nativeValue
+  new MaskTrackerMaskType(int nativeValue)
+  static List<MaskTrackerMaskType> values
+  static MaskTrackerMaskType categoryMask
+  static MaskTrackerMaskType none
+  static MaskTrackerMaskType objectMasks
+  value MaskTrackerMaskType.categoryMask
+  value MaskTrackerMaskType.none
+  value MaskTrackerMaskType.objectMasks
+final class MaskTrackerOptions extends VisionTaskOptions
+  Delegate get delegate
+  DownloadAsset? get model
+  List<MaskColor> get maskColors
+  MaskTrackerMaskType get maskType
+  RunningMode get runningMode
+  String? get modelPath
+  Uint8List? get modelBytes
+  bool get enableRoiTracking
+  int? get cpuNumThreads
+  new MaskTrackerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, MaskTrackerMaskType maskType = MaskTrackerMaskType.objectMasks, List<MaskColor> maskColors = const [], bool enableRoiTracking = true})
+final class MaskTrackerResult extends VisionResult
+  ColorMask? get categoryMask
+  List<TrackedObject> get objects
+  String toString()
+  int get imageHeight
+  int get imageWidth
+  int? get timestampMilliseconds
+  new MaskTrackerResult({required List<TrackedObject> objects, ColorMask? categoryMask, required int imageWidth, required int imageHeight, required int timestampMilliseconds})
+final class MaskTrackerStroke
+  List<NormalizedKeypoint> get points
+  String toString()
+  new MaskTrackerStroke(List<NormalizedKeypoint> points)
 final class ObjectDetector implements VisionTask
   Delegate get delegate
   Future<ObjectDetectorResult> detect(VisionImage image, {int rotationDegrees = 0})
@@ -350,6 +413,19 @@ final class ObjectDetectorResult extends VisionResult
   int get imageWidth
   int? get timestampMilliseconds
   new ObjectDetectorResult({required int imageWidth, required int imageHeight, required List<Detection> detections, int? timestampMilliseconds})
+final class ObjectMask
+  String toString()
+  Uint8List get values
+  int get height
+  int get width
+  new ObjectMask({required int width, required int height, required Uint8List values})
+  new ObjectMask.owning({required int width, required int height, required Uint8List values})
+final class ObjectSelection
+  List<NormalizedKeypoint> get negativePoints
+  List<NormalizedKeypoint> get positivePoints
+  RectF? get box
+  String toString()
+  new ObjectSelection({List<NormalizedKeypoint> positivePoints = const [], List<NormalizedKeypoint> negativePoints = const [], RectF? box})
 final class PoseLandmarker implements VisionTask
   Delegate get delegate
   Future<PoseLandmarkerResult> detect(VisionImage image, {int rotationDegrees = 0})
@@ -385,6 +461,17 @@ final class PoseLandmarkerResult extends VisionResult
 abstract final class PoseLandmarksConnections
   new PoseLandmarksConnections()
   static List<(int, int)> all
+final class RectF
+  String toString()
+  bool ==(Object other)
+  double get bottom
+  double get height
+  double get left
+  double get right
+  double get top
+  double get width
+  int get hashCode
+  new RectF({required double left, required double top, required double right, required double bottom})
 enum RunningMode extends Enum
   int get index
   new RunningMode()
@@ -401,6 +488,21 @@ final class Stroke
   String toString()
   bool get isCompleted
   new Stroke({required BrushMode brushMode, required List<NormalizedKeypoint> points, bool isCompleted = true})
+final class StrokeSelection
+  List<MaskTrackerStroke> get negativeStrokes
+  List<MaskTrackerStroke> get positiveStrokes
+  String toString()
+  new StrokeSelection({List<MaskTrackerStroke> positiveStrokes = const [], List<MaskTrackerStroke> negativeStrokes = const []})
+final class TrackedObject
+  ObjectMask? get mask
+  RectF get boundingBox
+  String toString()
+  bool ==(Object other)
+  double get iouPrediction
+  double get score
+  int get hashCode
+  int get id
+  new TrackedObject({required int id, required double score, required double iouPrediction, required RectF boundingBox, ObjectMask? mask})
 final class VisionImage
   Object? get browserFrame
   String? get path
@@ -424,6 +526,7 @@ abstract final class VisionModels
   static DownloadAsset imageEmbedder
   static DownloadAsset imageSegmenter
   static DownloadAsset interactiveSegmenter
+  static DownloadAsset maskTracker
   static DownloadAsset objectDetector
   static DownloadAsset poseLandmarker
   static Map<String, DownloadAsset> byName
@@ -471,6 +574,8 @@ function TaskCapabilities imageClassifierCapabilitiesForPlatform(TaskPlatform pl
 function TaskCapabilities imageEmbedderCapabilitiesForPlatform(TaskPlatform platform)
 function TaskCapabilities imageSegmenterCapabilitiesForPlatform(TaskPlatform platform)
 function TaskCapabilities interactiveSegmenterCapabilitiesForPlatform(TaskPlatform platform)
+function TaskCapabilities maskTrackerCapabilitiesForPlatform(TaskPlatform platform)
+getter int get maxObjectSelectionPoints
 function TaskCapabilities objectDetectorCapabilitiesForPlatform(TaskPlatform platform)
 function TaskCapabilities poseLandmarkerCapabilitiesForPlatform(TaskPlatform platform)
 function Future<TaskCapabilities> queryFaceDetectorCapabilities()
@@ -482,5 +587,6 @@ function Future<TaskCapabilities> queryImageClassifierCapabilities()
 function Future<TaskCapabilities> queryImageEmbedderCapabilities()
 function Future<TaskCapabilities> queryImageSegmenterCapabilities()
 function Future<TaskCapabilities> queryInteractiveSegmenterCapabilities()
+function Future<TaskCapabilities> queryMaskTrackerCapabilities()
 function Future<TaskCapabilities> queryObjectDetectorCapabilities()
 function Future<TaskCapabilities> queryPoseLandmarkerCapabilities()

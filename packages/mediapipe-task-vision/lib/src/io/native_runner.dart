@@ -19,6 +19,7 @@ import 'native_image_classifier.dart';
 import 'native_image_embedder.dart';
 import 'native_image_segmenter.dart';
 import 'native_interactive_segmenter_runner.dart';
+import 'native_mask_tracker_runner.dart';
 import 'native_object_detector.dart';
 import 'native_pose_landmarker.dart';
 import 'vision_task_worker.dart';
@@ -41,6 +42,11 @@ Future<InteractiveSegmenterBackend> openNativeInteractiveSegmenter(
   );
   return NativeInteractiveSegmenterRunner.open(options);
 }
+
+/// Opens Google's Mask Tracker on a worker isolate; `MaskTracker.create` has
+/// asked the capability query first.
+Future<MaskTrackerBackend> openNativeMaskTracker(MaskTrackerOptions options) =>
+    NativeMaskTrackerRunner.open(options);
 
 /// The native Face Detector.
 NativeVisionTask<FaceDetectorResult> nativeFaceDetector(

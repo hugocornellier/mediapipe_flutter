@@ -16,7 +16,7 @@ void main() {
     for (final target in nativeTargets) {
       expect(
         targetTasks[target]!.difference(nonVisionTasks),
-        visionRuntimeTasks[target],
+        visionRuntimeTasks[target]!.difference(tasksWithoutPage),
         reason: target,
       );
     }
@@ -30,6 +30,13 @@ void main() {
       );
     }
     expect(targetTasks['macos/arm64'], hasLength(models.length));
+  });
+
+  test('no target bundles a task the gallery has no page for', () {
+    expect(models.keys.toSet().intersection(tasksWithoutPage), isEmpty);
+    for (final MapEntry(key: target, value: tasks) in targetTasks.entries) {
+      expect(tasks.intersection(tasksWithoutPage), isEmpty, reason: target);
+    }
   });
 
   test('the web build lists only tasks Google serves in browsers', () {

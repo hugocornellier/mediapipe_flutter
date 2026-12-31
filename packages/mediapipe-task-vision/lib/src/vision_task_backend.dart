@@ -4,6 +4,7 @@ library;
 
 import 'package:mediapipe_core/mediapipe_core.dart';
 
+import 'types/mask_tracker_types.dart';
 import 'types/options.dart';
 import 'types/results.dart';
 import 'types/strokes.dart';
@@ -112,6 +113,46 @@ abstract interface class InteractiveSegmenterBackend {
 /// created.
 Future<InteractiveSegmenterBackend> Function(InteractiveSegmenterOptions)?
 interactiveSegmenterBackendFactory;
+
+/// One stateful Mask Tracker session on an official platform SDK: objects
+/// added, updated and removed, and video frames tracked, in submission order.
+abstract interface class MaskTrackerBackend {
+  /// Starts tracking a new object from the next frame.
+  Future<void> addObject(int id, ObjectSelection selection);
+
+  /// Starts tracking a new object from the next frame, chosen with strokes.
+  Future<void> addObjectFromStrokes(int id, StrokeSelection strokes);
+
+  /// Restarts a tracked object from a new selection.
+  Future<void> updateObject(int id, ObjectSelection selection);
+
+  /// Restarts or refines a tracked object with strokes.
+  Future<void> updateObjectFromStrokes(int id, StrokeSelection strokes);
+
+  /// Stops tracking one object.
+  Future<void> removeObject(int id);
+
+  /// Stops tracking every object and forgets the clip.
+  Future<void> reset();
+
+  /// Whether the model reads strokes as drawn.
+  Future<bool> supportsStrokes();
+
+  /// Tracks the objects in one video frame.
+  Future<MaskTrackerResult> trackForVideo(
+    VisionImage image,
+    int timestampMilliseconds,
+  );
+
+  /// Finishes queued requests and releases the SDK task.
+  Future<void> dispose();
+}
+
+/// Installed by a platform plugin before the first MaskTracker is created.
+/// No plugin installs one yet: the browser plugin does not load Google's
+/// Mask Tracker runtime, and the capability query refuses the task there.
+Future<MaskTrackerBackend> Function(MaskTrackerOptions)?
+maskTrackerBackendFactory;
 
 /// The overlay backend behind a task, when its platform has one. Task classes
 /// register theirs when they are created; `BrowserOverlay` looks it up.

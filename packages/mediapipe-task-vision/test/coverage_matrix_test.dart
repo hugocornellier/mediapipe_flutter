@@ -17,6 +17,7 @@ final _claims = <String, TaskCapabilities Function(TaskPlatform)>{
   'image_embedder': imageEmbedderCapabilitiesForPlatform,
   'image_segmenter': imageSegmenterCapabilitiesForPlatform,
   'interactive_segmenter': interactiveSegmenterCapabilitiesForPlatform,
+  'mask_tracker': maskTrackerCapabilitiesForPlatform,
   'object_detector': objectDetectorCapabilitiesForPlatform,
   'pose_landmarker': poseLandmarkerCapabilitiesForPlatform,
 };

@@ -25,6 +25,11 @@ Future<InteractiveSegmenterBackend> openNativeInteractiveSegmenter(
   InteractiveSegmenterOptions options,
 ) async => _unavailable();
 
+/// Opens Google's native Mask Tracker; browsers have none.
+Future<MaskTrackerBackend> openNativeMaskTracker(
+  MaskTrackerOptions options,
+) async => _unavailable();
+
 /// The native Face Detector; browsers have none.
 NativeVisionTask<FaceDetectorResult> nativeFaceDetector(
   FaceDetectorOptions options,

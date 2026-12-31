@@ -23,6 +23,7 @@ MODES = {
         'image_embedder', 'image_segmenter', 'object_detector',
         'pose_landmarker']},
     'interactive_segmenter': ['image'],
+    'mask_tracker': ['video'],
     'audio_classifier': ['clip', 'stream'],
     'audio_transcriber': ['clip', 'stream'],
     'text_to_speech': ['utterance', 'stream'],

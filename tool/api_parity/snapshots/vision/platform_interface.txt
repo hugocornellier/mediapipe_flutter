@@ -4,6 +4,17 @@ abstract interface class InteractiveSegmenterBackend
   Future<void> setImage(VisionImage image)
   new InteractiveSegmenterBackend()
 typedef LandmarkBuilder = T Function({String? name, double? presence, double? visibility, required double x, required double y, required double z})
+abstract interface class MaskTrackerBackend
+  Future<MaskTrackerResult> trackForVideo(VisionImage image, int timestampMilliseconds)
+  Future<bool> supportsStrokes()
+  Future<void> addObject(int id, ObjectSelection selection)
+  Future<void> addObjectFromStrokes(int id, StrokeSelection strokes)
+  Future<void> dispose()
+  Future<void> removeObject(int id)
+  Future<void> reset()
+  Future<void> updateObject(int id, ObjectSelection selection)
+  Future<void> updateObjectFromStrokes(int id, StrokeSelection strokes)
+  new MaskTrackerBackend()
 typedef VisionBackendFactory = Future<VisionTaskBackend<R>> Function(O)
 final class VisionResultData
   Float64List? get landmarks
@@ -55,6 +66,8 @@ getter Future<VisionTaskBackend<ImageSegmenterResult>> Function(ImageSegmenterOp
 setter set imageSegmenterBackendFactory(Future<VisionTaskBackend<ImageSegmenterResult>> Function(ImageSegmenterOptions)? value)
 getter Future<InteractiveSegmenterBackend> Function(InteractiveSegmenterOptions)? get interactiveSegmenterBackendFactory
 setter set interactiveSegmenterBackendFactory(Future<InteractiveSegmenterBackend> Function(InteractiveSegmenterOptions)? value)
+getter Future<MaskTrackerBackend> Function(MaskTrackerOptions)? get maskTrackerBackendFactory
+setter set maskTrackerBackendFactory(Future<MaskTrackerBackend> Function(MaskTrackerOptions)? value)
 getter Future<VisionTaskBackend<ObjectDetectorResult>> Function(ObjectDetectorOptions)? get objectDetectorBackendFactory
 setter set objectDetectorBackendFactory(Future<VisionTaskBackend<ObjectDetectorResult>> Function(ObjectDetectorOptions)? value)
 getter Expando<VisionTaskOverlayBackend> get overlayBackends
