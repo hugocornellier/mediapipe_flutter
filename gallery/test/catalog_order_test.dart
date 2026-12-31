@@ -33,6 +33,7 @@ const _guide = {
     'Image Embedder',
     'Image Segmenter',
     'Interactive Segmenter',
+    'Mask Tracker',
     'Object Detector',
     'Pose Landmarker',
   ],

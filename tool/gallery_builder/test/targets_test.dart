@@ -32,11 +32,50 @@ void main() {
     expect(targetTasks['macos/arm64'], hasLength(models.length));
   });
 
+  test('Mask Tracker is bundled on Linux and macOS and nowhere else', () {
+    const offered = {'linux/x64', 'linux/arm64', 'macos/arm64'};
+    for (final MapEntry(key: target, value: tasks) in targetTasks.entries) {
+      expect(
+        tasks.contains('mask_tracker'),
+        offered.contains(target),
+        reason: target,
+      );
+    }
+  });
+
   test('no target bundles a task the gallery has no page for', () {
+    // Every vision task the package offers anywhere is one or the other:
+    // pinned for its page, or listed as having none. A task that lands in
+    // the vision package and is put in neither fails here.
+    for (final target in nativeTargets) {
+      expect(
+        {...models.keys, ...tasksWithoutPage},
+        containsAll(visionRuntimeTasks[target]!),
+        reason: target,
+      );
+    }
     expect(models.keys.toSet().intersection(tasksWithoutPage), isEmpty);
     for (final MapEntry(key: target, value: tasks) in targetTasks.entries) {
       expect(tasks.intersection(tasksWithoutPage), isEmpty, reason: target);
     }
+    // The list is empty now, so the filter is checked with a task of its
+    // own: named there, a vision task leaves every native target and nothing
+    // else changes. The web list is written out by hand and not filtered.
+    const pageless = {'interactive_segmenter'};
+    final filtered = galleryTargets(visionRuntimeTasks, withoutPage: pageless);
+    for (final target in nativeTargets) {
+      expect(
+        filtered[target],
+        targetTasks[target]!.difference(pageless),
+        reason: target,
+      );
+    }
+    expect(filtered['web'], targetTasks['web']);
+    expect(
+      targetTasks['macos/arm64'],
+      contains('interactive_segmenter'),
+      reason: 'the filter had a task to drop',
+    );
   });
 
   test('the web build lists only tasks Google serves in browsers', () {

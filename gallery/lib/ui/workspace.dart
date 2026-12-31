@@ -485,6 +485,12 @@ Future<void> showTaskInfo(
               const SizedBox(height: 6),
               const GemmaNotice(),
             ],
+            if (task.id == 'mask_tracker') ...[
+              const SizedBox(height: 18),
+              const Eyebrow('Attribution'),
+              const SizedBox(height: 6),
+              const EdgeTamNotice(),
+            ],
             const SizedBox(height: 18),
             Text(
               'Settings, the model and the delegate are in the settings '
@@ -500,6 +506,28 @@ Future<void> showTaskInfo(
           onPressed: () => Navigator.of(context).pop(),
         ),
       ],
+    ),
+  );
+}
+
+/// The attribution in the `NOTICE` of the Mask Tracker's model
+/// (`litert-community/MediaPipe-MaskTracker-EdgeTAM` on Hugging Face), which
+/// the gallery passes on where it bundles the model.
+class EdgeTamNotice extends StatelessWidget {
+  const EdgeTamNotice({super.key});
+
+  static const text =
+      'The model\'s weights derive from EdgeTAM and SAM 2 (Copyright Meta '
+      'Platforms, Inc. and affiliates) and RepViT (the RepViT authors), each '
+      'licensed under the Apache License, Version 2.0.';
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: TextStyle(
+      color: GalleryColors.of(context).muted,
+      fontSize: Sizes.xs,
+      height: 1.5,
     ),
   );
 }

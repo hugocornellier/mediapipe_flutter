@@ -37,6 +37,7 @@ const models = <String, BundledModel>{
     name: 'interactive_segmenter',
   ),
   'language_detector': (family: 'mediapipe_text', name: 'language_detector'),
+  'mask_tracker': (family: 'mediapipe_vision', name: 'mask_tracker'),
   'object_detector': (family: 'mediapipe_vision', name: 'object_detector'),
   'pose_landmarker': (family: 'mediapipe_vision', name: 'pose_landmarker'),
   'text_classifier': (family: 'mediapipe_text', name: 'bert_classifier'),
@@ -157,19 +158,23 @@ const webTasks = {
 const webHostTestTasks = {'face_detector', 'face_landmarker'};
 
 /// Vision tasks the package offers that the gallery has no page for yet, so
-/// no gallery build bundles them or their models.
-const tasksWithoutPage = {'mask_tracker'};
+/// no gallery build bundles them or their models. Empty now: a task that
+/// lands in the vision package before its page is listed here, and has no
+/// entry in [models], until the page exists.
+const tasksWithoutPage = <String>{};
 
 /// The tasks each target can bundle: on a native target every vision task
 /// the vision package validates there ([visionRuntimeTasks], from
 /// `vision_tasks.dart`) that the gallery has a page for, plus text and audio,
 /// whose packages bundle their own Google libraries; in browsers, [webTasks].
+/// [withoutPage] is [tasksWithoutPage] except in the test of this filter.
 Map<String, Set<String>> galleryTargets(
-  Map<String, Set<String>> visionRuntimeTasks,
-) => {
+  Map<String, Set<String>> visionRuntimeTasks, {
+  Set<String> withoutPage = tasksWithoutPage,
+}) => {
   for (final target in nativeTargets)
     target: {
-      ...visionRuntimeTasks[target]!.difference(tasksWithoutPage),
+      ...visionRuntimeTasks[target]!.difference(withoutPage),
       ...nonVisionTasks,
     },
   'web': webTasks,

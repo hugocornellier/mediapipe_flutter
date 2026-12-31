@@ -20,6 +20,7 @@ import 'text_page.dart';
 import 'audio/microphone.dart';
 import 'audio_page.dart';
 import 'live_page.dart';
+import 'mask_tracker_page.dart';
 import 'ui/components.dart';
 import 'ui/design.dart';
 import 'ui/workspace.dart';
@@ -245,6 +246,11 @@ class _GalleryShellState extends State<_GalleryShell> {
         task: task,
         assets: widget.assets,
         platform: widget.platform,
+        onOpenMenu: openMenu,
+      ),
+      GalleryDemo.track => MaskTrackerPage(
+        task: task,
+        assets: widget.assets,
         onOpenMenu: openMenu,
       ),
       GalleryDemo.embed => EmbedPage(

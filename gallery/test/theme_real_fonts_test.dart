@@ -30,6 +30,7 @@ const _bundled = {
   'image_segmenter',
   'image_embedder',
   'interactive_segmenter',
+  'mask_tracker',
   'audio_classifier',
   'language_detector',
   'text_classifier',

@@ -154,6 +154,33 @@ and web, and Face Landmarker on Android phones and Linux.
 Web uses browser-native capture and transferable bitmaps while sharing these
 controls and the same overlay painter. Web GPU requires worker WebGL 2 support.
 
+## Mask Tracker
+
+The Mask Tracker page (`lib/mask_tracker_page.dart`, with its controller in
+`lib/track/`) runs `MaskTracker` on the bundled clip, `samples/scene.mp4`. It
+opens paused on the clip's first frame. A tap adds the object under it from a
+point, and a drag adds the object in the box drawn. Each object has a color:
+its mask is drawn over the frame in it, and the Objects card lists the share of
+the frame the mask covers, or that the tracker lost the object, beside a button
+that removes it. Play tracks the frames in order with the file's own
+timestamps, and Pause stops after the frame in progress. Adding an object while
+paused tracks one frame, because the task reports an object with the next frame
+it tracks. The task's timestamps cannot go back, so Reset, which resets the
+tracker and opens the clip again, is the way back to the first frame and the
+only way on once the clip has ended.
+
+The tile appears where the vision package offers the task: the CPU on Linux
+x64 and arm64 and on macOS arm64. The other targets do not bundle it and show
+no tile and no card for it, as Windows shows none for Interactive Segmenter.
+The page tracks eight objects at most and leaves out strokes, points outside
+an object, a new selection for a tracked object, the color-coded mask, a
+picked file, the camera and seeking.
+
+Those three builds bundle the task's model, `edgetam_S512_m2_fp16.task`
+(36.7 MB), under the Apache License 2.0. Its `NOTICE` says the weights derive
+from Meta's EdgeTAM checkpoint, which builds on SAM 2 and RepViT, and the
+page's Info dialog passes that attribution on.
+
 ## Tests
 
 ```sh
@@ -174,6 +201,25 @@ that each model Face Detector's Model menu offers downloads from Google and
 runs on each delegate the page offers. The
 tests derive their asset names from the catalog, so they cannot drift from
 what the screens ask for.
+
+The Mask Tracker page has tests on a fake tracker and a fake clip, which need
+no model: `test/tracker_controller_test.dart` (the order of the calls, the
+frame tracked for an object added while paused, a repeated timestamp, reset,
+a color per object, and the frame and mask images disposed when replaced, on
+a reset and on leaving during a frame) and `test/mask_tracker_page_test.dart`
+(the tap, the box and each button). `test/catalog_platforms_test.dart` checks
+which platforms show the tile. The gallery journey
+(`integration_test/gallery_journey_test.dart`) has a case that drives the page
+with the real model: an object from a tap, 15 frames played, a second object
+from a box, the first removed and a frame tracked without it, a reset, and
+three frames played with no object. It requires each mask to cover more than
+0.2% of the frame (on GitHub's Linux x64 and arm64 runners on December 27,
+2026, the tap's object covered 0.6% and the box's 3.9% to 4.0%) and less
+than its photo's part of it, the masks' image to be
+drawn and not empty, and the tracker's own count of objects to be two after
+the removal and none after the reset. The Linux x64 and arm64 desktop
+jobs (`tool/test_desktop.py`) and the macOS gallery job
+(`.github/workflows/main.yaml`) run it, in a debug and a release build.
 
 The Desktop tasks workflow also builds the actual Windows/Linux gallery,
 checks native camera plugin registration and enumeration, visits all live task

@@ -34,6 +34,9 @@ enum GalleryDemo {
   /// Interactive segmentation on a bundled image.
   segment,
 
+  /// Objects chosen in a bundled video clip and followed through its frames.
+  track,
+
   /// Two still images compared by their embeddings.
   embed,
 
@@ -401,6 +404,17 @@ final _catalog = <GalleryTask>[
     model: VisionModels.interactiveSegmenter,
     sample: 'animals.jpg',
     capabilities: interactiveSegmenterCapabilitiesForPlatform,
+  ),
+  // Video frames only, and where the package offers the task: the CPU on
+  // Linux and macOS.
+  GalleryTask(
+    id: 'mask_tracker',
+    demo: GalleryDemo.track,
+    title: 'Mask Tracker',
+    summary: 'Tap or box an object in a video and follow its mask.',
+    model: VisionModels.maskTracker,
+    sample: 'scene.mp4',
+    capabilities: maskTrackerCapabilitiesForPlatform,
   ),
   // The audio package's Audio Classifier, on the same shared runtime.
   GalleryTask(

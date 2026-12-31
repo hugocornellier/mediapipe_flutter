@@ -93,6 +93,46 @@ void main() {
     expect(find.byType(GemmaNotice), findsOneWidget);
   });
 
+  testWidgets('Mask Tracker passes its model\'s attribution on, alone', (
+    tester,
+  ) async {
+    const macos = TaskPlatform(
+      operatingSystem: 'macos',
+      architecture: 'arm64',
+      version: '15',
+    );
+    final tasks = supportedTasks(macos, const {
+      'mask_tracker',
+      'face_detector',
+    }).where((task) => task.hasOwnPage).toList();
+    // Mask Tracker and one other page, so 'alone' is tested.
+    expect(tasks.map((task) => task.id), contains('mask_tracker'));
+    expect(tasks, hasLength(2));
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final task in tasks) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: galleryTheme(Brightness.light),
+          home: Scaffold(body: TaskToolbar(task: task)),
+        ),
+      );
+      await tester.tap(find.text('Info'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(EdgeTamNotice),
+        task.id == 'mask_tracker' ? findsOneWidget : findsNothing,
+        reason: task.id,
+      );
+      if (task.id == 'mask_tracker') {
+        expect(find.textContaining('EdgeTAM'), findsOneWidget);
+        expect(find.textContaining('Apache License'), findsOneWidget);
+      }
+      Navigator.of(tester.element(find.byType(Link).last)).pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('Info names the model the page runs, not only its own', (
     tester,
   ) async {

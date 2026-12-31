@@ -42,6 +42,10 @@ object added, updated or removed takes effect with the next frame tracked
 after the call (Google's header, `mask_tracker.h`, on each function;
 `test/mask_tracker_test.dart` queues calls without waiting for answers).
 
+The gallery has a page for the task on the same targets
+(`gallery/lib/mask_tracker_page.dart`, described in `gallery/README.md`): the
+bundled clip, objects chosen with a tap or a box, play, remove and reset.
+
 ## Defaults
 
 `MaskTrackerOptions`' defaults are Google's, and `tool/official_defaults`

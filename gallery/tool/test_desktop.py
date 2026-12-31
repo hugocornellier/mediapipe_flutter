@@ -71,6 +71,10 @@ def main():
     required = {'face_landmarker', 'hand_landmarker', 'pose_landmarker',
                 'audio_classifier', 'language_detector', 'text_classifier',
                 'text_embedder'}
+    # The vision package offers Mask Tracker on Linux and not on Windows, so
+    # a Linux build without it has dropped its page.
+    if target == 'linux':
+        required.add('mask_tracker')
     if not required <= set(manifest['tasks']):
         raise RuntimeError(f'Missing gallery tasks: {sorted(required - set(manifest["tasks"]))}')
     run(['flutter', 'pub', 'get'], 'pub')
